@@ -127,6 +127,7 @@ window.KATALOG = {
       "aufgaben": [
         "Wähle das Kepler-Fernrohr und halte die Glasscheibe in den Lichtweg. Verschiebe sie, bis du ein scharfes Bild siehst. Wo steht die Scheibe? Ist das Bild aufrecht oder umgekehrt, vergrößert oder verkleinert?",
         "Klicke auf „Scheibe ins Zwischenbild legen“. Welche Strecke hat die Scheibe vom Objektiv? Vergleiche mit der Brennweite des Objektivs.",
+        "Wähle „Buchstabe F“ als Gegenstand. Vergleiche das Bild auf der Glasscheibe und den Blick durch das Fernrohr mit dem Gegenstand. Was ist beim Kepler-Fernrohr oben und unten, links und rechts vertauscht? Wie ist es beim Galilei-Fernrohr?",
         "Stelle beim Kepler-Fernrohr den Abstand der Linsen so ein, dass die Strahlen hinter dem Okular parallel verlaufen. Welchen Abstand hast du? Vergleiche mit f₁ + f₂.",
         "Ändere die Brennweiten von Objektiv und Okular. Berechne V = f₁ / f₂ und vergleiche mit der angezeigten Vergrößerung und dem Austrittswinkel.",
         "Wechsle zum Galilei-Fernrohr und halte die Glasscheibe in den Lichtweg. Was siehst du? Erkläre, warum es kein Zwischenbild gibt.",
@@ -177,6 +178,7 @@ window.KATALOG = {
       "aufgaben": [
         "Halte die Glasscheibe in den Lichtweg und verschiebe sie, bis das Zwischenbild scharf ist. Beschreibe das Bild: reell oder virtuell, aufrecht oder umgekehrt, vergrößert oder verkleinert?",
         "Klicke auf „Scheibe ins Zwischenbild legen“ und lies Bildweite b₁ und die Vergrößerung des Objektivs ab. Prüfe mit β₁ = b₁ / g₁.",
+        "Wähle „Buchstabe F“ als Gegenstand und vergleiche ihn mit dem Zwischenbild auf der Glasscheibe und dem Blick durchs Mikroskop. Was ist oben und unten, links und rechts vertauscht? Wo erscheint der Gegenstand schärfer, wo unscharf?",
         "Klicke auf „Scharfstellen (entspanntes Auge)“. Wo liegt jetzt das Zwischenbild in Bezug auf den Brennpunkt des Okulars? Wie verlaufen die Strahlen hinter dem Okular?",
         "Verkleinere die Brennweite des Objektivs. Wie ändern sich Zwischenbild und Gesamtvergrößerung?",
         "Berechne die Gesamtvergrößerung mit V = β₁ · 25 cm / f₂ und vergleiche mit dem angezeigten Wert.",

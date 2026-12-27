@@ -85,6 +85,7 @@ td.c,th.c{text-align:center}
 <div class="card"><h2>1. Der Lichtweg</h2>
 <div class="dark"><canvas id="c" width="900" height="360" role="img" aria-label="Strahlengang durch Objektiv und Okular eines Mikroskops mit verschiebbarer Glasscheibe"></canvas></div>
 <p class="note"><span class="sw" style="background:#ffd54a"></span>Licht von der Spitze des Gegenstands &nbsp; <span class="sw" style="background:#7dd3fc"></span>Licht vom Fuß des Gegenstands. Du kannst die Glasscheibe mit dem Finger verschieben. Die Zeichnung ist nicht maßstäblich (Gegenstand und Brennweiten sind vergrößert dargestellt).</p>
+<div class="seg"><b>Gegenstand</b><button id="ob1" aria-pressed="true">Kerze</button><button id="ob2" aria-pressed="false">Buchstabe F</button><button id="ob3" aria-pressed="false">Pfeil</button></div>
 <div class="rg"><label for="s1">Brennweite des Objektivs</label><input type="range" id="s1" min="1.4" max="3" step="0.1" value="2"><output id="o1"></output></div>
 <div class="rg"><label for="s2">Brennweite des Okulars</label><input type="range" id="s2" min="3" max="6" step="0.5" value="4"><output id="o2"></output></div>
 <div class="rg"><label for="sd">Abstand Objektiv – Okular (Tubuslänge)</label><input type="range" id="sd" min="12" max="17" step="0.1" value="15.5"><output id="od"></output></div>
@@ -108,7 +109,12 @@ td.c,th.c{text-align:center}
 <p class="note">Die Ansicht ist vergrößert. Gelb ist die Spitze, türkis der Fuß des Gegenstands.</p></div></div>
 </div>
 
-<div class="card info"><h2>3. Das solltest du wissen</h2>
+<div class="card"><h2>3. So sieht dein Auge den Gegenstand</h2>
+<div class="dark"><canvas id="ev" width="860" height="300" role="img" aria-label="Vergleich: Gegenstand mit bloßem Auge und durch das Instrument gesehen"></canvas></div>
+<div class="big2" id="evd"></div>
+</div>
+
+<div class="card info"><h2>4. Das solltest du wissen</h2>
 <ol class="st">
 <li><span><b>Objektiv:</b> Der Gegenstand steht knapp außerhalb der einfachen Brennweite f₁. Dann entsteht ein reelles, umgekehrtes, stark vergrößertes Zwischenbild. Die Vergrößerung ist β₁ = b₁ / g₁.</span></li>
 <li><span><b>Okular:</b> Das Zwischenbild liegt innerhalb der Brennweite f₂ des Okulars (g₂ ≤ f₂). Das Okular wirkt wie eine Lupe und erzeugt ein virtuelles, vergrößertes Endbild. Liegt das Zwischenbild genau im Brennpunkt, sieht das Auge entspannt.</span></li>
@@ -125,8 +131,54 @@ function pathOf(x0,y0,m0,lens){let x=x0,y=y0,m=m0;const seg=[{x,y,m}];for(const 
 function yAt(seg,x){let s=seg[0];for(const t of seg)if(t.x<=x+1e-9)s=t;return s.y+s.m*(x-s.x)}
 function blob(c,x,y,r,col,a){const g=c.createRadialGradient(x,y,0,x,y,Math.max(r,1));g.addColorStop(0,col.replace('A',a));g.addColorStop(1,col.replace('A',0));c.fillStyle=g;c.beginPath();c.arc(x,y,Math.max(r,1),0,7);c.fill()}
 
-const cv=$('c'),q=cv.getContext('2d'),pcv=$('pc'),pq=pcv.getContext('2d'),W=900,H=360,Y0=180,U=38,X1=4.0,H0=0.4;
-const S={f1:2,f2:4,d:15.5,g:2.4,pane:true,px:11};
+// ---- Gegenstände in leicht räumlicher Darstellung (Kerze, Buchstabe F, Pfeil) ----
+const OFFC=document.createElement('canvas');OFFC.width=360;OFFC.height=360;
+function drawObj(c,type,x,y,h){// Basis bei (x,y), Höhe h nach oben
+ c.save();
+ if(type==='kerze'){
+  const w=Math.max(3,h*.15),ry=Math.max(1.5,w*.32),bodyH=h*.66,top=y-bodyH;
+  c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(x+w*.6,y+ry*.2,w*1.25,ry*1.1,0,0,7);c.fill();
+  const g=c.createLinearGradient(x-w,0,x+w,0);g.addColorStop(0,'#bfae7c');g.addColorStop(.4,'#fff3cf');g.addColorStop(1,'#9c8d5f');
+  c.fillStyle=g;c.beginPath();c.moveTo(x-w,top);c.lineTo(x-w,y);c.ellipse(x,y,w,ry,0,Math.PI,0,true);c.lineTo(x+w,top);c.ellipse(x,top,w,ry,0,0,Math.PI,false);c.closePath();c.fill();
+  c.fillStyle='#fff7da';c.beginPath();c.ellipse(x,top,w,ry,0,0,7);c.fill();
+  c.strokeStyle='rgba(120,100,50,.55)';c.lineWidth=Math.max(.6,h*.01);c.beginPath();c.ellipse(x,top,w,ry,0,0,7);c.stroke();
+  // Docht
+  const wt=top-h*.06;c.strokeStyle='#3a2a1a';c.lineWidth=Math.max(1,h*.025);c.lineCap='round';c.beginPath();c.moveTo(x,top);c.lineTo(x,wt);c.stroke();
+  // Flamme
+  const fb=wt+h*.02,ft=y-h,fh=fb-ft,fw=Math.max(2,h*.075);
+  const gl=c.createRadialGradient(x,fb-fh*.45,0,x,fb-fh*.45,fh*1.9);gl.addColorStop(0,'rgba(255,200,80,.55)');gl.addColorStop(1,'rgba(255,160,40,0)');c.fillStyle=gl;c.beginPath();c.arc(x,fb-fh*.45,fh*1.9,0,7);c.fill();
+  const fg=c.createLinearGradient(0,ft,0,fb);fg.addColorStop(0,'#ffd75e');fg.addColorStop(.6,'#ff9a2a');fg.addColorStop(1,'#ffe9a8');
+  c.fillStyle=fg;c.beginPath();c.moveTo(x,ft);c.bezierCurveTo(x+fw*1.5,ft+fh*.5,x+fw*1.1,fb,x,fb);c.bezierCurveTo(x-fw*1.1,fb,x-fw*1.5,ft+fh*.5,x,ft);c.fill();
+  c.fillStyle='rgba(120,170,255,.55)';c.beginPath();c.ellipse(x,fb-fh*.12,fw*.45,fh*.16,0,0,7);c.fill();
+ }else if(type==='f'){
+  const u=h/5,x0=x-1.6*u,d=u*.45;
+  const poly=(ox,oy,col)=>{c.fillStyle=col;c.beginPath();// Form des F aus einem Pfad
+   c.moveTo(x0+ox,y+oy);c.lineTo(x0+ox,y+oy-5*u);c.lineTo(x0+ox+3.2*u,y+oy-5*u);c.lineTo(x0+ox+3.2*u,y+oy-4*u);c.lineTo(x0+ox+1*u,y+oy-4*u);c.lineTo(x0+ox+1*u,y+oy-3.1*u);c.lineTo(x0+ox+2.4*u,y+oy-3.1*u);c.lineTo(x0+ox+2.4*u,y+oy-2.2*u);c.lineTo(x0+ox+1*u,y+oy-2.2*u);c.lineTo(x0+ox+1*u,y+oy);c.closePath();c.fill()};
+  poly(d,-d*.8,'#8a6a1a');
+  // Seitenflächen
+  c.fillStyle='#b8902a';c.beginPath();c.moveTo(x0,y);c.lineTo(x0+d,y-d*.8);c.lineTo(x0+u+d,y-d*.8);c.lineTo(x0+u,y);c.closePath();c.fill();
+  c.beginPath();c.moveTo(x0,y-5*u);c.lineTo(x0+d,y-5*u-d*.8);c.lineTo(x0+3.2*u+d,y-5*u-d*.8);c.lineTo(x0+3.2*u,y-5*u);c.closePath();c.fill();
+  poly(0,0,'#ffd24a');
+ }else{// Pfeil
+  const w=Math.max(2,h*.07),hw=Math.max(5,h*.17),hh=h*.3,d=Math.max(1.5,h*.04);
+  const shape=(ox,oy,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(x-w+ox,y+oy);c.lineTo(x-w+ox,y-h+hh+oy);c.lineTo(x-hw+ox,y-h+hh+oy);c.lineTo(x+ox,y-h+oy);c.lineTo(x+hw+ox,y-h+hh+oy);c.lineTo(x+w+ox,y-h+hh+oy);c.lineTo(x+w+ox,y+oy);c.closePath();c.fill()};
+  shape(d,-d*.8,'#8a6a1a');shape(0,0,'#ffd24a');
+ }
+ c.restore();
+}
+// Zeichnet den Gegenstand, optional auf den Kopf gestellt (Punktspiegelung an der Basis) und unscharf
+function drawObjT(c,type,x,y,h,flip,blur){
+ if(h<2)return;
+ if(!(blur>1.5)){c.save();c.translate(x,y);if(flip)c.scale(-1,-1);drawObj(c,type,0,0,h);c.restore();return}
+ const s=h>150?h/150:1,hh=h/s,o=OFFC.getContext('2d');
+ o.clearRect(0,0,360,360);o.save();o.translate(180,180);if(flip)o.scale(-1,-1);drawObj(o,type,0,0,hh);o.restore();
+ const r=Math.min(blur,45);c.save();c.globalAlpha=.07;
+ const pts=[[0,0]];[[.33,8],[.66,12],[1,16]].forEach(([f,n])=>{for(let i=0;i<n;i++){const a=i*2*Math.PI/n+f;pts.push([Math.cos(a)*r*f,Math.sin(a)*r*f])}});
+ pts.forEach(p=>{c.save();c.translate(x+p[0],y+p[1]);c.scale(s,s);c.drawImage(OFFC,-180,-180);c.restore()});c.restore();
+}
+
+const cv=$('c'),q=cv.getContext('2d'),pcv=$('pc'),pq=pcv.getContext('2d'),W=900,H=360,Y0=180,U=38,X1=4.0,H0=0.6;
+const S={obj:'kerze',f1:2,f2:4,d:15.5,g:2.4,pane:true,px:11};
 function T(t,x,y,col,al,sz,bg){q.save();q.font='700 '+(sz||15)+'px system-ui,sans-serif';q.textAlign=al||'center';q.textBaseline='middle';
  if(bg){const w=q.measureText(t).width;const x0=al==='left'?x:al==='right'?x-w:x-w/2;q.fillStyle=bg;q.fillRect(x0-4,y-(sz||15)/2-2,w+8,(sz||15)+4)}
  q.fillStyle=col;q.fillText(t,x,y);q.restore()}
@@ -149,7 +201,7 @@ function draw(){
  lensShape(X1,S.f1,70);lensShape(G.x2,S.f2,56);
  T('Objektiv',sx(X1),22,'#9ecbff','center',16);T('Okular',sx(G.x2),Y0-72,'#9ecbff','center',16);
  // Gegenstand
- const xo=sx(X1-G.g);q.strokeStyle='#ffe27a';q.fillStyle='#ffe27a';q.lineWidth=5;q.beginPath();q.moveTo(xo,Y0);q.lineTo(xo,sy(H0)+8);q.stroke();q.beginPath();q.moveTo(xo,sy(H0));q.lineTo(xo-7,sy(H0)+12);q.lineTo(xo+7,sy(H0)+12);q.fill();
+ const xo=sx(X1-G.g);drawObjT(q,S.obj,xo,Y0,H0*U,false,0);
  T('Gegenstand',6,Y0+52,'#ffe27a','left',14);
  if(S.pane){const px=S.px,xx=sx(px),sp=sharpness(B,px);
   q.fillStyle='rgba(190,230,255,.16)';q.fillRect(xx-6,Y0-100,12,200);q.strokeStyle='rgba(210,240,255,.85)';q.lineWidth=2;q.strokeRect(xx-6,Y0-100,12,200);
@@ -158,20 +210,41 @@ function draw(){
  T('Auge →',W-14,Y0-130,'#9fb6cc','right',15);
 }
 function pane(){
- const G=geom(),B=bundles(G),sp=sharpness(B,S.px);const w=420,h=300,cx=w/2,cy=h/2,k=U*2;
- pq.clearRect(0,0,w,h);const g=pq.createRadialGradient(cx,cy,10,cx,cy,260);g.addColorStop(0,'#27415a');g.addColorStop(1,'#14202c');pq.fillStyle=g;pq.fillRect(0,0,w,h);
- pq.strokeStyle='rgba(255,255,255,.18)';pq.lineWidth=1;pq.setLineDash([4,6]);pq.beginPath();pq.moveTo(0,cy);pq.lineTo(w,cy);pq.moveTo(cx,0);pq.lineTo(cx,h);pq.stroke();pq.setLineDash([]);
- if(!S.pane){pq.fillStyle='#9fb6cc';pq.font='700 16px system-ui';pq.textAlign='center';pq.fillText('Die Glasscheibe ist nicht im Lichtweg.',cx,cy);$('pdesc').textContent='Setze die Glasscheibe in den Lichtweg, um das Bild darauf zu sehen.';return}
- const tip=sp[0],foot=sp[1],rt=Math.min(110,Math.max(4,tip.r*k)),rf=Math.min(110,Math.max(4,foot.r*k)),sharp=tip.r<0.04&&foot.r<0.04;
- const yt=cy-tip.c*k,yf=cy-foot.c*k,a=Math.min(1,.2+(5/Math.max(rt,rf))*.9);
- pq.strokeStyle='rgba(255,230,150,'+(sharp?.9:.25)+')';pq.lineWidth=sharp?5:Math.max(6,Math.min(rt,rf));pq.lineCap='round';pq.beginPath();pq.moveTo(cx,yf);pq.lineTo(cx,yt);pq.stroke();
- if(sharp){const dir=yt>yf?1:-1;pq.fillStyle='rgba(255,230,150,.95)';pq.beginPath();pq.moveTo(cx,yt+dir*10);pq.lineTo(cx-12,yt-dir*14);pq.lineTo(cx+12,yt-dir*14);pq.fill()}
- blob(pq,cx,yf,rf,'rgba(125,211,252,A)',a);blob(pq,cx,yt,rt,'rgba(255,213,74,A)',a);
- if(sharp){pq.fillStyle='#ffd54a';pq.beginPath();pq.arc(cx,yt,5,0,7);pq.fill();pq.fillStyle='#7dd3fc';pq.beginPath();pq.arc(cx,yf,5,0,7);pq.fill()}
- const hi=foot.c-tip.c;let t;
- if(sharp)t='Scharfes Zwischenbild: '+(hi>0?'umgekehrt':'aufrecht')+', '+nf(Math.abs(hi),2)+' cm hoch. Der Gegenstand ist nur '+nf(H0,1)+' cm hoch, das Bild ist also '+nf(Math.abs(hi)/H0,1)+'-fach vergrößert.';
- else t='Unscharf: Die Strahlen treffen sich hier nicht in einem Punkt. Verschiebe die Scheibe, bis die Punkte scharf werden.';
- $('pdesc').textContent=t}
+ const G=geom(),B=bundles(G),sp=sharpness(B,S.px),w=420,h=300,cx=w/2;
+ const hid=-G.beta*H0,k=Math.min(U*2,110/Math.max(.2,Math.abs(hid))),cyA=150+hid*k/2;
+ pq.clearRect(0,0,w,h);const g=pq.createRadialGradient(cx,150,10,cx,150,260);g.addColorStop(0,'#27415a');g.addColorStop(1,'#14202c');pq.fillStyle=g;pq.fillRect(0,0,w,h);
+ pq.strokeStyle='rgba(255,255,255,.18)';pq.lineWidth=1;pq.setLineDash([4,6]);pq.beginPath();pq.moveTo(0,cyA);pq.lineTo(w,cyA);pq.moveTo(cx,0);pq.lineTo(cx,h);pq.stroke();pq.setLineDash([]);
+ if(!S.pane){pq.fillStyle='#9fb6cc';pq.font='700 16px system-ui';pq.textAlign='center';pq.fillText('Die Glasscheibe ist nicht im Lichtweg.',cx,150);$('pdesc').textContent='Setze die Glasscheibe in den Lichtweg, um das Bild darauf zu sehen.';return}
+ const tip=sp[0],foot=sp[1],sharp=tip.r<0.05&&foot.r<0.05,yt=cyA-tip.c*k,yf=cyA-foot.c*k,hpx=Math.abs(yt-yf),blur=sharp?0:((tip.r+foot.r)/2)*k;
+ if(hpx>2||blur>0)drawObjT(pq,S.obj,cx,yf,Math.max(hpx,10),yt>yf,blur);
+ pq.fillStyle='rgba(255,255,255,.55)';pq.font='600 13px system-ui';pq.textAlign='left';pq.fillText(sharp?'Bild auf der Glasscheibe (scharf)':'Bild auf der Glasscheibe (unscharf)',10,20);
+ const hi=foot.c-tip.c;
+ $('pdesc').textContent=sharp?'Scharfes Zwischenbild: '+(hi>0?'umgekehrt':'aufrecht')+', '+nf(Math.abs(hi),2)+' cm hoch. Der Gegenstand ist nur '+nf(H0,1)+' cm hoch, das Bild ist also '+nf(Math.abs(hi)/H0,1)+'-fach vergrößert.':('Unscharf: Die Strahlen treffen sich hier nicht in einem Punkt. Verschiebe die Scheibe, bis das Bild scharf wird.');
+}
+function eye(){
+ const c=$('ev').getContext('2d'),w=860,h=300;
+ const G=geom(),V=G.g2>0?G.beta*25/G.g2:0,size0=7,g2=G.g2,flip=true,ok=G.g2>0;
+ const div=ok?100*(1/g2-1/S.f2):0;
+ const err=div<0?-div:(div>4?div-4:0),blur=Math.min(18,err*2.5);
+ c.clearRect(0,0,w,h);c.fillStyle='#0e1621';c.fillRect(0,0,w,h);
+ // links: bloßes Auge
+ c.fillStyle='#16222f';c.fillRect(20,36,390,244);
+ const fl=c.createLinearGradient(0,215,0,280);fl.addColorStop(0,'#2a3a4a');fl.addColorStop(1,'#16222f');c.fillStyle=fl;c.fillRect(20,230,390,50);
+ drawObjT(c,S.obj,215,236,size0,false,0);
+ c.fillStyle='#cfe0f1';c.font='700 15px system-ui';c.textAlign='center';c.fillText('Mit bloßem Auge',215,24);
+ // rechts: durch das Instrument
+ c.save();c.beginPath();c.arc(640,162,118,0,7);c.clip();
+ const bg=c.createRadialGradient(640,162,10,640,162,130);bg.addColorStop(0,'#26384a');bg.addColorStop(1,'#101a25');c.fillStyle=bg;c.fillRect(500,40,280,250);
+ let msg='';
+ if(!ok){c.fillStyle='#9fb6cc';c.font='700 15px system-ui';c.textAlign='center';c.fillText('kein Bild',640,162)}
+ else{const hh=size0*V;drawObjT(c,S.obj,640,flip?162-hh/2:162+hh/2,hh,flip,blur)}
+ c.restore();
+ c.strokeStyle='#3a424b';c.lineWidth=10;c.beginPath();c.arc(640,162,123,0,7);c.stroke();
+ c.fillStyle='#cfe0f1';c.font='700 15px system-ui';c.textAlign='center';c.fillText(S.typ===undefined?'Im Mikroskop':'Im Mikroskop',640,24);
+ let t;
+ if(!ok)t='Das Zwischenbild liegt hinter dem Okular, deshalb ist nichts zu sehen.';
+ else{const hh=size0*V;t='Im Mikroskop erscheint der Gegenstand '+nf(V,1)+'-fach größer und '+(flip?'steht auf dem Kopf':'steht aufrecht')+'.'+(hh>230?' Das Gesichtsfeld zeigt nur einen Ausschnitt.':'')+(blur>1.5?' Das Bild ist unscharf, weil die Strahlen das Okular nicht passend verlassen. Stelle scharf.':'')}
+ $('evd').textContent=t}
 function upd(){
  const G=geom();
  $('s1').value=S.f1;$('sg').min=(S.f1+0.1).toFixed(2);if(S.g<S.f1+0.1)S.g=S.f1+0.1;
@@ -187,10 +260,11 @@ function upd(){
  else if(G.g2<S.f2){const b2=Math.abs(G.g2*S.f2/(G.g2-S.f2));d='Das Zwischenbild liegt innerhalb der Brennweite des Okulars. Das Endbild ist virtuell, umgekehrt und liegt '+nf(b2,0)+' cm vor dem Auge. '+(b2<25?'Das ist näher als die deutliche Sehweite (25 cm): Das Auge kann es kaum scharf sehen. ':'')+'Gesamtvergrößerung etwa '+v+'.'}
  else d='Das Zwischenbild liegt außerhalb der Brennweite des Okulars. Dann entsteht ein reelles Endbild hinter dem Okular, und das Okular wirkt nicht als Lupe. Stelle scharf.';
  $('ro_v').textContent=v;$('desc').textContent=d;
- draw();pane();
+ draw();pane();eye();
 }
 $('s1').oninput=e=>{S.f1=+e.target.value;upd()};$('s2').oninput=e=>{S.f2=+e.target.value;upd()};$('sd').oninput=e=>{S.d=+e.target.value;upd()};$('sg').oninput=e=>{S.g=+e.target.value;upd()};
 $('sp').oninput=e=>{S.px=X1+(+e.target.value);upd()};
+[1,2,3].forEach(i=>$('ob'+i).onclick=()=>{S.obj=['kerze','f','pfeil'][i-1];[1,2,3].forEach(j=>$('ob'+j).setAttribute('aria-pressed',j===i));upd()});
 $('pb').onclick=()=>{S.pane=!S.pane;upd()};
 $('pz').onclick=()=>{const G=geom();if(isFinite(G.b1))S.px=Math.min(W/U-1,X1+G.b1);upd()};
 $('sc').onclick=()=>{const b1=S.d-S.f2;if(b1>S.f1+0.05){S.g=Math.max(S.f1+0.1,Math.min(4.5,b1*S.f1/(b1-S.f1)))}upd()};
