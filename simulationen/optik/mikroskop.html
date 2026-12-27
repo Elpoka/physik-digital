@@ -84,15 +84,15 @@ td.c,th.c{text-align:center}
 
 <div class="card"><h2>1. Der Lichtweg</h2>
 <div class="dark"><canvas id="c" width="900" height="790" role="img" aria-label="Senkrechter Strahlengang im Gehäuse durch Objektiv und Okular eines Mikroskops mit verschiebbarer Glasscheibe"></canvas></div>
-<p class="note"><span class="sw" style="background:#ffd54a"></span>Licht von der Spitze des Gegenstands &nbsp; <span class="sw" style="background:#7dd3fc"></span>Licht vom Fuß des Gegenstands. Du kannst die Glasscheibe und das Okular mit dem Finger verschieben. Das Okular steht am Anfang absichtlich falsch. Das Mikroskop steht senkrecht: unten der Gegenstand, oben das Auge. Mit den Knöpfen unter „Anzeige“ blendest du Lichtstrahlen und die Größen und Weiten (G Gegenstandsgröße, B Bildgröße, g Gegenstandsweite, b Bildweite) ein oder aus. Die Zeichnung ist nicht maßstäblich (Gegenstand und Brennweiten sind vergrößert dargestellt).</p>
+<p class="note"><span class="sw" style="background:#ffd54a"></span>Licht von der Spitze des Gegenstands &nbsp; <span class="sw" style="background:#7dd3fc"></span>Licht vom Fuß des Gegenstands. Du kannst die Glasscheibe und das Okular mit dem Finger verschieben. Das Okular steht am Anfang absichtlich falsch. Das Mikroskop steht senkrecht: unten der Gegenstand, oben das Auge. Die Glasscheibe kannst du auch vor das Objektiv halten: In der Ebene des Gegenstands siehst du ihn in seiner Lage und Originalgröße (stark vergrößert dargestellt). Mit den Knöpfen unter „Anzeige“ blendest du Lichtstrahlen und die Größen und Weiten (G Gegenstandsgröße, B Bildgröße, g Gegenstandsweite, b Bildweite) ein oder aus. Die Zeichnung ist nicht maßstäblich (Gegenstand und Brennweiten sind vergrößert dargestellt).</p>
 <div class="seg"><b>Gegenstand</b><button id="ob1" aria-pressed="true">Kerze</button><button id="ob2" aria-pressed="false">Buchstabe F</button><button id="ob3" aria-pressed="false">Pfeil</button></div>
 <div class="rg"><label for="s1">Brennweite des Objektivs</label><input type="range" id="s1" min="1.4" max="3" step="0.1" value="2"><output id="o1"></output></div>
 <div class="rg"><label for="s2">Brennweite des Okulars</label><input type="range" id="s2" min="3" max="6" step="0.5" value="4"><output id="o2"></output></div>
 <div class="rg"><label for="sd">Okular verschieben (Tubuslänge)</label><input type="range" id="sd" min="12" max="16.5" step="0.1" value="15"><output id="od"></output></div>
 <div class="rg"><label for="sg">Abstand des Gegenstands vom Objektiv</label><input type="range" id="sg" min="2.1" max="4.5" step="0.01" value="2.4"><output id="og"></output></div>
 <div class="seg"><b>Anzeige</b><button id="br" aria-pressed="true">Lichtstrahlen</button><button id="bd" aria-pressed="true">Größen und Weiten (G, B, g, b)</button></div>
-<div class="seg"><b>Glasscheibe (halbtransparent)</b><button id="pb" aria-pressed="true">Glasscheibe im Lichtweg</button><button class="pri" id="pz">Scheibe ins Zwischenbild legen</button></div>
-<div class="rg"><label for="sp">Scheibe: Abstand hinter dem Objektiv</label><input type="range" id="sp" min="1" max="18.5" step="0.05" value="7"><output id="op"></output></div>
+<div class="seg"><b>Glasscheibe (halbtransparent)</b><button id="pb" aria-pressed="true">Glasscheibe im Lichtweg</button><button class="pri" id="pz">Scheibe ins Zwischenbild legen</button><button class="pri" id="pg">Scheibe zum Gegenstand legen</button></div>
+<div class="rg"><label for="sp">Scheibe: Lage auf der Achse (0 = Objektiv, negativ = davor)</label><input type="range" id="sp" min="-4.5" max="18.5" step="0.05" value="7"><output id="op"></output></div>
 <div class="ro">
 <div><span>Zwischenbild b₁ hinter dem Objektiv</span><b id="ro_b"></b></div>
 <div><span>Vergrößerung des Objektivs</span><b id="ro_m"></b></div>
@@ -235,7 +235,7 @@ function draw(){
  labs.forEach(a=>L(a[0],a[1],a[2],a[3],a[4],a[5]));
  T('Objektiv',AX-70,zy(X1),'#9ecbff','right',16);
  T('Okular ↕',AX-70,zy(G.x2),'#9ecbff','right',16,BG);
- T('Gegenstand',AX-30,zy(xo),'#ffe27a','right',14);
+ T('Gegenstand',AX-30,zy(xo)+44,'#ffe27a','right',14,BG);
  T('Auge',AX+46,zy(EYE/U)+8,'#cfe0f1','left',15);
  if(S.pane)T('Glasscheibe ↕',AX-PH-8,zy(S.px),'#cfe8ff','right',15,BG);
  if(S.dim){const xr=AX+74,yo=zy(xo),yl=zy(X1);
@@ -254,7 +254,7 @@ function draw(){
 }
 function pane(){
  const G=geom(),B=bundles(G),sp=sharpness(B,S.px),w=330,h=190,cx=w/2;
- const hid=-G.beta*H0,k=Math.min(U*5,140/Math.max(.2,Math.abs(hid)));
+ const hid=-G.beta*H0,vor=S.px<X1-.001,sz=Math.max(.04,Math.abs(sp[0].c-sp[1].c),sp[0].r+sp[1].r),k=vor?Math.min(U*30,140/sz):Math.min(U*5,140/Math.max(.2,Math.abs(hid)));
  pq.clearRect(0,0,w,h);const g=pq.createRadialGradient(cx,h/2,10,cx,h/2,200);g.addColorStop(0,'#27415a');g.addColorStop(1,'#14202c');pq.fillStyle=g;pq.fillRect(0,0,w,h);
   if(!S.pane){pq.fillStyle='#9fb6cc';pq.font='700 16px system-ui';pq.textAlign='center';pq.fillText('Die Glasscheibe ist nicht im Lichtweg.',cx,h/2);$('pdesc').textContent='Setze die Glasscheibe in den Lichtweg, um das Bild darauf zu sehen.';return}
  const tip=sp[0],foot=sp[1],sharp=tip.r<0.05&&foot.r<0.05,yt=-tip.c*k,yf=-foot.c*k,hpx=Math.abs(yt-yf),blur=sharp?0:((tip.r+foot.r)/2)*k;
@@ -262,9 +262,9 @@ function pane(){
  pq.strokeStyle='rgba(255,255,255,.18)';pq.lineWidth=1;pq.setLineDash([4,6]);pq.beginPath();pq.moveTo(-300,0);pq.lineTo(300,0);pq.moveTo(0,-300);pq.lineTo(0,300);pq.stroke();pq.setLineDash([]);
  if(hpx>2||blur>0)drawObjT(pq,S.obj,0,yf,Math.max(hpx,10),yt>yf,blur);
  pq.restore();
- pq.fillStyle='rgba(255,255,255,.55)';pq.font='600 13px system-ui';pq.textAlign='left';pq.fillText(sharp?'Bild auf der Glasscheibe (scharf)':'Bild auf der Glasscheibe (unscharf)',10,20);
+ pq.fillStyle='rgba(255,255,255,.55)';pq.font='600 13px system-ui';pq.textAlign='left';pq.fillText((vor?'Licht vor dem Objektiv':'Bild auf der Glasscheibe')+(sharp?' (scharf)':' (unscharf)'),10,20);if(vor){pq.textAlign='right';pq.fillText('Ansicht stark vergrößert',w-10,h-10)}
  const hi=foot.c-tip.c;
- $('pdesc').textContent=sharp?'Scharfes Zwischenbild: '+(hi>0?'umgekehrt':'aufrecht')+', '+nf(Math.abs(hi),2)+' cm hoch. Der Gegenstand ist nur '+nf(H0,2)+' cm hoch, das Bild ist also '+nf(Math.abs(hi)/H0,1)+'-fach vergrößert.':('Unscharf: Die Strahlen treffen sich hier nicht in einem Punkt. Verschiebe die Scheibe, bis das Bild scharf wird.');
+ $('pdesc').textContent=vor?(sharp?'Hier liegt der Gegenstand selbst: Er ist '+(hi>0?'umgekehrt':'aufrecht')+' und hat seine Originalgröße von '+nf(Math.abs(hi),2)+' cm. Die Ansicht ist stark vergrößert dargestellt. So liegt der Gegenstand auf dem Objekttisch.':'Vor dem Objektiv ist das Licht des Gegenstands unscharf. Scharf ist es nur in der Ebene des Gegenstands. Lege die Scheibe zum Gegenstand.'):sharp?'Scharfes Zwischenbild: '+(hi>0?'umgekehrt':'aufrecht')+', '+nf(Math.abs(hi),2)+' cm hoch. Der Gegenstand ist nur '+nf(H0,2)+' cm hoch, das Bild ist also '+nf(Math.abs(hi)/H0,1)+'-fach vergrößert.':('Unscharf: Die Strahlen treffen sich hier nicht in einem Punkt. Verschiebe die Scheibe, bis das Bild scharf wird.');
 }
 function eye(){
  const c=evc.getContext('2d'),w=560,h=190;
@@ -290,8 +290,8 @@ function upd(){
  const G=geom();
  $('s1').value=S.f1;$('sg').min=(S.f1+0.1).toFixed(2);if(S.g<S.f1+0.1)S.g=S.f1+0.1;
  $('o1').textContent=nf(S.f1,1)+' cm';$('o2').textContent=nf(S.f2,1)+' cm';$('od').textContent=nf(S.d,1)+' cm';$('sd').value=S.d;$('og').textContent=nf(S.g,2)+' cm';$('sg').value=S.g;
- $('pb').setAttribute('aria-pressed',S.pane);$('sp').disabled=!S.pane;$('pz').disabled=!S.pane;
- $('sp').value=S.px-X1;$('op').textContent=nf(S.px-X1,1)+' cm';
+ $('pb').setAttribute('aria-pressed',S.pane);$('sp').disabled=!S.pane;$('pz').disabled=!S.pane;$('pg').disabled=!S.pane;
+ $('sp').min=(-G.g).toFixed(2);if(S.px<X1-G.g)S.px=X1-G.g;$('sp').value=S.px-X1;$('op').textContent=nf(S.px-X1,1)+' cm';
  $('ro_b').textContent=nf(G.b1,1)+' cm';$('ro_m').textContent=nf(G.beta,1)+'-fach';
  $('ro_g').textContent=nf(G.g2,1)+' cm';
  let v='–',d;
@@ -304,16 +304,18 @@ function upd(){
  pane();eye();draw();
 }
 $('s1').oninput=e=>{S.f1=+e.target.value;upd()};$('s2').oninput=e=>{S.f2=+e.target.value;upd()};$('sd').oninput=e=>{S.d=+e.target.value;upd()};$('sg').oninput=e=>{S.g=+e.target.value;upd()};
-$('sp').oninput=e=>{S.px=X1+(+e.target.value);upd()};
+const snapP=v=>{const xo=X1-geom().g;return Math.abs(v-xo)<.12?xo:v};
+$('sp').oninput=e=>{S.px=snapP(X1+(+e.target.value));upd()};
 [1,2,3].forEach(i=>$('ob'+i).onclick=()=>{S.obj=['kerze','f','pfeil'][i-1];[1,2,3].forEach(j=>$('ob'+j).setAttribute('aria-pressed',j===i));upd()});
 $('br').onclick=()=>{S.rays=!S.rays;$('br').setAttribute('aria-pressed',S.rays);upd()};$('bd').onclick=()=>{S.dim=!S.dim;$('bd').setAttribute('aria-pressed',S.dim);upd()};
 $('pb').onclick=()=>{S.pane=!S.pane;upd()};
+$('pg').onclick=()=>{S.px=X1-geom().g;upd()};
 $('pz').onclick=()=>{const G=geom();if(isFinite(G.b1))S.px=Math.min(22.5,X1+G.b1);upd()};
 let drag=null;
 function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
 const zOf=p=>(YB-p[1])/U;
 function setO(e){S.d=Math.max(OMIN,Math.min(OMAX,Math.round((zOf(pos(e))-X1)*10)/10));upd()}
-function setP(e){S.px=Math.max(X1+1,Math.min(22.5,Math.round(zOf(pos(e))*20)/20));upd()}
+function setP(e){const xo=X1-geom().g;S.px=Math.max(xo,Math.min(22.5,snapP(Math.round(zOf(pos(e))*20)/20)));upd()}
 cv.style.touchAction='pan-y';
 cv.addEventListener('pointerdown',e=>{const p=pos(e),G=geom();
  const dO=Math.abs(p[1]-zy(G.x2)),okO=dO<28&&Math.abs(p[0]-AX)<95;

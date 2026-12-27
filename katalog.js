@@ -183,6 +183,7 @@ window.KATALOG = {
         "Das Okular steht am Anfang falsch. Finde mit der Glasscheibe das scharfe Zwischenbild, schiebe dann das Okular dorthin, wo das Bild im Auge scharf wird. Wo liegt das Zwischenbild in Bezug auf den Brennpunkt des Okulars? Wie verlaufen die Strahlen hinter dem Okular?",
         "Verkleinere die Brennweite des Objektivs. Wie ändern sich Zwischenbild und Gesamtvergrößerung?",
         "Berechne die Gesamtvergrößerung mit V = β₁ · 25 cm / f₂ und vergleiche mit dem angezeigten Wert.",
+        "Klicke auf „Scheibe zum Gegenstand legen“. Beschreibe die Lage der Kerze auf der Scheibe: Wo zeigt die Flamme? Vergleiche mit dem Zwischenbild und dem Blick durchs Mikroskop. Wie hat sich die Lage geändert?",
         "Blende G, B, g und b ein und lies die Werte ab. Prüfe, dass B = G · b / g gilt. Warum steht das Mikroskop senkrecht und der Gegenstand unten?",
         "Was passiert, wenn das Zwischenbild hinter dem Okular liegt? Verändere den Abstand des Gegenstands und beschreibe es.",
         "Erkläre, warum das Zwischenbild auf der Glasscheibe zu sehen ist, das Endbild im Okular aber nicht auf einer Scheibe aufgefangen werden kann."
