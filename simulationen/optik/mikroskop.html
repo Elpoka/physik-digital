@@ -106,7 +106,7 @@ td.c,th.c{text-align:center}
 <div class="two"><div><h3 style="margin:0 0 6px;font-size:1.05rem">Oben: die Glasscheibe</h3><div class="big2" id="pdesc"></div>
 <p>Auf der Scheibe siehst du nur dann ein scharfes Bild, wenn sie genau dort steht, wo sich die Lichtstrahlen eines Punktes wieder treffen. Das reelle Zwischenbild lässt sich auffangen. An jeder anderen Stelle ist das Licht über einen größeren Fleck verteilt.</p></div>
 <div><h3 style="margin:0 0 6px;font-size:1.05rem">Unten: das Auge</h3><div class="big2" id="evd"></div>
-<p>Links siehst du den Gegenstand mit bloßem Auge, rechts durch das Instrument. Das Auge sieht das Endbild, nicht das Zwischenbild.</p></div></div></div>
+<p>Beide Ansichten zeigen den Blick von oben entlang der Achse. Der Gegenstand liegt wie im Hauptbild auf dem Objekttisch, die Flamme zeigt nach links. Links siehst du ihn mit bloßem Auge, rechts durch das Instrument. Das Auge sieht das Endbild, nicht das Zwischenbild.</p></div></div></div>
 
 <div class="card info"><h2>3. Das solltest du wissen</h2>
 <ol class="st">
@@ -254,12 +254,14 @@ function draw(){
 }
 function pane(){
  const G=geom(),B=bundles(G),sp=sharpness(B,S.px),w=330,h=190,cx=w/2;
- const hid=-G.beta*H0,k=Math.min(U*2,118/Math.max(.2,Math.abs(hid))),cyA=h/2+hid*k/2;
+ const hid=-G.beta*H0,k=Math.min(U*5,140/Math.max(.2,Math.abs(hid)));
  pq.clearRect(0,0,w,h);const g=pq.createRadialGradient(cx,h/2,10,cx,h/2,200);g.addColorStop(0,'#27415a');g.addColorStop(1,'#14202c');pq.fillStyle=g;pq.fillRect(0,0,w,h);
- pq.strokeStyle='rgba(255,255,255,.18)';pq.lineWidth=1;pq.setLineDash([4,6]);pq.beginPath();pq.moveTo(0,cyA);pq.lineTo(w,cyA);pq.moveTo(cx,0);pq.lineTo(cx,h);pq.stroke();pq.setLineDash([]);
- if(!S.pane){pq.fillStyle='#9fb6cc';pq.font='700 16px system-ui';pq.textAlign='center';pq.fillText('Die Glasscheibe ist nicht im Lichtweg.',cx,h/2);$('pdesc').textContent='Setze die Glasscheibe in den Lichtweg, um das Bild darauf zu sehen.';return}
- const tip=sp[0],foot=sp[1],sharp=tip.r<0.05&&foot.r<0.05,yt=cyA-tip.c*k,yf=cyA-foot.c*k,hpx=Math.abs(yt-yf),blur=sharp?0:((tip.r+foot.r)/2)*k;
- if(hpx>2||blur>0)drawObjT(pq,S.obj,cx,yf,Math.max(hpx,10),yt>yf,blur);
+  if(!S.pane){pq.fillStyle='#9fb6cc';pq.font='700 16px system-ui';pq.textAlign='center';pq.fillText('Die Glasscheibe ist nicht im Lichtweg.',cx,h/2);$('pdesc').textContent='Setze die Glasscheibe in den Lichtweg, um das Bild darauf zu sehen.';return}
+ const tip=sp[0],foot=sp[1],sharp=tip.r<0.05&&foot.r<0.05,yt=-tip.c*k,yf=-foot.c*k,hpx=Math.abs(yt-yf),blur=sharp?0:((tip.r+foot.r)/2)*k;
+ pq.save();pq.translate(cx,h/2);pq.rotate(-Math.PI/2);pq.translate(0,-(yt+yf)/2);
+ pq.strokeStyle='rgba(255,255,255,.18)';pq.lineWidth=1;pq.setLineDash([4,6]);pq.beginPath();pq.moveTo(-300,0);pq.lineTo(300,0);pq.moveTo(0,-300);pq.lineTo(0,300);pq.stroke();pq.setLineDash([]);
+ if(hpx>2||blur>0)drawObjT(pq,S.obj,0,yf,Math.max(hpx,10),yt>yf,blur);
+ pq.restore();
  pq.fillStyle='rgba(255,255,255,.55)';pq.font='600 13px system-ui';pq.textAlign='left';pq.fillText(sharp?'Bild auf der Glasscheibe (scharf)':'Bild auf der Glasscheibe (unscharf)',10,20);
  const hi=foot.c-tip.c;
  $('pdesc').textContent=sharp?'Scharfes Zwischenbild: '+(hi>0?'umgekehrt':'aufrecht')+', '+nf(Math.abs(hi),2)+' cm hoch. Der Gegenstand ist nur '+nf(H0,2)+' cm hoch, das Bild ist also '+nf(Math.abs(hi)/H0,1)+'-fach vergrößert.':('Unscharf: Die Strahlen treffen sich hier nicht in einem Punkt. Verschiebe die Scheibe, bis das Bild scharf wird.');
@@ -270,20 +272,19 @@ function eye(){
  const div=ok?100*(1/g2-1/S.f2):0;
  const err=div<0?-div:(div>4?div-4:0),blur=Math.min(18,err*2.5);
  c.clearRect(0,0,w,h);c.fillStyle='#0e1621';c.fillRect(0,0,w,h);
- c.fillStyle='#16222f';c.fillRect(10,30,240,150);
- const fl=c.createLinearGradient(0,140,0,180);fl.addColorStop(0,'#2a3a4a');fl.addColorStop(1,'#16222f');c.fillStyle=fl;c.fillRect(10,140,240,40);
- drawObjT(c,S.obj,130,150,size0,false,0);
+ const st=c.createRadialGradient(130,105,10,130,105,130);st.addColorStop(0,'#2a3a4a');st.addColorStop(1,'#16222f');c.fillStyle=st;c.fillRect(10,30,240,150);
+ c.save();c.translate(130,105);c.rotate(-Math.PI/2);drawObjT(c,S.obj,0,size0/2,size0,false,0);c.restore();
  c.fillStyle='#cfe0f1';c.font='700 15px system-ui';c.textAlign='center';c.fillText('Mit bloßem Auge',130,20);
  c.save();c.beginPath();c.arc(410,106,72,0,7);c.clip();
  const bg=c.createRadialGradient(410,106,10,410,106,80);bg.addColorStop(0,'#26384a');bg.addColorStop(1,'#101a25');c.fillStyle=bg;c.fillRect(330,30,160,150);
  if(!ok){c.fillStyle='#9fb6cc';c.font='700 15px system-ui';c.textAlign='center';c.fillText('kein Bild',410,106)}
- else{const hh=size0*V;drawObjT(c,S.obj,410,flip?106-hh/2:106+hh/2,hh,flip,blur)}
+ else{const hh=size0*V;c.translate(410,106);c.rotate(-Math.PI/2);drawObjT(c,S.obj,0,flip?-hh/2:hh/2,hh,flip,blur)}
  c.restore();
  c.strokeStyle='#3a424b';c.lineWidth=8;c.beginPath();c.arc(410,106,76,0,7);c.stroke();
  c.fillStyle='#cfe0f1';c.font='700 15px system-ui';c.textAlign='center';c.fillText('Im Mikroskop',410,20);
  let t;
  if(!ok)t='Das Zwischenbild liegt hinter dem Okular, deshalb ist nichts zu sehen.';
- else{const hh=size0*V;t='Im Mikroskop erscheint der Gegenstand '+nf(V,1)+'-fach größer und '+(flip?'steht auf dem Kopf':'steht aufrecht')+'.'+(hh>140?' Das Gesichtsfeld zeigt nur einen Ausschnitt.':'')+(blur>1.5?' Das Bild ist unscharf, weil die Strahlen das Okular nicht passend verlassen. Stelle scharf.':'')}
+ else{const hh=size0*V;t='Im Mikroskop erscheint der Gegenstand '+nf(V,1)+'-fach größer und '+(flip?'ist gegenüber dem Gegenstand um 180° gedreht':'steht wie der Gegenstand')+'.'+(hh>140?' Das Gesichtsfeld zeigt nur einen Ausschnitt.':'')+(blur>1.5?' Das Bild ist unscharf, weil die Strahlen das Okular nicht passend verlassen. Stelle scharf.':'')}
  $('evd').textContent=t}
 function upd(){
  const G=geom();
