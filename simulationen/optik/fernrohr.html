@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Fernrohr: Kepler- und Galilei-Fernrohr</title>
+<meta name="kategorie" content="Optik">
+<meta name="klasse" content="10">
+<meta name="beschreibung" content="Aufbau und Strahlengang des Kepler- und des Galilei-Fernrohrs. Mit halbtransparenter Glasscheibe, die man in den Lichtweg hält, um das Zwischenbild sichtbar zu machen. Vergrößerung, Fokussieren, Bildorientierung.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef1f4;--panel:#fff;--ink:#1b2530;--mut:#5b6773;--line:#d3dae1;--acc:#1f5fbf;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#141a21;--panel:#1c242d;--ink:#e6ebf0;--mut:#9aa7b4;--line:#33404c;--acc:#6aa4ff;color-scheme:dark}}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;line-height:1.2;margin:4px 0 6px}
+h2{font-size:1.05rem;margin:0 0 6px}
+.lead{color:var(--mut);margin:0 0 12px;max-width:64ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+@media(max-width:760px){.stage{grid-template-columns:1fr}}
+canvas{display:block;width:100%;height:auto}
+.note{color:var(--mut);font-size:.85rem;margin:6px 0 0}
+.ctrl{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:760px){.ctrl{grid-template-columns:repeat(3,1fr)}}
+.grp>b{display:block;margin-bottom:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+/* Bedienelemente: Schaltflächen wirken wie Tasten, Auswahllisten wie Eingabefelder mit Pfeil */
+:root{--btn:#7d8a98;--accT:#fff}
+@media (prefers-color-scheme:dark){:root{--btn:#71808f;--accT:#0d1620}}
+button,select{font:inherit;color:var(--ink);min-height:44px;cursor:pointer}
+button{background:var(--panel);border:1px solid var(--btn);border-bottom-width:3px;border-radius:10px;padding:6px 16px;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.15);transition:transform .06s,background .15s}
+button:hover:not(:disabled):not([aria-pressed="true"]):not(.pri){background:var(--bg)}
+button:active:not(:disabled){transform:translateY(2px);border-bottom-width:1px;box-shadow:none}
+button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink);border-bottom-width:1px;transform:translateY(2px);box-shadow:inset 0 2px 5px rgba(0,0,0,.45)}
+button.pri,button.pri[aria-pressed="true"]{background:var(--acc,#1f5fbf);color:var(--accT);border-color:var(--acc,#1f5fbf);border-bottom-color:rgba(0,0,0,.4);font-weight:700}
+button.pri:hover:not(:disabled){filter:brightness(1.1);background:var(--acc,#1f5fbf)}
+button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+select{-webkit-appearance:none;appearance:none;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%23586573' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 13px center;border:1px solid var(--btn);border-radius:6px;padding:6px 40px 6px 12px;box-shadow:inset 0 1px 3px rgba(0,0,0,.15);max-width:100%}
+@media (prefers-color-scheme:dark){select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%239aa7b4' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:block;font-size:.95rem;margin-top:8px}
+label output{color:var(--mut);margin-left:6px}
+input[type=range]{width:100%;min-height:32px;accent-color:var(--acc)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem;min-width:420px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:700}
+.info p{margin:0 0 6px;max-width:72ch}
+.big{font-size:1.6rem;font-weight:800;line-height:1.2}
+.dark{background:#0e1621;border:8px solid #3a424b;border-radius:16px;box-shadow:inset 0 0 12px #000;line-height:0;overflow:hidden}
+.dark canvas{width:100%;height:auto;display:block}
+.seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.seg>b{flex:0 0 100%;font-size:.88rem;color:var(--mut)}
+.rg{display:grid;grid-template-columns:minmax(9em,auto) 1fr auto;gap:8px;align-items:center;margin:8px 0}
+.rg label{margin:0;font-weight:600}
+.rg output{font-weight:800;min-width:5.5em;text-align:right}
+@media(max-width:560px){.rg{grid-template-columns:1fr auto}.rg input{grid-column:1/-1;grid-row:2}}
+.st{margin:8px 0 0;padding:0;list-style:none;counter-reset:s}
+.st li{counter-increment:s;display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.st li::before{content:counter(s);flex:0 0 26px;height:26px;border-radius:50%;background:var(--ink);color:var(--panel);display:flex;align-items:center;justify-content:center;font-weight:800}
+.big2{background:var(--bg);border-radius:10px;padding:8px 12px;margin:8px 0;font-weight:700}
+.ro{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}
+.ro div{background:var(--bg);border-radius:10px;padding:6px 10px}
+.ro span{display:block;font-size:.8rem;color:var(--mut)}
+.ro b{font-size:1.1rem}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+tr.hl td{background:rgba(255,200,40,.28);font-weight:700}
+td.c,th.c{text-align:center}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
+.warn{background:#ffe9c2;color:#5a3a00;border-radius:10px;padding:8px 12px;margin:8px 0;font-weight:700}
+.ok{background:#d6f5dc;color:#0d4a1e;border-radius:10px;padding:8px 12px;margin:8px 0;font-weight:700}
+.bad{background:#ffd9d4;color:#6b1208;border-radius:10px;padding:8px 12px;margin:8px 0;font-weight:700}
+
+</style>
+</head>
+<body>
+<main>
+<h1>Fernrohr: Kepler und Galilei</h1>
+<p class="lead">Ein Fernrohr besteht aus einem Objektiv und einem Okular. Das Objektiv erzeugt von einem weit entfernten Gegenstand ein Bild, das Okular wirkt wie eine Lupe. Halte die Glasscheibe in den Lichtweg und finde das Zwischenbild.</p>
+
+<div class="card"><h2>1. Der Lichtweg</h2>
+<div class="dark"><canvas id="c" width="900" height="360" role="img" aria-label="Strahlengang durch Objektiv und Okular eines Fernrohrs mit verschiebbarer Glasscheibe"></canvas></div>
+<p class="note"><span class="sw" style="background:#ffd54a"></span>Licht von der Spitze des Gegenstands (kommt unter dem Winkel w von oben) &nbsp; <span class="sw" style="background:#7dd3fc"></span>Licht vom Fuß des Gegenstands (läuft parallel zur Achse). Den Gegenstand denkst du dir sehr weit links. Du kannst die Glasscheibe mit dem Finger verschieben.</p>
+<div class="seg"><b>Bauart</b><button id="t1" aria-pressed="true">Kepler-Fernrohr (zwei Sammellinsen)</button><button id="t2" aria-pressed="false">Galilei-Fernrohr (Sammel- und Zerstreuungslinse)</button></div>
+<div class="rg"><label for="s1">Brennweite des Objektivs</label><input type="range" id="s1" min="10" max="20" step="0.5" value="16"><output id="o1"></output></div>
+<div class="rg"><label for="s2">Brennweite des Okulars</label><input type="range" id="s2" min="2" max="8" step="0.5" value="4"><output id="o2"></output></div>
+<div class="rg"><label for="sf">Scharfstellen (Abstand ändern)</label><input type="range" id="sf" min="-1.5" max="1.5" step="0.05" value="0"><output id="of"></output></div>
+<div class="rg"><label for="sw">Winkel w des Gegenstands</label><input type="range" id="sw" min="1" max="6" step="0.5" value="4"><output id="ow"></output></div>
+<div class="seg"><b>Glasscheibe (halbtransparent)</b><button id="pb" aria-pressed="true">Glasscheibe im Lichtweg</button><button class="pri" id="pz">Scheibe ins Zwischenbild legen</button></div>
+<div class="rg"><label for="sp">Scheibe: Abstand hinter dem Objektiv</label><input type="range" id="sp" min="1" max="36" step="0.1" value="9"><output id="op"></output></div>
+<div class="ro">
+<div><span>Abstand der Linsen</span><b id="ro_d"></b></div>
+<div><span>Vergrößerung V (Winkel)</span><b id="ro_v"></b></div>
+<div><span>Austrittswinkel</span><b id="ro_w"></b></div>
+<div><span>Endbild</span><b id="ro_i"></b></div>
+</div>
+<div class="big2" id="desc"></div>
+</div>
+
+<div class="card"><h2>2. Das Bild auf der Glasscheibe</h2>
+<div class="two"><div class="dark"><canvas id="pc" width="420" height="300" role="img" aria-label="Ansicht der Glasscheibe mit dem Bild darauf"></canvas></div>
+<div><div class="big2" id="pdesc"></div>
+<p>Auf der Scheibe siehst du nur dann ein scharfes Bild, wenn sie genau dort steht, wo sich die Lichtstrahlen eines Punktes wieder treffen. An jeder anderen Stelle ist das Licht über einen größeren Fleck verteilt, das Bild ist unscharf.</p>
+<p class="note">Die Ansicht ist zwei- bis dreimal vergrößert. Gelb ist die Spitze, türkis der Fuß des Gegenstands.</p></div></div>
+</div>
+
+<div class="card info"><h2>3. Das solltest du wissen</h2>
+<ol class="st">
+<li><span><b>Kepler-Fernrohr:</b> Das Objektiv erzeugt in seiner Brennebene ein <b>reelles, umgekehrtes Zwischenbild</b>. Das Okular betrachtet dieses Bild wie eine Lupe. Die Glasscheibe macht es sichtbar. Das Endbild steht auf dem Kopf.</span></li>
+<li><span><b>Galilei-Fernrohr:</b> Die Zerstreuungslinse steht <b>vor</b> der Brennebene des Objektivs. Es entsteht kein reelles Zwischenbild, die Scheibe zeigt nur unscharfe Flecken. Dafür ist das Endbild aufrecht.</span></li>
+<li><span><b>Entspanntes Sehen:</b> Wenn der Linsenabstand d = f₁ + f₂ beträgt (beim Galilei-Fernrohr f₁ − |f₂|), verlassen parallele Strahlen das Okular. Das Auge muss nicht akkommodieren.</span></li>
+<li><span><b>Vergrößerung:</b> V = f₁ / f₂. Das Fernrohr vergrößert den Sehwinkel. Der Gegenstand erscheint unter dem Winkel V · w.</span></li>
+</ol>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const nf=(v,d=1)=>v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+// ---- gemeinsame Hilfen für Fernrohr und Mikroskop (dünne Linsen, paraxial; Längen in cm) ----
+function pathOf(x0,y0,m0,lens){let x=x0,y=y0,m=m0;const seg=[{x,y,m}];for(const L of lens){y+=m*(L.x-x);x=L.x;m-=y/L.f;seg.push({x,y,m})}return seg}
+function yAt(seg,x){let s=seg[0];for(const t of seg)if(t.x<=x+1e-9)s=t;return s.y+s.m*(x-s.x)}
+function blob(c,x,y,r,col,a){const g=c.createRadialGradient(x,y,0,x,y,Math.max(r,1));g.addColorStop(0,col.replace('A',a));g.addColorStop(1,col.replace('A',0));c.fillStyle=g;c.beginPath();c.arc(x,y,Math.max(r,1),0,7);c.fill()}
+
+const cv=$('c'),q=cv.getContext('2d'),pcv=$('pc'),pq=pcv.getContext('2d'),W=900,H=360,Y0=180,U=22,X1=3.2;
+const S={typ:1,f1:16,f2:4,foc:0,w:4,pane:true,px:12.2};
+const RAD=Math.PI/180;
+function T(t,x,y,col,al,sz,bg){q.save();q.font='700 '+(sz||15)+'px system-ui,sans-serif';q.textAlign=al||'center';q.textBaseline='middle';
+ if(bg){const w=q.measureText(t).width;const x0=al==='left'?x:al==='right'?x-w:x-w/2;q.fillStyle=bg;q.fillRect(x0-4,y-(sz||15)/2-2,w+8,(sz||15)+4)}
+ q.fillStyle=col;q.fillText(t,x,y);q.restore()}
+const sx=x=>x*U,sy=y=>Y0-y*U;
+function geom(){const f2=S.typ===1?S.f2:-S.f2;const d=S.f1+f2+S.foc;return{f1:S.f1,f2,d,x2:X1+d,ok:d>0.5}}
+function bundles(G){
+ const lens=[{x:X1,f:G.f1},{x:G.x2,f:G.f2}],A=3.0,hs=[-A,-A/2,0,A/2,A],out=[];
+ [[-Math.tan(S.w*RAD),'#ffd54a','tip'],[0,'#7dd3fc','foot']].forEach(([m,col,name])=>{
+  const rays=hs.map(h=>pathOf(0,h-m*X1,m,lens));out.push({m,col,name,rays})});
+ return{lens,out};
+}
+function lensShape(x,f,hh){q.save();q.fillStyle='rgba(120,190,255,.22)';q.strokeStyle='#9ecbff';q.lineWidth=2.5;q.beginPath();const X=sx(x);
+ if(f>0){const w=Math.min(26,6+60/f*1.2);q.moveTo(X,Y0-hh);q.quadraticCurveTo(X-w,Y0,X,Y0+hh);q.quadraticCurveTo(X+w,Y0,X,Y0-hh)}
+ else{const w=14;q.moveTo(X-w,Y0-hh);q.lineTo(X+w,Y0-hh);q.quadraticCurveTo(X+3,Y0,X+w,Y0+hh);q.lineTo(X-w,Y0+hh);q.quadraticCurveTo(X-3,Y0,X-w,Y0-hh)}
+ q.closePath();q.fill();q.stroke();q.restore()}
+function sharpness(B,xp){// liefert je Bündel Mitte und Streuung bei x=xp
+ return B.out.map(b=>{const ys=b.rays.map(r=>yAt(r,xp)),mn=Math.min(...ys),mx=Math.max(...ys);return{col:b.col,name:b.name,c:(mn+mx)/2,r:(mx-mn)/2}})}
+function draw(){
+ const G=geom(),B=bundles(G);
+ q.clearRect(0,0,W,H);q.fillStyle='#0e1621';q.fillRect(0,0,W,H);
+ q.strokeStyle='#5b6b7d';q.lineWidth=1.5;q.setLineDash([8,6]);q.beginPath();q.moveTo(0,Y0);q.lineTo(W,Y0);q.stroke();q.setLineDash([]);
+ // Brennpunkte
+ const mk=(x,l)=>{q.strokeStyle='#9fb6cc';q.lineWidth=2;q.beginPath();q.moveTo(sx(x),Y0-7);q.lineTo(sx(x),Y0+7);q.stroke();T(l,sx(x),Y0+24,'#9fb6cc','center',14)};
+ mk(X1+G.f1,"F₁'");mk(X1-G.f1,'F₁');
+ if(G.f2>0){mk(G.x2+G.f2,"F₂'");mk(G.x2-G.f2,'F₂')}else{mk(G.x2-G.f2,"F₂")}
+ // Strahlen
+ B.out.forEach(b=>{b.rays.forEach(r=>{q.strokeStyle=b.col;q.globalAlpha=.9;q.lineWidth=2;q.beginPath();q.moveTo(sx(r[0].x),sy(r[0].y));for(let i=1;i<r.length;i++)q.lineTo(sx(r[i].x),sy(r[i].y));const L=r[r.length-1];q.lineTo(sx(W/U),sy(L.y+L.m*(W/U-L.x)));q.stroke();q.globalAlpha=1})});
+ // Linsen
+ lensShape(X1,G.f1,90);lensShape(G.x2,G.f2,56);
+ T('Objektiv',sx(X1),24,'#9ecbff','center',16);T('Okular',sx(G.x2),Y0-72,'#9ecbff','center',16);
+ // Scheibe
+ if(S.pane){const px=S.px,xx=sx(px),sp=sharpness(B,px);
+  q.fillStyle='rgba(190,230,255,.16)';q.fillRect(xx-6,Y0-100,12,200);q.strokeStyle='rgba(210,240,255,.85)';q.lineWidth=2;q.strokeRect(xx-6,Y0-100,12,200);
+  sp.forEach(s=>{const r=Math.max(3,s.r*U),a=Math.min(1,.25+(5/r)*.9);blob(q,xx,sy(s.c),Math.min(r,90),s.col==='#ffd54a'?'rgba(255,213,74,A)':'rgba(125,211,252,A)',a);if(s.r<0.06){q.fillStyle=s.col;q.strokeStyle='#0e1621';q.lineWidth=2;q.beginPath();q.arc(xx,sy(s.c),5,0,7);q.fill();q.stroke()}});
+  T('Glasscheibe',xx,Y0+118,'#cfe8ff','center',15,'rgba(14,22,33,.8)')}
+ T('weit entfernter Gegenstand',12,Y0-120,'#9fb6cc','left',14);
+ T('Auge →',W-14,Y0-120,'#9fb6cc','right',15);
+ T('w = '+nf(S.w,1)+'°',70,Y0-90,'#ffd54a','center',14);
+}
+function pane(){
+ const G=geom(),B=bundles(G),sp=sharpness(B,S.px);const w=420,h=300,cx=w/2,cy=h/2,k=U*2.2;
+ pq.clearRect(0,0,w,h);const g=pq.createRadialGradient(cx,cy,10,cx,cy,260);g.addColorStop(0,'#27415a');g.addColorStop(1,'#14202c');pq.fillStyle=g;pq.fillRect(0,0,w,h);
+ pq.strokeStyle='rgba(255,255,255,.18)';pq.lineWidth=1;pq.setLineDash([4,6]);pq.beginPath();pq.moveTo(0,cy);pq.lineTo(w,cy);pq.moveTo(cx,0);pq.lineTo(cx,h);pq.stroke();pq.setLineDash([]);
+ if(!S.pane){pq.fillStyle='#9fb6cc';pq.font='700 16px system-ui';pq.textAlign='center';pq.fillText('Die Glasscheibe ist nicht im Lichtweg.',cx,cy);$('pdesc').textContent='Setze die Glasscheibe in den Lichtweg, um das Bild darauf zu sehen.';return}
+ const tip=sp[0],foot=sp[1],rt=Math.min(110,Math.max(4,tip.r*k)),rf=Math.min(110,Math.max(4,foot.r*k)),sharp=tip.r<0.06&&foot.r<0.06;
+ const yt=cy-tip.c*k,yf=cy-foot.c*k;
+ const a=Math.min(1,.2+(5/Math.max(rt,rf))*.9);
+ pq.strokeStyle='rgba(255,230,150,'+(sharp?.9:.25)+')';pq.lineWidth=sharp?5:Math.max(6,Math.min(rt,rf));pq.lineCap='round';pq.beginPath();pq.moveTo(cx,yf);pq.lineTo(cx,yt);pq.stroke();
+ if(sharp){const dir=yt>yf?1:-1;pq.fillStyle='rgba(255,230,150,.95)';pq.beginPath();pq.moveTo(cx,yt+dir*10);pq.lineTo(cx-12,yt-dir*14);pq.lineTo(cx+12,yt-dir*14);pq.fill()}
+ blob(pq,cx,yf,rf,'rgba(125,211,252,A)',a);blob(pq,cx,yt,rt,'rgba(255,213,74,A)',a);
+ if(sharp){pq.fillStyle='#ffd54a';pq.beginPath();pq.arc(cx,yt,5,0,7);pq.fill();pq.fillStyle='#7dd3fc';pq.beginPath();pq.arc(cx,yf,5,0,7);pq.fill()}
+ const hi=foot.c-tip.c,nearImg=Math.abs(S.px-(X1+S.f1))<0.2&&S.typ===1;
+ let t;
+ if(sharp)t='Scharfes Zwischenbild: Das Bild ist '+(hi>0?'umgekehrt':'aufrecht')+' und '+nf(Math.abs(hi),2)+' cm hoch.';
+ else if(S.typ===2)t='Unscharfe Flecken: Beim Galilei-Fernrohr gibt es kein reelles Zwischenbild, das man auffangen könnte.';
+ else t='Unscharf: Die Strahlen treffen sich hier nicht in einem Punkt. Verschiebe die Scheibe, bis die Punkte scharf werden.';
+ $('pdesc').textContent=t}
+function upd(){
+ const G=geom();
+ $('t1').setAttribute('aria-pressed',S.typ===1);$('t2').setAttribute('aria-pressed',S.typ===2);
+ $('o1').textContent=nf(S.f1,1)+' cm';$('o2').textContent=(S.typ===1?'':'−')+nf(S.f2,1)+' cm';$('of').textContent=(S.foc>0?'+':'')+nf(S.foc,2)+' cm';$('ow').textContent=nf(S.w,1)+'°';
+ $('pb').setAttribute('aria-pressed',S.pane);$('sp').disabled=!S.pane;$('pz').disabled=!S.pane||S.typ===2;
+ $('sp').value=S.px-X1;$('op').textContent=nf(S.px-X1,1)+' cm';
+ $('ro_d').textContent=nf(G.d,1)+' cm';
+ const V=S.f1/S.f2;$('ro_v').textContent=(S.typ===1?'−':'')+nf(V,1)+'-fach';
+ $('ro_w').textContent=nf(Math.atan(Math.tan(S.w*RAD)*V)/RAD,1)+'°';
+ // Endbild: Zwischenbild bei X1+f1 liegt im Abstand g2 = d - f1 hinter dem Okular-Vorderseite
+ const g2=G.d-S.f1;let img;
+ if(S.typ===1){if(Math.abs(g2-S.f2)<0.05)img='im Unendlichen (entspannt)';else if(g2<S.f2)img='virtuell, '+nf(Math.abs(g2*S.f2/(g2-S.f2)),0)+' cm entfernt';else img='reell hinter dem Okular'}
+ else{const af=Math.abs(G.d-(S.f1-S.f2));img=Math.abs(G.d-(S.f1-S.f2))<0.05?'im Unendlichen (entspannt)':'virtuell, aufrecht'}
+ $('ro_i').textContent=img;
+ let d;
+ if(S.typ===1)d='Kepler-Fernrohr: Zwischenbild '+nf(S.f1*Math.tan(S.w*RAD),2)+' cm hoch in der Brennebene des Objektivs, umgekehrt. Das Endbild steht auf dem Kopf. '+(Math.abs(S.foc)<0.05?'Die Linsen haben den Abstand f₁ + f₂: Das Auge sieht entspannt.':'Der Abstand weicht von f₁ + f₂ ab: Das Endbild liegt nicht im Unendlichen.');
+ else d='Galilei-Fernrohr: Die Zerstreuungslinse fängt die Strahlen ab, bevor sie sich treffen. Das Endbild ist aufrecht und das Fernrohr ist mit '+nf(G.d,1)+' cm viel kürzer als ein Kepler-Fernrohr mit gleichen Brennweiten.'+(Math.abs(S.foc)<0.05?'':' Der Abstand weicht von f₁ − |f₂| ab.');
+ $('desc').textContent=d;
+ draw();pane();
+}
+function setTyp(t){S.typ=t;upd()}
+$('t1').onclick=()=>setTyp(1);$('t2').onclick=()=>setTyp(2);
+$('s1').oninput=e=>{S.f1=+e.target.value;upd()};$('s2').oninput=e=>{S.f2=+e.target.value;upd()};$('sf').oninput=e=>{S.foc=+e.target.value;upd()};$('sw').oninput=e=>{S.w=+e.target.value;upd()};
+$('sp').oninput=e=>{S.px=X1+(+e.target.value);upd()};
+$('pb').onclick=()=>{S.pane=!S.pane;upd()};
+$('pz').onclick=()=>{S.px=X1+S.f1;upd()};
+let drag=false;
+function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
+function setP(e){const p=pos(e);S.px=Math.max(X1+1,Math.min(W/U-1.5,Math.round(p[0]/U*10)/10));upd()}
+cv.style.touchAction='pan-y';
+cv.addEventListener('pointerdown',e=>{if(!S.pane)return;const p=pos(e);if(Math.abs(p[0]-sx(S.px))<28&&p[1]>Y0-110&&p[1]<Y0+130){drag=true;cv.setPointerCapture(e.pointerId);setP(e);e.preventDefault()}});
+cv.addEventListener('pointermove',e=>{if(drag)setP(e)});cv.addEventListener('pointerup',()=>drag=false);cv.addEventListener('pointercancel',()=>drag=false);
+upd();
+</script>
+</body>
+</html>

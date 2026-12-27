@@ -118,6 +118,23 @@ window.KATALOG = {
       ]
     },
     {
+      "id": "fernrohr",
+      "titel": "Fernrohr: Kepler- und Galilei-Fernrohr",
+      "kategorie": "Optik",
+      "klasse": "10",
+      "beschreibung": "Aufbau und Strahlengang des Kepler- und des Galilei-Fernrohrs. Mit halbtransparenter Glasscheibe, die man in den Lichtweg hält, um das Zwischenbild sichtbar zu machen. Vergrößerung, Fokussieren, Bildorientierung.",
+      "datei": "simulationen/optik/fernrohr.html",
+      "aufgaben": [
+        "Wähle das Kepler-Fernrohr und halte die Glasscheibe in den Lichtweg. Verschiebe sie, bis du ein scharfes Bild siehst. Wo steht die Scheibe? Ist das Bild aufrecht oder umgekehrt, vergrößert oder verkleinert?",
+        "Klicke auf „Scheibe ins Zwischenbild legen“. Welche Strecke hat die Scheibe vom Objektiv? Vergleiche mit der Brennweite des Objektivs.",
+        "Stelle beim Kepler-Fernrohr den Abstand der Linsen so ein, dass die Strahlen hinter dem Okular parallel verlaufen. Welchen Abstand hast du? Vergleiche mit f₁ + f₂.",
+        "Ändere die Brennweiten von Objektiv und Okular. Berechne V = f₁ / f₂ und vergleiche mit der angezeigten Vergrößerung und dem Austrittswinkel.",
+        "Wechsle zum Galilei-Fernrohr und halte die Glasscheibe in den Lichtweg. Was siehst du? Erkläre, warum es kein Zwischenbild gibt.",
+        "Vergleiche die Länge beider Fernrohre bei gleichen Brennweiten. Welche Bauart ist kürzer, welche liefert ein aufrechtes Bild?",
+        "Warum muss das Okular beim Scharfstellen verschoben werden, wenn man einen nahen statt eines fernen Gegenstands betrachtet?"
+      ]
+    },
+    {
       "id": "brechung",
       "titel": "Lichtbrechung, Totalreflexion und Lichtleiter",
       "kategorie": "Optik",
@@ -148,6 +165,23 @@ window.KATALOG = {
         "Schalte nacheinander die drei Konstruktionsstrahlen aus und wieder ein. Wie viele Strahlen braucht man mindestens, um die Bildspitze zu finden?",
         "Wechsle zur Zerstreuungslinse. Welche Bildeigenschaften ändern sich bei verschiedenen g nicht? Wo könnte man diese Linse einsetzen?",
         "Eine Lupe ist eine Sammellinse mit f = 5 cm. Wo muss der Gegenstand stehen, damit man ein vergrößertes, aufrechtes Bild sieht? Berechne die Brechkraft in dpt."
+      ]
+    },
+    {
+      "id": "mikroskop",
+      "titel": "Mikroskop: Strahlengang, Zwischenbild und Vergrößerung",
+      "kategorie": "Optik",
+      "klasse": "10",
+      "beschreibung": "Strahlengang des Mikroskops mit Objektiv und Okular. Eine halbtransparente Glasscheibe, die man in den Lichtweg hält, macht das reelle Zwischenbild sichtbar. Vergrößerung von Objektiv und Okular, Scharfstellen.",
+      "datei": "simulationen/optik/mikroskop.html",
+      "aufgaben": [
+        "Halte die Glasscheibe in den Lichtweg und verschiebe sie, bis das Zwischenbild scharf ist. Beschreibe das Bild: reell oder virtuell, aufrecht oder umgekehrt, vergrößert oder verkleinert?",
+        "Klicke auf „Scheibe ins Zwischenbild legen“ und lies Bildweite b₁ und die Vergrößerung des Objektivs ab. Prüfe mit β₁ = b₁ / g₁.",
+        "Klicke auf „Scharfstellen (entspanntes Auge)“. Wo liegt jetzt das Zwischenbild in Bezug auf den Brennpunkt des Okulars? Wie verlaufen die Strahlen hinter dem Okular?",
+        "Verkleinere die Brennweite des Objektivs. Wie ändern sich Zwischenbild und Gesamtvergrößerung?",
+        "Berechne die Gesamtvergrößerung mit V = β₁ · 25 cm / f₂ und vergleiche mit dem angezeigten Wert.",
+        "Was passiert, wenn das Zwischenbild hinter dem Okular liegt? Verändere den Abstand des Gegenstands und beschreibe es.",
+        "Erkläre, warum das Zwischenbild auf der Glasscheibe zu sehen ist, das Endbild im Okular aber nicht auf einer Scheibe aufgefangen werden kann."
       ]
     },
     {
