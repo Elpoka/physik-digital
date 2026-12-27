@@ -26,6 +26,17 @@ Auf der Startseite unten auf „Einstellungen“ klicken, Klassenstufen antippen
 
 Die Seite muss für Schüler öffentlich erreichbar sein, zum Beispiel über einen Webspace mit eigener Domain oder über GitHub Pages. Für GitHub Pages unter *Settings → Pages* die Option *Deploy from a branch* wählen, dann `main` und `/ (root)` einstellen.
 
+## Lizenz
+
+© 2026 [Elpoka](https://github.com/Elpoka), lizenziert unter [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.de) (vollständiger Text in [`LICENSE`](LICENSE)).
+
+- **Erlaubt:** nutzen, kopieren, verändern und weitergeben, solange es nicht kommerziell ist.
+- **Bedingung:** Nenne den Ausgangsautor, verlinke Original und Lizenz und gib an, ob du etwas verändert hast.
+
+Vorschlag für die Nennung: „Physik digital“ von Elpoka, https://github.com/Elpoka/physik-digital, CC BY-NC 4.0
+
+Ausgenommen ist der QR-Code-Generator `lib/qrcode.js` von Kazuhiko Arase. Er steht unter der MIT-Lizenz, siehe [`lib/QRCODE-LIZENZ.txt`](lib/QRCODE-LIZENZ.txt).
+
 ## KI-Hinweis
 
 **Dieses Projekt wurde mit KI generiert.**
