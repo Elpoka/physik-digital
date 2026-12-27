@@ -41,6 +41,9 @@ window.EINSTELLUNGEN = {
     "spiegel": [
       "12"
     ],
+    "spiegelteleskop": [
+      "12"
+    ],
     "alltag-dosis": [
       "11"
     ],

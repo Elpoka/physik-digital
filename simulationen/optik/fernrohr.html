@@ -84,8 +84,9 @@ td.c,th.c{text-align:center}
 
 <div class="card"><h2>1. Der Lichtweg</h2>
 <div class="dark"><canvas id="c" width="900" height="650" role="img" aria-label="Strahlengang im Gehäuse durch Objektiv und Okular eines Fernrohrs mit verschiebbarer Glasscheibe"></canvas></div>
-<p class="note"><span class="sw" style="background:#ffd54a"></span>Licht von der Spitze des Gegenstands (kommt unter dem Winkel w von oben) &nbsp; <span class="sw" style="background:#7dd3fc"></span>Licht vom Fuß des Gegenstands (läuft parallel zur Achse). Den Gegenstand denkst du dir sehr weit links. Du kannst die Glasscheibe und das Okular mit dem Finger verschieben. Das Okular steht am Anfang absichtlich falsch.</p>
+<p class="note"><span class="sw" style="background:#ffd54a"></span>Licht von der Spitze des Gegenstands (kommt unter dem Winkel w von oben) &nbsp; <span class="sw" style="background:#7dd3fc"></span>Licht vom Fuß des Gegenstands (läuft parallel zur Achse). Den Gegenstand denkst du dir sehr weit links. Du kannst die Glasscheibe und das Okular mit dem Finger verschieben. Das Okular steht am Anfang absichtlich falsch. Mit den Knöpfen unter „Anzeige“ blendest du Lichtstrahlen und die Größen und Weiten (G Gegenstandsgröße, B Bildgröße, g Gegenstandsweite, b Bildweite) ein oder aus.</p>
 <div class="seg"><b>Gegenstand</b><button id="ob1" aria-pressed="true">Kerze</button><button id="ob2" aria-pressed="false">Buchstabe F</button><button id="ob3" aria-pressed="false">Pfeil</button></div>
+<div class="seg"><b>Anzeige</b><button id="br" aria-pressed="true">Lichtstrahlen</button><button id="bd" aria-pressed="true">Größen und Weiten (G, B, g, b)</button></div>
 <div class="seg"><b>Bauart</b><button id="t1" aria-pressed="true">Kepler-Fernrohr (zwei Sammellinsen)</button><button id="t2" aria-pressed="false">Galilei-Fernrohr (Sammel- und Zerstreuungslinse)</button></div>
 <div class="rg"><label for="s1">Brennweite des Objektivs</label><input type="range" id="s1" min="10" max="20" step="0.5" value="16"><output id="o1"></output></div>
 <div class="rg"><label for="s2">Brennweite des Okulars</label><input type="range" id="s2" min="2" max="8" step="0.5" value="4"><output id="o2"></output></div>
@@ -124,6 +125,15 @@ const nf=(v,d=1)=>v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFract
 function pathOf(x0,y0,m0,lens){let x=x0,y=y0,m=m0;const seg=[{x,y,m}];for(const L of lens){y+=m*(L.x-x);x=L.x;m-=y/L.f;seg.push({x,y,m})}return seg}
 function yAt(seg,x){let s=seg[0];for(const t of seg)if(t.x<=x+1e-9)s=t;return s.y+s.m*(x-s.x)}
 function blob(c,x,y,r,col,a){const g=c.createRadialGradient(x,y,0,x,y,Math.max(r,1));g.addColorStop(0,col.replace('A',a));g.addColorStop(1,col.replace('A',0));c.fillStyle=g;c.beginPath();c.arc(x,y,Math.max(r,1),0,7);c.fill()}
+// Strahl mit Blenden: stops = [{x,f,a}], a = Halbmesser der Öffnung (cm). Strahl endet an der Blende, wenn |y|>a.
+function trace(x0,y0,m0,stops,xEnd,wall){let x=x0,y=y0,m=m0;const pts=[{x,y}];
+ const hit=xn=>{if(!wall)return null;for(let i=1;i<=48;i++){const xx=x+(xn-x)*i/48,yy=y+m*(xx-x);if(Math.abs(yy)>wall(xx))return{x:xx,y:yy}}return null};
+ for(const L of stops){const h=hit(L.x);if(h){pts.push(h);return{pts,blocked:true}}y+=m*(L.x-x);x=L.x;pts.push({x,y});if(L.a&&Math.abs(y)>L.a)return{pts,blocked:true};if(isFinite(L.f))m-=y/L.f}
+ if(xEnd!==undefined){const h=hit(xEnd);if(h){pts.push(h);return{pts,blocked:true}}y+=m*(xEnd-x);x=xEnd;pts.push({x,y})}
+ return{pts,blocked:false}}
+// Maßpfeil mit zwei Spitzen
+function dimLine(c,x1,y1,x2,y2,col,dash){c.save();c.strokeStyle=col;c.fillStyle=col;c.lineWidth=2;if(dash)c.setLineDash([5,4]);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.setLineDash([]);
+ const a=Math.atan2(y2-y1,x2-x1),hl=Math.min(10,Math.hypot(x2-x1,y2-y1)/3);[[x1,y1,a+Math.PI],[x2,y2,a]].forEach(([x,y,t])=>{c.beginPath();c.moveTo(x,y);c.lineTo(x-hl*Math.cos(t-.4),y-hl*Math.sin(t-.4));c.lineTo(x-hl*Math.cos(t+.4),y-hl*Math.sin(t+.4));c.closePath();c.fill()});c.restore()}
 
 // ---- Gegenstände in leicht räumlicher Darstellung (Kerze, Buchstabe F, Pfeil) ----
 const OFFC=document.createElement('canvas');OFFC.width=360;OFFC.height=360;
@@ -172,8 +182,9 @@ function drawObjT(c,type,x,y,h,flip,blur){
 }
 
 function mkc(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
-const cv=$('c'),q=cv.getContext('2d'),pcv=mkc(330,190),pq=pcv.getContext('2d'),evc=mkc(560,190),W=900,H=650,Y0=300,EYE=838,PH=85,U=22,X1=3.2;
-const S={obj:'kerze',typ:1,f1:16,f2:4,w:4,pane:true,px:12.2,d:21.2};const OMIN=1.5,OMAX=30;
+const cv=$('c'),q=cv.getContext('2d'),pcv=mkc(330,190),pq=pcv.getContext('2d'),evc=mkc(560,190),W=900,H=650,Y0=300,PH=85,U=22,X1=3.2;
+let EYE=838;
+const S={rays:true,dim:true,obj:'kerze',typ:1,f1:16,f2:4,w:4,pane:true,px:12.2,d:21.2};const OMIN=1.5,OMAX=30;
 const RAD=Math.PI/180;
 function T(t,x,y,col,al,sz,bg){q.save();q.font='700 '+(sz||15)+'px system-ui,sans-serif';q.textAlign=al||'center';q.textBaseline='middle';
  if(bg){const w=q.measureText(t).width;const x0=al==='left'?x:al==='right'?x-w:x-w/2;q.fillStyle=bg;q.fillRect(x0-4,y-(sz||15)/2-2,w+8,(sz||15)+4)}
@@ -183,7 +194,7 @@ function geom(){const f2=S.typ===1?S.f2:-S.f2;const d=S.d;return{f1:S.f1,f2,d,x2
 function bundles(G){
  const lens=[{x:X1,f:G.f1},{x:G.x2,f:G.f2}],A=3.0,hs=[-A,-A/2,0,A/2,A],out=[];
  [[-Math.tan(S.w*RAD),'#ffd54a','tip'],[0,'#7dd3fc','foot']].forEach(([m,col,name])=>{
-  const rays=hs.map(h=>pathOf(0,h-m*X1,m,lens));out.push({m,col,name,rays})});
+  const rays=hs.map(h=>pathOf(0,h-m*X1,m,lens));out.push({m,col,name,rays,hs})});
  return{lens,out};
 }
 function lensShape(x,f,hh){q.save();q.fillStyle='rgba(120,190,255,.22)';q.strokeStyle='#9ecbff';q.lineWidth=2.5;q.beginPath();const X=sx(x);
@@ -198,6 +209,7 @@ function tube(x0,x1,hh,solid){if(x1<=x0)return;const g=q.createLinearGradient(0,
  q.fillStyle=g;q.fillRect(x0,Y0-hh,x1-x0,2*hh);q.strokeStyle=solid?'#8fa3b8':'#8aa0b6';q.lineWidth=2.5;q.strokeRect(x0,Y0-hh,x1-x0,2*hh)}
 function draw(){
  const G=geom(),B=bundles(G);
+ {let b=60;if(G.f2>0&&G.d>G.f2+.3)b=Math.max(60,G.d*G.f2/(G.d-G.f2)*U);EYE=Math.min(838,sx(G.x2)+b)}
  q.clearRect(0,0,W,H);q.fillStyle='#0e1621';q.fillRect(0,0,W,H);
  q.strokeStyle='#5b6b7d';q.lineWidth=1.5;q.setLineDash([8,6]);q.beginPath();q.moveTo(0,Y0);q.lineTo(W,Y0);q.stroke();q.setLineDash([]);
  // Gehäuse
@@ -207,7 +219,10 @@ function draw(){
  mk(X1+G.f1,"F₁'");mk(X1-G.f1,'F₁');
  if(G.f2>0){mk(G.x2+G.f2,"F₂'");mk(G.x2-G.f2,'F₂')}else{mk(G.x2-G.f2,"F₂")}
  // Strahlen
- B.out.forEach(b=>{b.rays.forEach(r=>{q.strokeStyle=b.col;q.globalAlpha=.9;q.lineWidth=2;q.beginPath();q.moveTo(sx(r[0].x),sy(r[0].y));for(let i=1;i<r.length;i++)q.lineTo(sx(r[i].x),sy(r[i].y));const L=r[r.length-1];q.lineTo(EYE,sy(L.y+L.m*(EYE/U-L.x)));q.stroke();q.globalAlpha=1})});
+ const xa0=sx(X1)-12,xe0=Math.max(xa0+40,sx(G.x2)-70),dt0=Math.max(xa0+20,xe0-50),cap0=sx(G.x2)+26;
+ const wall=c=>{const p=c*U;if(p<xa0)return Infinity;if(p<dt0)return 95/U;if(p<=cap0)return 63/U;return Infinity};
+ if(S.rays){const stops=[{x:X1,f:G.f1,a:90/U},{x:G.x2,f:G.f2,a:56/U},{x:G.x2+26/U,f:Infinity,a:60/U},{x:EYE/U,f:Infinity,a:24/U}];
+  B.out.forEach(b=>b.hs.forEach(h=>{const r=trace(0,h-b.m*X1,b.m,stops,EYE/U+8/U,wall);q.strokeStyle=b.col;q.globalAlpha=.9;q.lineWidth=2;q.beginPath();r.pts.forEach((p,i)=>i?q.lineTo(sx(p.x),sy(p.y)):q.moveTo(sx(p.x),sy(p.y)));q.stroke();q.globalAlpha=1}))}
  // Linsen
  lensShape(X1,G.f1,90);lensShape(G.x2,G.f2,56);
  T('Objektiv',sx(X1),Y0+120,'#9ecbff','center',16);T('◀ Okular ▶',sx(G.x2),Y0+128,'#9ecbff','center',16,'rgba(14,22,33,.8)');
@@ -218,6 +233,11 @@ function draw(){
   T('◀ Glasscheibe ▶',xx,Y0+PH+18,'#cfe8ff','center',15,'rgba(14,22,33,.8)')}
  drawObjT(q,S.obj,52,Y0-92,46,false,0);T('weit entfernter',52,Y0-166,'#9fb6cc','center',13);T('Gegenstand',52,Y0-150,'#9fb6cc','center',13);
  T('w = '+nf(S.w,1)+'°',84,Y0-112,'#ffd54a','left',14);
+ if(S.dim){const xi=X1+G.f1,yt=yAt(B.out[0].rays[2],xi),ax=sx(xi)-20;
+  dimLine(q,22,Y0-138,22,Y0-92,'#ffe27a');T('G',10,Y0-115,'#ffe27a','center',16,'rgba(14,22,33,.85)');
+  T('g = ∞',14,Y0-70,'#ffe27a','left',15,'rgba(14,22,33,.85)');
+  dimLine(q,ax,sy(yt),ax,sy(0),'#7dd3fc',S.typ===2);T('B = '+nf(Math.abs(yt),2)+' cm',ax-6,(sy(yt)+sy(0))/2-26,'#7dd3fc','right',14,'rgba(14,22,33,.85)');
+  dimLine(q,sx(X1),Y0+80,sx(xi),Y0+80,'#7dd3fc',S.typ===2);T('b = '+nf(G.f1,1)+' cm'+(S.typ===2?' (nicht entstanden)':''),(sx(X1)+sx(xi))/2,Y0+66,'#7dd3fc','center',14,'rgba(14,22,33,.85)')}
 
  // Auge
  {const ex=EYE;q.save();q.beginPath();q.ellipse(ex+26,Y0,30,36,0,0,7);q.fillStyle='rgba(220,235,250,.08)';q.fill();q.strokeStyle='#8fb3d9';q.lineWidth=3;q.stroke();
@@ -290,6 +310,7 @@ $('t1').onclick=()=>setTyp(1);$('t2').onclick=()=>setTyp(2);
 $('s1').oninput=e=>{S.f1=+e.target.value;upd()};$('s2').oninput=e=>{S.f2=+e.target.value;upd()};$('sf').oninput=e=>{S.d=+e.target.value;upd()};$('sw').oninput=e=>{S.w=+e.target.value;upd()};
 $('sp').oninput=e=>{S.px=X1+(+e.target.value);upd()};
 [1,2,3].forEach(i=>$('ob'+i).onclick=()=>{S.obj=['kerze','f','pfeil'][i-1];[1,2,3].forEach(j=>$('ob'+j).setAttribute('aria-pressed',j===i));upd()});
+$('br').onclick=()=>{S.rays=!S.rays;$('br').setAttribute('aria-pressed',S.rays);upd()};$('bd').onclick=()=>{S.dim=!S.dim;$('bd').setAttribute('aria-pressed',S.dim);upd()};
 $('pb').onclick=()=>{S.pane=!S.pane;upd()};
 $('pz').onclick=()=>{S.px=X1+S.f1;upd()};
 let drag=null;

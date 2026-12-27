@@ -130,6 +130,7 @@ window.KATALOG = {
         "Wähle „Buchstabe F“ als Gegenstand. Vergleiche das Bild auf der Glasscheibe und den Blick durch das Fernrohr mit dem Gegenstand. Was ist beim Kepler-Fernrohr oben und unten, links und rechts vertauscht? Wie ist es beim Galilei-Fernrohr?",
         "Das Okular steht am Anfang falsch. Finde zuerst mit der Glasscheibe das scharfe Zwischenbild. Verschiebe dann das Okular, bis die Strahlen dahinter parallel verlaufen und das Bild im Auge scharf ist. Welchen Abstand haben die Linsen? Vergleiche mit f₁ + f₂.",
         "Ändere die Brennweiten von Objektiv und Okular. Berechne V = f₁ / f₂ und vergleiche mit der angezeigten Vergrößerung und dem Austrittswinkel.",
+        "Blende G, B, g und b ein. Warum ist g unendlich groß? Berechne B = f₁ · tan w und vergleiche mit der Anzeige.",
         "Wechsle zum Galilei-Fernrohr und halte die Glasscheibe in den Lichtweg. Was siehst du? Erkläre, warum es kein Zwischenbild gibt.",
         "Vergleiche die Länge beider Fernrohre bei gleichen Brennweiten. Welche Bauart ist kürzer, welche liefert ein aufrechtes Bild?",
         "Warum muss das Okular beim Scharfstellen verschoben werden, wenn man einen nahen statt eines fernen Gegenstands betrachtet?"
@@ -182,6 +183,7 @@ window.KATALOG = {
         "Das Okular steht am Anfang falsch. Finde mit der Glasscheibe das scharfe Zwischenbild, schiebe dann das Okular dorthin, wo das Bild im Auge scharf wird. Wo liegt das Zwischenbild in Bezug auf den Brennpunkt des Okulars? Wie verlaufen die Strahlen hinter dem Okular?",
         "Verkleinere die Brennweite des Objektivs. Wie ändern sich Zwischenbild und Gesamtvergrößerung?",
         "Berechne die Gesamtvergrößerung mit V = β₁ · 25 cm / f₂ und vergleiche mit dem angezeigten Wert.",
+        "Blende G, B, g und b ein und lies die Werte ab. Prüfe, dass B = G · b / g gilt. Warum steht das Mikroskop senkrecht und der Gegenstand unten?",
         "Was passiert, wenn das Zwischenbild hinter dem Okular liegt? Verändere den Abstand des Gegenstands und beschreibe es.",
         "Erkläre, warum das Zwischenbild auf der Glasscheibe zu sehen ist, das Endbild im Okular aber nicht auf einer Scheibe aufgefangen werden kann."
       ]
@@ -220,6 +222,23 @@ window.KATALOG = {
         "Bei welcher Gegenstandsweite sieht man im Hohlspiegel ein aufrechtes, vergrößertes Bild? Nenne einen Alltagsgegenstand, der das nutzt.",
         "Wechsle zum Wölbspiegel. Wie ändern sich Größe und Lage des Bildes, wenn der Gegenstand näher kommt? Warum benutzt man ihn als Verkehrsspiegel?",
         "Nimm mehrere Messwerte beim Hohlspiegel auf und prüfe die Spiegelgleichung 1/f = 1/g + 1/b."
+      ]
+    },
+    {
+      "id": "spiegelteleskop",
+      "titel": "Spiegelteleskop: Newton und Cassegrain",
+      "kategorie": "Optik",
+      "klasse": "10",
+      "beschreibung": "Fernrohr mit Spiegelsystem: Newton-Teleskop (Hohlspiegel und ebener Fangspiegel) und Cassegrain-Teleskop (Hohlspiegel mit Loch und konvexer Fangspiegel). Mit halbtransparenter Glasscheibe für das Zwischenbild, verschiebbarem Okular, Strahlengang und Gehäuse.",
+      "datei": "simulationen/optik/spiegelteleskop.html",
+      "aufgaben": [
+        "Wähle das Newton-Teleskop und halte die Glasscheibe in den Lichtweg. Suche das scharfe Zwischenbild. Wo steht die Scheibe? Vergleiche den Lichtweg ab dem Hauptspiegel mit der Brennweite f₁.",
+        "Das Okular steht am Anfang falsch. Verschiebe es, bis die Strahlen hinter dem Okular parallel verlaufen und das Bild im Auge scharf ist. Welchen Abstand hat das Okular dann vom Zwischenbild? Vergleiche mit f₂.",
+        "Schalte die Lichtstrahlen aus und wieder ein. Beschreibe den Weg des Lichts: Wo wird es reflektiert, und wie ändert sich jedes Mal die Richtung?",
+        "Blende G, B, g und b ein. Welchen Wert hat g, und warum? Berechne B = b · tan w und vergleiche mit der Anzeige.",
+        "Wechsle zum Cassegrain-Teleskop. Wie lang ist das Rohr im Vergleich zum Newton-Teleskop, und wie groß ist die wirksame Brennweite f? Berechne V = f / f₂.",
+        "Vergleiche das Bild auf der Glasscheibe und den Blick durchs Teleskop mit dem Gegenstand (Buchstabe F). Ist das Endbild aufrecht oder umgekehrt?",
+        "Nenne zwei Vorteile eines Spiegelteleskops gegenüber einem Linsenfernrohr."
       ]
     },
     {
