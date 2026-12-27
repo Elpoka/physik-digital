@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Strahlenbelastung im Alltag</title>
+<meta name="kategorie" content="Strahlung und Gesundheit">
+<meta name="klasse" content="11">
+<meta name="beschreibung" content="Baue dir ein Jahr zusammen: natürliche Strahlung, Radon, Röntgen, CT, Flüge und Bananen. Vergleiche mit Grenzwerten auf einer logarithmischen Dosisleiter.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef1f4;--panel:#fff;--ink:#1b2530;--mut:#5b6773;--line:#d3dae1;--acc:#1f5fbf;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#141a21;--panel:#1c242d;--ink:#e6ebf0;--mut:#9aa7b4;--line:#33404c;--acc:#6aa4ff;color-scheme:dark}}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;line-height:1.2;margin:4px 0 6px}
+h2{font-size:1.05rem;margin:0 0 6px}
+.lead{color:var(--mut);margin:0 0 12px;max-width:64ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+@media(max-width:760px){.stage{grid-template-columns:1fr}}
+canvas{display:block;width:100%;height:auto}
+.note{color:var(--mut);font-size:.85rem;margin:6px 0 0}
+.ctrl{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:760px){.ctrl{grid-template-columns:repeat(3,1fr)}}
+.grp>b{display:block;margin-bottom:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+/* Bedienelemente: Schaltflächen wirken wie Tasten, Auswahllisten wie Eingabefelder mit Pfeil */
+:root{--btn:#7d8a98;--accT:#fff}
+@media (prefers-color-scheme:dark){:root{--btn:#71808f;--accT:#0d1620}}
+button,select{font:inherit;color:var(--ink);min-height:44px;cursor:pointer}
+button{background:var(--panel);border:1px solid var(--btn);border-bottom-width:3px;border-radius:10px;padding:6px 16px;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.15);transition:transform .06s,background .15s}
+button:hover:not(:disabled):not([aria-pressed="true"]):not(.pri){background:var(--bg)}
+button:active:not(:disabled){transform:translateY(2px);border-bottom-width:1px;box-shadow:none}
+button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink);border-bottom-width:1px;transform:translateY(2px);box-shadow:inset 0 2px 5px rgba(0,0,0,.45)}
+button.pri,button.pri[aria-pressed="true"]{background:var(--acc,#1f5fbf);color:var(--accT);border-color:var(--acc,#1f5fbf);border-bottom-color:rgba(0,0,0,.4);font-weight:700}
+button.pri:hover:not(:disabled){filter:brightness(1.1);background:var(--acc,#1f5fbf)}
+button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+select{-webkit-appearance:none;appearance:none;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%23586573' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 13px center;border:1px solid var(--btn);border-radius:6px;padding:6px 40px 6px 12px;box-shadow:inset 0 1px 3px rgba(0,0,0,.15);max-width:100%}
+@media (prefers-color-scheme:dark){select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%239aa7b4' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:block;font-size:.95rem;margin-top:8px}
+label output{color:var(--mut);margin-left:6px}
+input[type=range]{width:100%;min-height:32px;accent-color:var(--acc)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem;min-width:420px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:700}
+.info p{margin:0 0 6px;max-width:72ch}
+.big{font-size:1.6rem;font-weight:800;line-height:1.2}
+
+.wrap2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:start}
+@media(max-width:860px){.wrap2{grid-template-columns:1fr}}
+.it{display:grid;grid-template-columns:1fr auto 44px 34px 44px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.it span.n{line-height:1.25}.it small{display:block;color:var(--mut);font-size:.8rem}
+.it button{min-width:44px;padding:0;font-size:1.2rem;border-radius:12px}
+.it .c{text-align:center;font-weight:700}
+.it .d{text-align:right;color:var(--mut);font-size:.85rem;white-space:nowrap}.it.fix{grid-template-columns:1fr auto}
+h3{font-size:.98rem;margin:12px 0 2px;color:var(--mut)}
+.tot{font-size:2rem;font-weight:800;line-height:1.15}
+.seg{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.cmp p{margin:4px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Strahlenbelastung im Alltag</h1>
+<p class="lead">Radioaktive Strahlung gehört zum Leben. Stelle dir ein Jahr zusammen und sieh, woher deine Dosis kommt und wie sie sich zu Grenzwerten und Gefahrenschwellen verhält.</p>
+
+<div class="wrap2">
+<div>
+<div class="card">
+<div class="tot" id="tot"></div>
+<canvas id="bar" role="img" aria-label="Gestapelter Balken der Jahresdosis nach Quellen"></canvas>
+<div class="row" id="lg" style="gap:4px 14px;font-size:.85rem;color:var(--mut);margin-top:4px"></div>
+<div class="cmp" id="cmp" style="margin-top:10px"></div></div>
+
+<div class="card">
+<h2>Mein Jahr</h2>
+<h3>Natürliche Strahlung (dauernd vorhanden)</h3>
+<div class="it fix"><span class="n">Kosmische Strahlung<small>aus dem Weltall</small></span><span class="d">0,3 mSv</span></div>
+<div class="it fix"><span class="n">Strahlung aus Boden und Gebäuden<small>terrestrisch</small></span><span class="d">0,4 mSv</span></div>
+<div class="it fix"><span class="n">Nahrung und Trinkwasser<small>vor allem Kalium-40</small></span><span class="d">0,3 mSv</span></div>
+<label for="rn" style="margin-top:8px">Radon in der Wohnung: <b id="orn"></b></label>
+<input id="rn" type="range" min="10" max="400" step="10" value="50">
+<p class="note">In Deutschland liegt der Mittelwert in Wohnungen bei etwa 50 Bq/m³, der Referenzwert bei 300 Bq/m³. Modell: Die Dosis wächst proportional zur Konzentration (bei 50 Bq/m³ etwa 1,1 mSv im Jahr).</p>
+<div id="items"></div>
+</div></div>
+
+<div class="card"><h2>Dosisleiter (logarithmisch)</h2>
+<canvas id="lad" role="img" aria-label="Logarithmische Dosisleiter von 0,0001 bis 10000 Millisievert"></canvas>
+<p class="note">Jeder Strich nach oben bedeutet das Zehnfache. Die orangefarbene Marke zeigt deine Jahresdosis. Einzeldosen und Jahreswerte stehen auf einer Leiter, die Schwellen für akute Schäden gelten für eine Dosis in kurzer Zeit.</p></div>
+</div>
+
+<div class="card info"><h2>Einordnung</h2>
+<p><b>Natürliche Strahlung</b> beträgt in Deutschland im Mittel etwa 2,1 mSv pro Jahr. Mehr als die Hälfte davon kommt vom Edelgas Radon, das aus dem Boden in Häuser eindringt. <b>Medizinische Untersuchungen</b> sind die größte künstliche Quelle, im Mittel noch einmal etwa 1,5 bis 2 mSv pro Jahr, mit sehr großen Unterschieden von Person zu Person.</p>
+<p><b>Grenzwerte:</b> Für Einzelpersonen der Bevölkerung gilt 1 mSv pro Jahr durch Tätigkeiten wie den Betrieb von Anlagen. Natürliche Strahlung und medizinische Untersuchungen zählen dabei nicht mit. Für beruflich strahlenexponierte Personen gilt 20 mSv pro Jahr. Medizinische Untersuchungen werden einzeln begründet, der Nutzen muss das Risiko überwiegen.</p>
+<p><b>Akute Wirkungen</b> treten erst bei hohen Dosen in kurzer Zeit auf: ab etwa 1 Sv (1000 mSv) Strahlenkrankheit, ab etwa 4 Sv ist sie ohne Behandlung bei etwa der Hälfte der Betroffenen tödlich. Bei kleinen Dosen ist das Krebsrisiko sehr klein und nur statistisch erfassbar.</p>
+<p class="note">Die Dosiswerte für Untersuchungen und Flüge sind gerundete Richtwerte und hängen stark vom Gerät, der Technik und der Person ab. Quellen: Bundesamt für Strahlenschutz (BfS), Bayerisches Landesamt für Gesundheit und Lebensmittelsicherheit (LGL).</p></div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const CAT={nat:{n:'Natürlich',c:'#2a6fd6'},med:{n:'Medizin',c:'#e8902b'},fl:{n:'Flug',c:'#8e44ad'},sonst:{n:'Sonstiges',c:'#2f9e44'}};
+const ITEMS=[
+{id:'zahn',n:'Zahnröntgen (Einzelaufnahme)',d:.005,cat:'med',max:20},
+{id:'thorax',n:'Röntgenaufnahme Brustkorb',d:.02,cat:'med',max:10},
+{id:'mammo',n:'Mammographie',d:.2,cat:'med',max:4},
+{id:'ctk',n:'CT Kopf',d:2,cat:'med',max:5},
+{id:'ctb',n:'CT Brustkorb',d:6,cat:'med',max:5,s:'je nach Gerät 5 bis 10 mSv'},
+{id:'fl',n:'Langstreckenflug',d:.04,cat:'fl',max:40,s:'z. B. Frankfurt–New York, einfache Strecke'},
+{id:'ban',n:'Banane essen',d:.0001,cat:'sonst',max:365,s:'Kalium-40, lehrreich, aber winzig'},
+{id:'kkw',n:'Wohnen neben einem Kernkraftwerk',d:.01,cat:'sonst',max:1,s:'Normalbetrieb, höchstens etwa 0,01 mSv im Jahr'}];
+const cnt={};ITEMS.forEach(i=>cnt[i.id]=0);
+const fm=v=>(v<.001?v.toFixed(4):v<.01?v.toFixed(3):v<1?v.toFixed(2):v<100?v.toFixed(1):v.toFixed(0)).replace('.',',');
+const rn=()=>+$('rn').value;
+function segs(){const a=[{n:'Kosmisch',v:.3,c:'#5b9dff',k:'nat'},{n:'Boden und Gebäude',v:.4,c:'#2a6fd6',k:'nat'},{n:'Nahrung',v:.3,c:'#1f4fa8',k:'nat'},{n:'Radon',v:1.1*rn()/50,c:'#143a80',k:'nat'}];
+for(const it of ITEMS){const v=it.d*cnt[it.id];if(v>0)a.push({n:it.n,v,c:CAT[it.cat].c,k:it.cat})}return a}
+const bar=$('bar'),b=bar.getContext('2d'),lad=$('lad'),l=lad.getContext('2d');
+function setup(c,w,h){const r=window.devicePixelRatio||1;c.width=w*r;c.height=h*r;c.getContext('2d').setTransform(r,0,0,r,0,0)}
+const BW=560,BH=80,LW=420,LH=820;setup(bar,BW,BH);setup(lad,LW,LH);
+const C={};function colors(){const s=getComputedStyle(document.documentElement);['ink','mut','line','panel','bg','acc'].forEach(k=>C[k]=s.getPropertyValue('--'+k).trim())}
+colors();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{colors();draw()});
+
+function total(){return segs().reduce((s,x)=>s+x.v,0)}
+function draw(){const S=segs(),T=S.reduce((s,x)=>s+x.v,0);
+b.clearRect(0,0,BW,BH);const mx=Math.max(5,Math.ceil(T*1.1)),X=v=>8+(BW-16)*v/mx;let x=0;
+for(const s of S){b.fillStyle=s.c;b.fillRect(X(x),22,Math.max(1,X(x+s.v)-X(x)),30);x+=s.v}
+b.strokeStyle=C.ink;b.lineWidth=1;b.strokeRect(X(0),22,X(T)-X(0),30);
+b.font='12px system-ui,sans-serif';b.fillStyle=C.mut;b.textAlign='center';
+const st=mx>40?10:mx>15?5:mx>8?2:1;for(let v=0;v<=mx;v+=st){b.fillText(v,X(v),70);b.beginPath();b.moveTo(X(v),52);b.lineTo(X(v),56);b.strokeStyle=C.mut;b.stroke()}
+b.fillStyle=C.ink;b.textAlign='left';b.fillText('mSv im Jahr',X(0),14);
+if(T>0){const xm=X(2.1);b.strokeStyle='#e8a100';b.lineWidth=2;b.setLineDash([4,3]);b.beginPath();b.moveTo(xm,18);b.lineTo(xm,56);b.stroke();b.setLineDash([]);b.fillStyle=C.mut;b.textAlign='left';b.fillText('Ø natürlich 2,1',xm+4,14)}
+$('tot').innerHTML=fm(T)+' mSv <span style="font-size:1rem;font-weight:400;color:var(--mut)">in diesem Jahr</span>';
+const used=[...new Set(S.map(s=>s.k))];$('lg').innerHTML=used.map(k=>'<span><span class="seg" style="background:'+CAT[k].c+'"></span>'+CAT[k].n+'</span>').join('');
+$('cmp').innerHTML='<p>Das sind <b>'+(T/2.1).toFixed(1).replace('.',',')+'</b>-mal so viel wie die durchschnittliche natürliche Jahresdosis (2,1 mSv).</p><p>Das sind <b>'+(T/20*100).toFixed(T/20*100<10?1:0).replace('.',',')+' %</b> der 20 mSv, die beruflich strahlenexponierte Personen pro Jahr höchstens erhalten dürfen.</p><p>Für eine Strahlenkrankheit wären etwa <b>'+Math.round(1000/T).toLocaleString('de-DE')+'-mal</b> so viel in kurzer Zeit nötig.</p>';
+ladder(T)}
+
+const LAD=[
+{v:1e-4,n:'Eine Banane essen'},{v:.005,n:'Zahnröntgen'},{v:.02,n:'Röntgen Brustkorb'},{v:.04,n:'Langstreckenflug'},{v:.2,n:'Mammographie'},{v:2.1,n:'Natürliche Strahlung pro Jahr (Ø)',b:1},{v:6,n:'CT Brustkorb'},{v:20,n:'Grenzwert beruflich pro Jahr',b:1},{v:1000,n:'Ab hier Strahlenkrankheit (kurze Zeit)',b:1,r:1},{v:4000,n:'Ohne Behandlung etwa 50 % tödlich',b:1,r:1}];
+function ladder(T){l.clearRect(0,0,LW,LH);const Y=v=>LH-40-(LH-80)*(Math.log10(v)+4)/8,AX=150;
+l.font='13px system-ui,sans-serif';l.textAlign='right';l.strokeStyle=C.line;l.fillStyle=C.mut;l.lineWidth=1;
+for(let e=-4;e<=4;e++){const y=Y(Math.pow(10,e));l.beginPath();l.moveTo(AX-6,y);l.lineTo(LW,y);l.stroke();l.fillText((e<0?(Math.pow(10,e)).toFixed(-e):String(Math.pow(10,e))).replace('.',',')+' mSv',AX-10,y+4)}
+const grad=l.createLinearGradient(0,Y(1e4),0,Y(1e-4));grad.addColorStop(0,'#d9482b');grad.addColorStop(.35,'#e8a100');grad.addColorStop(1,'#2f9e44');l.fillStyle=grad;l.fillRect(AX-2,Y(1e4),5,Y(1e-4)-Y(1e4));
+const L=LAD.map(i=>({...i,y:Y(i.v),ly:Y(i.v)})).sort((a,b)=>a.y-b.y);
+for(let i=1;i<L.length;i++)if(L[i].ly-L[i-1].ly<22)L[i].ly=L[i-1].ly+22;
+for(const i of L){l.strokeStyle=C.mut;l.lineWidth=1;l.beginPath();l.moveTo(AX+3,i.y);l.lineTo(AX+22,i.ly);l.stroke();l.fillStyle=i.r?'#d9482b':C.ink;l.beginPath();l.arc(AX,i.y,4.5,0,7);l.fill();l.textAlign='left';l.font=(i.b?'700 ':'')+'13px system-ui,sans-serif';l.fillText(i.n,AX+26,i.ly+4)}
+if(T>0){const y=Y(Math.min(1e4,Math.max(1e-4,T)));l.strokeStyle='#e8a100';l.lineWidth=3;l.beginPath();l.moveTo(AX-70,y);l.lineTo(AX+14,y);l.stroke();l.fillStyle='#e8a100';l.beginPath();l.moveTo(AX-70,y);l.lineTo(AX-82,y-6);l.lineTo(AX-82,y+6);l.fill();l.fillStyle=C.ink;l.textAlign='right';l.font='700 13px system-ui,sans-serif';l.fillText('Mein Jahr',AX-86,y+4)}}
+
+function buildItems(){$('items').innerHTML='<h3>Untersuchungen, Reisen, Sonstiges (pro Jahr)</h3>'+ITEMS.map(i=>'<div class="it"><span class="n">'+i.n+(i.s?'<small>'+i.s+'</small>':'')+'</span><span class="d">'+fm(i.d)+' mSv je</span><button data-m="'+i.id+'" aria-label="weniger: '+i.n+'">−</button><span class="c" id="c_'+i.id+'">0</span><button data-p="'+i.id+'" aria-label="mehr: '+i.n+'">+</button></div>').join('')}
+function upd(){for(const i of ITEMS){$('c_'+i.id).textContent=cnt[i.id]}$('orn').textContent=rn()+' Bq/m³ ('+fm(1.1*rn()/50)+' mSv im Jahr)';draw()}
+document.addEventListener('click',e=>{const m=e.target.closest('[data-m]'),p=e.target.closest('[data-p]');if(m){const i=ITEMS.find(x=>x.id===m.dataset.m);cnt[i.id]=Math.max(0,cnt[i.id]-(i.max>100?10:1));upd()}if(p){const i=ITEMS.find(x=>x.id===p.dataset.p);cnt[i.id]=Math.min(i.max,cnt[i.id]+(i.max>100?10:1));upd()}});
+$('rn').addEventListener('input',upd);
+buildItems();upd();
+</script>
+</body>
+</html>

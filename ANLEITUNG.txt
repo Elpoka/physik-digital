@@ -1,0 +1,76 @@
+PHYSIK DIGITAL - Plattform für Simulationen
+============================================
+
+Was ist das?
+Eine einfache Webseite, auf der du Simulationen (HTML-Dateien) nach Kategorien ordnest.
+Schüler öffnen sie mit dem Tablet, per Link oder QR-Code, und bearbeiten dort einen Arbeitsauftrag.
+Es wird kein Server-Programm gebraucht: Webspace mit eigener Domain reicht, kein PHP, keine Datenbank.
+Die Seite nutzt keine Cookies und lädt nichts von fremden Servern.
+
+1. INSTALLATION (einmalig)
+--------------------------
+1. Webspace mit eigener Domain oder Subdomain besorgen (z. B. physik.meine-domain.de).
+2. HTTPS beim Hoster einschalten (meist ein Klick im Kundenmenü).
+3. Alle Dateien dieses Ordners per FTP oder im Dateimanager des Hosters hochladen,
+   in den Hauptordner der Domain oder in einen Unterordner (z. B. /physik).
+4. Die Domain im Browser öffnen. Fertig.
+
+Testen ohne Internet: index.html auf dem eigenen PC doppelklicken. Das funktioniert.
+Nur die QR-Codes taugen erst, wenn die Seite online aufgerufen wird.
+
+2. NEUE SIMULATION HINZUFÜGEN
+-----------------------------
+1. HTML-Datei in einen Unterordner von "simulationen" legen,
+   z. B. simulationen/optik/linsen.html (Namen ohne Leerzeichen und Umlaute).
+2. Optional in den Kopf der Datei (zwischen <head> und </head>) schreiben:
+     <meta name="kategorie" content="Optik">
+     <meta name="klasse" content="9">
+     <meta name="beschreibung" content="Strahlengang an einer Sammellinse.">
+3. Auf dem PC im Ordner "python aktualisieren.py" ausführen (Python 3 nötig).
+   Das ergänzt katalog.js automatisch.
+4. Die neue Datei und katalog.js hochladen. Fertig.
+
+Ohne Python: In katalog.js einen Eintrag nach dem Muster der vorhandenen kopieren
+und von Hand anpassen. Wichtig sind Kommas zwischen den Einträgen und
+Anführungszeichen um alle Texte.
+
+3. ARBEITSAUFTRAG FÜR SCHÜLER
+-----------------------------
+In katalog.js steht pro Simulation die Liste "aufgaben". Jeder Text erscheint als nummerierte
+Aufgabe neben der Simulation (im Querformat links, im Hochformat oben). Mit dem Knopf
+"Arbeitsauftrag" lässt sich der Bereich ein- und ausblenden.
+
+4. QR-CODES
+-----------
+- Auf der Übersicht bei einer Simulation "QR-Code" antippen und den Code zeigen oder abfotografieren.
+- Klassenfilter: Oben "Klasse 9" oder "Klasse 11" wählen, dann zeigt die Übersicht nur diese Stufe (auch mit einer Kategorie kombinierbar).
+- "QR für diese Ansicht" erzeugt einen QR-Code für die gerade gewählte Übersicht, z. B. alle Versuche der Klasse 11. Wer ihn scannt, sieht genau diese gefilterte Liste.
+- Jeder QR-Code lässt sich im Fenster mit "Als Bild speichern" als SVG-Datei sichern, etwa für Arbeitsblätter.
+- "QR-Blatt drucken" druckt die QR-Codes aller gerade angezeigten Simulationen.
+  Ist ein Filter aktiv, steht der QR-Code der Auswahl als erster auf dem Blatt.
+  Vorher eine Kategorie wählen, dann gibt es ein Blatt pro Thema.
+- Der QR-Code öffnet die Simulation direkt mit Arbeitsauftrag. Schüler scannen mit der Kamera-App.
+- Wenn du die Domain ändern musst, druckst du die Codes einfach neu.
+
+5. HINWEISE
+-----------
+- Titel und Untertitel der Seite stehen am Anfang von katalog.js.
+- Jede Simulation muss eine einzelne, eigenständige HTML-Datei sein (wie die Beispieldatei).
+- Zugriff beschränken (optional): Beim Hoster einen Passwortschutz für das Verzeichnis einrichten
+  ("Verzeichnisschutz" oder .htaccess).
+- Statt eigenem Webspace gehen auch kostenlose Dienste wie GitHub Pages oder Netlify. Die Dateien
+  werden dort genauso hochgeladen.
+- Die Bibliothek lib/qrcode.js steht unter MIT-Lizenz (siehe lib/QRCODE-LIZENZ.txt).
+
+
+KLASSENZUORDNUNG ÜBER "EINSTELLUNGEN"
+-------------------------------------
+1. Öffne die Plattform und klicke ganz unten auf "Einstellungen (für Lehrkräfte)"
+   (oder rufe einstellungen.html auf).
+2. Tippe bei jeder Simulation auf die Klassenstufen, für die sie gelten soll.
+   Mehrere Klassen sind möglich. Die Änderung wirkt sofort auf diesem Gerät.
+3. Damit die Zuordnung auch bei den Schülern gilt: Klicke auf
+   "einstellungen.js herunterladen" und ersetze die Datei einstellungen.js
+   im Ordner der Plattform (bei GitHub: Datei ersetzen und committen).
+4. aktualisieren.py überschreibt einstellungen.js nie. Neue Simulationen
+   erhalten zunächst die Klasse aus ihrer Meta-Angabe (<meta name="klasse">).

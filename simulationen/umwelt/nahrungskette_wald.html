@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Radioaktivität in Natur und Nahrungskette</title>
+<meta name="kategorie" content="Strahlung und Umwelt">
+<meta name="klasse" content="11">
+<meta name="beschreibung" content="Radiocäsium aus dem Fallout im Wald: Wie gelangt es in Pilze und Wild, wie sinkt es mit den Jahren und wie viel Strahlendosis bedeutet eine Mahlzeit?">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef1f4;--panel:#fff;--ink:#1b2530;--mut:#5b6773;--line:#d3dae1;--acc:#1f5fbf;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#141a21;--panel:#1c242d;--ink:#e6ebf0;--mut:#9aa7b4;--line:#33404c;--acc:#6aa4ff;color-scheme:dark}}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;line-height:1.2;margin:4px 0 6px}
+h2{font-size:1.05rem;margin:0 0 6px}
+.lead{color:var(--mut);margin:0 0 12px;max-width:64ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+@media(max-width:760px){.stage{grid-template-columns:1fr}}
+canvas{display:block;width:100%;height:auto}
+.note{color:var(--mut);font-size:.85rem;margin:6px 0 0}
+.ctrl{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:760px){.ctrl{grid-template-columns:repeat(3,1fr)}}
+.grp>b{display:block;margin-bottom:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+/* Bedienelemente: Schaltflächen wirken wie Tasten, Auswahllisten wie Eingabefelder mit Pfeil */
+:root{--btn:#7d8a98;--accT:#fff}
+@media (prefers-color-scheme:dark){:root{--btn:#71808f;--accT:#0d1620}}
+button,select{font:inherit;color:var(--ink);min-height:44px;cursor:pointer}
+button{background:var(--panel);border:1px solid var(--btn);border-bottom-width:3px;border-radius:10px;padding:6px 16px;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.15);transition:transform .06s,background .15s}
+button:hover:not(:disabled):not([aria-pressed="true"]):not(.pri){background:var(--bg)}
+button:active:not(:disabled){transform:translateY(2px);border-bottom-width:1px;box-shadow:none}
+button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink);border-bottom-width:1px;transform:translateY(2px);box-shadow:inset 0 2px 5px rgba(0,0,0,.45)}
+button.pri,button.pri[aria-pressed="true"]{background:var(--acc,#1f5fbf);color:var(--accT);border-color:var(--acc,#1f5fbf);border-bottom-color:rgba(0,0,0,.4);font-weight:700}
+button.pri:hover:not(:disabled){filter:brightness(1.1);background:var(--acc,#1f5fbf)}
+button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+select{-webkit-appearance:none;appearance:none;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%23586573' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 13px center;border:1px solid var(--btn);border-radius:6px;padding:6px 40px 6px 12px;box-shadow:inset 0 1px 3px rgba(0,0,0,.15);max-width:100%}
+@media (prefers-color-scheme:dark){select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%239aa7b4' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:block;font-size:.95rem;margin-top:8px}
+label output{color:var(--mut);margin-left:6px}
+input[type=range]{width:100%;min-height:32px;accent-color:var(--acc)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem;min-width:420px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:700}
+.info p{margin:0 0 6px;max-width:72ch}
+.big{font-size:1.6rem;font-weight:800;line-height:1.2}
+
+.res{display:flex;gap:10px;flex-wrap:wrap}
+.res div{flex:1 1 150px;background:var(--bg);border-radius:10px;padding:6px 10px}
+.res small{display:block;color:var(--mut);font-size:.8rem}
+.bad{color:#d9482b}.ok{color:#2f9e44}
+</style>
+</head>
+<body>
+<main>
+<h1>Radioaktivität in Natur und Nahrungskette</h1>
+<p class="lead">Nach dem Reaktorunfall von Tschernobyl 1986 gelangte radioaktives Cäsium-137 in die Waldböden Süddeutschlands. Von dort wird es von Pilzen aufgenommen und gelangt in Wild und auf den Teller. Mit der Halbwertszeit von rund 30 Jahren verschwindet es nur langsam.</p>
+
+<div class="card">
+<canvas id="sc" role="img" aria-label="Waldboden mit Cäsium, Pilz, Wildschwein und Mensch"></canvas>
+<div class="res" style="margin-top:8px">
+<div><small>Jahr</small><span class="big" id="ry"></span></div>
+<div><small>Cäsium-137 im Boden</small><span class="big" id="rs"></span></div>
+<div><small id="rfl">Maronenröhrling</small><span class="big" id="rf"></span></div></div>
+<p class="note">Die gelben Punkte stehen sinnbildlich für die Menge (nicht für einzelne Atome).</p>
+</div>
+
+<div class="card ctrl">
+<div class="grp"><b>Zeit</b>
+<label for="sy">Jahre nach dem Fallout (1986 = 0) <output id="oy"></output></label><input id="sy" type="range" min="0" max="100" step="1" value="40">
+<div class="row" style="margin-top:8px"><button id="pl" class="pri" aria-pressed="false">Zeit ablaufen lassen</button></div></div>
+<div class="grp"><b>Belastung des Bodens</b>
+<label for="sa">Cäsium-137 im Boden 1986 <output id="oa"></output></label><input id="sa" type="range" min="1" max="100" value="30">
+<p class="note">Die Belastung war je nach Region sehr verschieden. Alles, was hier steht, ist ein Modell.</p></div>
+<div class="grp"><b>Mahlzeit</b>
+<div class="row" id="fd"></div>
+<label for="sp">Portion <output id="op"></output></label><input id="sp" type="range" min="50" max="500" step="25" value="200"></div>
+</div>
+
+<div class="card"><h2>Mahlzeit-Rechner</h2><div class="res" id="meal"></div><p class="note" id="mealn"></p></div>
+
+<div class="card"><h2>Belastung im Lauf der Jahre</h2>
+<canvas id="ch" role="img" aria-label="Diagramm: Cäsium-137 in Lebensmitteln über die Jahre mit Grenzwert"></canvas>
+<div id="tm" style="margin-top:8px"></div></div>
+
+<div class="card info"><h2>Hintergrund</h2>
+<p><b>Halbwertszeit:</b> Cäsium-137 zerfällt mit einer Halbwertszeit von rund 30 Jahren. Deshalb ist 1986 + 30 Jahre ungefähr die Hälfte weg, nach 60 Jahren noch ein Viertel.</p>
+<p><b>Warum gerade Pilze?</b> Cäsium verhält sich chemisch ähnlich wie das lebenswichtige Kalium. Das Pilzgeflecht im Waldboden nimmt es leicht auf. Manche Arten, wie der Maronenröhrling, sammeln viel davon an. Wildschweine fressen Pilze, besonders unterirdisch wachsende wie die Hirschtrüffel, und werden dadurch belastet.</p>
+<p><b>Grenzwert:</b> Für Radiocäsium in Lebensmitteln gilt 600 Becquerel je Kilogramm (Bq/kg). Die Messwerte des Bayerischen Landesamts (LGL, 2025): Maronenröhrlinge im Mittel 158, Pfifferlinge 27 und Wildschweinfleisch 33 Bq/kg. Einzelne Proben liegen deutlich höher. Der Zusammenhang im Modell ist an diese Mittelwerte angelehnt (Boden 10 kBq/m² nach 40 Jahren).</p>
+<p><b>Dosis:</b> Für Erwachsene gilt als Faustwert 0,013 µSv je aufgenommenem Becquerel Cäsium-137. Der Körper scheidet Cäsium nach einiger Zeit wieder aus.</p>
+<p class="note">Im Modell sinkt die Belastung nur durch radioaktiven Zerfall. In der Natur kommen Verlagerung im Boden, Aufnahme durch Pflanzen und Auswaschung hinzu. Deshalb sinken die Werte in Pilzen oft langsamer.</p></div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const TH=30.17,LIM=600,DC=.013,YR0=1986;
+const FOODS=[{id:'mar',n:'Maronenröhrling',tf:.0396,c:'#c2610c'},{id:'pf',n:'Pfifferling',tf:.0068,c:'#d4a800'},{id:'ws',n:'Wildschweinfleisch',tf:.0083,c:'#6b4a2b'}];
+let t=40,A0=30,food=0,portion=200,play=false;
+const A=tt=>A0*1000*Math.pow(.5,tt/TH);const Cf=(fd,tt)=>FOODS[fd].tf*A(tt);
+const sc=$('sc'),g=sc.getContext('2d'),ch=$('ch'),p=ch.getContext('2d');
+function setup(c,w,h){const r=window.devicePixelRatio||1;c.width=w*r;c.height=h*r;c.getContext('2d').setTransform(r,0,0,r,0,0)}
+const SW=860,SH=340,CW=860,CH=320;setup(sc,SW,SH);setup(ch,CW,CH);
+const C={};function colors(){const s=getComputedStyle(document.documentElement);['ink','mut','line','panel','bg','acc'].forEach(k=>C[k]=s.getPropertyValue('--'+k).trim())}
+colors();const dk=()=>matchMedia('(prefers-color-scheme: dark)').matches;
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{colors();draw()});
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+const SOIL=[];for(let i=0;i<230;i++)SOIL.push([rnd(),rnd()]);
+const IN=[];for(let i=0;i<40;i++)IN.push([rnd(),rnd()]);
+const fmt=(v,d=0)=>v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+function dots(list,n,x0,y0,w,h,r){g.fillStyle='#f5c518';g.strokeStyle='#222';g.lineWidth=1;for(let i=0;i<n&&i<list.length;i++){const q=list[i];g.beginPath();g.arc(x0+q[0]*w,y0+q[1]*h,r,0,7);g.fill();g.stroke()}}
+function nIn(c){return c<=0?0:Math.max(1,Math.round(40*Math.pow(Math.min(1.5,c/LIM),.7)))}
+function arrow(x1,y1,x2,y2,lab){g.strokeStyle=C.mut;g.fillStyle=C.mut;g.lineWidth=2.5;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();const a=Math.atan2(y2-y1,x2-x1);g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-11*Math.cos(a-.4),y2-11*Math.sin(a-.4));g.lineTo(x2-11*Math.cos(a+.4),y2-11*Math.sin(a+.4));g.fill();if(lab){g.font='12px system-ui,sans-serif';g.textAlign='center';g.fillText(lab,(x1+x2)/2,Math.min(y1,y2)-6)}}
+function draw(){const d=dk();g.clearRect(0,0,SW,SH);
+g.fillStyle=d?'#1c2a1f':'#e6f1e0';g.fillRect(0,0,SW,250);
+// Bäume
+[[50,250],[110,250],[848,250]].forEach(([x,y],i)=>{g.fillStyle=d?'#4a3a2c':'#7a5a3c';g.fillRect(x-6,y-90,12,90);g.fillStyle=d?'#2c5a35':'#3f8f4f';g.beginPath();g.arc(x,y-110,34-i%2*6,0,7);g.fill()});
+g.fillStyle=d?'#3a2c22':'#8a6a4c';g.fillRect(0,250,SW,SH-250);g.fillStyle=d?'#2c4a2c':'#5aa05a';g.fillRect(0,246,SW,8);
+const n=Math.round(230*Math.pow(A(t)/100000,.6));dots(SOIL,n,10,262,SW-20,66,3);
+g.fillStyle='#fff';g.font='13px system-ui,sans-serif';g.textAlign='left';g.fillText('Waldboden mit Cäsium-137',12,SH-6);
+// Pilz
+const cm=Cf(0,t),cf=Cf(food,t);
+g.fillStyle=d?'#d9cfae':'#efe3bf';g.strokeStyle=C.ink;g.lineWidth=1.5;g.beginPath();g.roundRect(238,208,24,46,5);g.fill();g.stroke();
+g.fillStyle='#a8571a';g.beginPath();g.ellipse(250,208,42,24,0,Math.PI,0);g.fill();g.stroke();
+dots(IN,nIn(cm),214,188,72,22,2.6);
+g.fillStyle=C.ink;g.textAlign='center';g.fillText('Maronenröhrling',250,184);
+// Wildschwein
+const cw=Cf(2,t);g.fillStyle=d?'#6a5a4c':'#7d6a58';g.strokeStyle=C.ink;
+g.beginPath();g.ellipse(520,210,66,34,0,0,7);g.fill();g.stroke();g.beginPath();g.ellipse(590,222,24,20,0,0,7);g.fill();g.stroke();
+g.beginPath();g.ellipse(612,230,9,8,0,0,7);g.fill();g.stroke();g.beginPath();g.moveTo(584,203);g.lineTo(592,186);g.lineTo(600,205);g.fill();g.stroke();
+g.lineWidth=5;g.beginPath();[[480,236,480,262],[505,240,505,262],[545,240,545,262],[570,236,570,262]].forEach(a=>{g.moveTo(a[0],a[1]);g.lineTo(a[2],a[3])});g.stroke();g.lineWidth=1.5;
+g.fillStyle='#fff';g.beginPath();g.arc(595,215,2.4,0,7);g.fill();
+dots(IN,nIn(cw),470,185,100,48,2.6);g.fillStyle=C.ink;g.textAlign='center';g.fillText('Wildschwein',530,168);
+// Mensch
+g.fillStyle=d?'#c9a58c':'#f0c9a8';g.strokeStyle=C.ink;g.beginPath();g.arc(772,186,16,0,7);g.fill();g.stroke();
+g.fillStyle=d?'#3b6a9c':'#4a82c0';g.beginPath();g.roundRect(752,204,40,52,8);g.fill();g.stroke();
+g.fillStyle=C.ink;g.fillText('Mensch',772,164);
+// Pfeile
+arrow(250,262,250,236,'');g.font='12px system-ui,sans-serif';g.textAlign='left';g.fillStyle='#fff';g.fillText('Aufnahme über das Pilzgeflecht',262,272);
+arrow(300,232,450,232,'frisst');arrow(646,214,738,214,'Verzehr');
+g.setLineDash([5,4]);g.strokeStyle=C.mut;g.lineWidth=2;g.beginPath();g.moveTo(278,160);g.quadraticCurveTo(500,70,742,178);g.stroke();g.setLineDash([]);
+g.fillStyle=C.mut;g.beginPath();g.moveTo(744,180);g.lineTo(731,176);g.lineTo(738,167);g.fill();g.textAlign='center';g.fillText('Verzehr von Pilzen',520,112);
+// Ergebnisse
+$('ry').textContent=String(YR0+Math.round(t));$('rs').textContent=fmt(A(t)/1000,1)+' kBq/m²';$('rfl').textContent=FOODS[food].n;
+const e=$('rf');e.textContent=fmt(cf,0)+' Bq/kg';e.className='big '+(cf>LIM?'bad':'ok');
+chart();meal()}
+
+function chart(){const L=56,R=CW-16,T=14,B=CH-44;p.clearRect(0,0,CW,CH);p.font='12px system-ui,sans-serif';
+let mx=LIM*1.25;for(const f of FOODS)mx=Math.max(mx,f.tf*A0*1000*1.05);mx=Math.ceil(mx/100)*100;
+const X=v=>L+(R-L)*v/100,Y=v=>B-(B-T)*v/mx;
+p.strokeStyle=C.line;p.fillStyle=C.mut;p.textAlign='right';p.lineWidth=1;
+const st=mx>3000?1000:mx>1500?500:mx>800?200:100;for(let v=0;v<=mx;v+=st){p.beginPath();p.moveTo(L,Y(v));p.lineTo(R,Y(v));p.stroke();p.fillText(fmt(v),L-6,Y(v)+4)}
+p.textAlign='center';for(let k=0;k<=100;k+=10){p.beginPath();p.moveTo(X(k),T);p.lineTo(X(k),B);p.stroke();p.fillText(YR0+k,X(k),B+16)}
+p.fillStyle=C.ink;p.fillText('Jahr',(L+R)/2,CH-6);p.save();p.translate(12,(T+B)/2);p.rotate(-Math.PI/2);p.fillText('Bq/kg',0,0);p.restore();
+p.strokeStyle='#d9482b';p.lineWidth=2;p.setLineDash([7,5]);p.beginPath();p.moveTo(L,Y(LIM));p.lineTo(R,Y(LIM));p.stroke();p.setLineDash([]);p.fillStyle='#d9482b';p.textAlign='right';p.fillText('Grenzwert 600 Bq/kg',R-4,Y(LIM)-6);
+FOODS.forEach((f,i)=>{p.strokeStyle=f.c;p.lineWidth=i===food?4:2;p.beginPath();for(let k=0;k<=100;k+=2){const y=Y(Cf(i,k));k?p.lineTo(X(k),y):p.moveTo(X(k),y)}p.stroke()});
+let lx=L+10;p.font='13px system-ui,sans-serif';p.textAlign='left';FOODS.forEach(f=>{p.fillStyle=f.c;p.fillRect(lx,T+4,16,5);p.fillStyle=C.ink;p.fillText(f.n,lx+22,T+11);lx+=22+p.measureText(f.n).width+18});
+p.strokeStyle=C.ink;p.lineWidth=2;p.beginPath();p.moveTo(X(t),T);p.lineTo(X(t),B);p.stroke();
+FOODS.forEach((f,i)=>{p.fillStyle=f.c;p.beginPath();p.arc(X(t),Y(Cf(i,t)),5,0,7);p.fill()});
+let rows='';FOODS.forEach((f,i)=>{const c0=f.tf*A0*1000;let s;if(c0<=LIM)s='liegt von Anfang an unter dem Grenzwert.';else{const y=TH*Math.log2(c0/LIM);s='unter dem Grenzwert ab dem Jahr <b>'+(YR0+Math.ceil(y))+'</b> (nach '+fmt(y,1)+' Jahren).'}
+rows+='<p style="margin:2px 0"><span class="dot" style="background:'+f.c+'"></span><b>'+f.n+'</b>: '+s+'</p>'});$('tm').innerHTML='<b>Wann sinkt der Wert unter 600 Bq/kg?</b>'+rows}
+
+function meal(){const f=FOODS[food],c=Cf(food,t),bq=c*portion/1000,us=bq*DC,day=2100/365;
+$('meal').innerHTML='<div><small>Aktivität der Portion ('+f.n+', '+portion+' g)</small><span class="big">'+fmt(bq,1)+' Bq</span></div><div><small>Aufgenommene Dosis</small><span class="big">'+fmt(us,us<1?2:1)+' µSv</span></div><div><small>Entspricht der natürlichen Strahlung von</small><span class="big">'+fmt(us/day*24,us/day*24<10?1:0)+' Stunden</span></div><div><small>Portionen bis 1 mSv</small><span class="big">'+(us>0?fmt(1000/us,0):'–')+'</span></div>';
+$('mealn').textContent='Natürliche Strahlung im Mittel: etwa 2,1 mSv pro Jahr, das sind rund 5,8 µSv pro Tag. Faustwert Dosis: 0,013 µSv je Becquerel.';
+$('op').textContent=portion+' g'}
+FOODS.forEach((f,i)=>{const b=document.createElement('button');b.dataset.f=i;b.setAttribute('aria-pressed',String(i===0));b.innerHTML='<span class="dot" style="background:'+f.c+'"></span>'+f.n;$('fd').appendChild(b)});
+$('fd').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;food=+b.dataset.f;$('fd').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.f===food)));draw()});
+$('sy').addEventListener('input',e=>{t=+e.target.value;$('oy').textContent=t+' ('+(YR0+t)+')';draw()});
+$('sa').addEventListener('input',e=>{A0=+e.target.value;$('oa').textContent=A0+' kBq/m²';draw()});
+$('sp').addEventListener('input',e=>{portion=+e.target.value;draw()});
+$('pl').addEventListener('click',e=>{play=!play;if(play&&t>=100){t=0;$('sy').value=0}e.target.setAttribute('aria-pressed',String(play));e.target.textContent=play?'Anhalten':'Zeit ablaufen lassen'});
+$('oy').textContent=t+' ('+(YR0+t)+')';$('oa').textContent=A0+' kBq/m²';draw();
+let last=performance.now();function frame(now){const dt=(now-last)/1000;last=now;if(play){t=Math.min(100,t+dt*8);$('sy').value=Math.round(t);$('oy').textContent=Math.round(t)+' ('+(YR0+Math.round(t))+')';draw();if(t>=100){play=false;$('pl').setAttribute('aria-pressed','false');$('pl').textContent='Zeit ablaufen lassen'}}requestAnimationFrame(frame)}requestAnimationFrame(frame);
+</script>
+</body>
+</html>

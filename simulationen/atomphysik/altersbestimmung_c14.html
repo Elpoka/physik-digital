@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Altersbestimmung mit Kohlenstoff-14</title>
+<meta name="kategorie" content="Atom- und Kernphysik">
+<meta name="klasse" content="11">
+<meta name="beschreibung" content="Radiokarbonmethode: Miss den Rest an Kohlenstoff-14 in Fundstücken und bestimme mit der Halbwertszeit ihr Alter. Mit Messunsicherheit und Grenzen der Methode.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef1f4;--panel:#fff;--ink:#1b2530;--mut:#5b6773;--line:#d3dae1;--acc:#1f5fbf;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#141a21;--panel:#1c242d;--ink:#e6ebf0;--mut:#9aa7b4;--line:#33404c;--acc:#6aa4ff;color-scheme:dark}}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;line-height:1.2;margin:4px 0 6px}
+h2{font-size:1.05rem;margin:0 0 6px}
+.lead{color:var(--mut);margin:0 0 12px;max-width:64ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+@media(max-width:760px){.stage{grid-template-columns:1fr}}
+canvas{display:block;width:100%;height:auto}
+.note{color:var(--mut);font-size:.85rem;margin:6px 0 0}
+.ctrl{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:760px){.ctrl{grid-template-columns:repeat(3,1fr)}}
+.grp>b{display:block;margin-bottom:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+/* Bedienelemente: Schaltflächen wirken wie Tasten, Auswahllisten wie Eingabefelder mit Pfeil */
+:root{--btn:#7d8a98;--accT:#fff}
+@media (prefers-color-scheme:dark){:root{--btn:#71808f;--accT:#0d1620}}
+button,select{font:inherit;color:var(--ink);min-height:44px;cursor:pointer}
+button{background:var(--panel);border:1px solid var(--btn);border-bottom-width:3px;border-radius:10px;padding:6px 16px;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.15);transition:transform .06s,background .15s}
+button:hover:not(:disabled):not([aria-pressed="true"]):not(.pri){background:var(--bg)}
+button:active:not(:disabled){transform:translateY(2px);border-bottom-width:1px;box-shadow:none}
+button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink);border-bottom-width:1px;transform:translateY(2px);box-shadow:inset 0 2px 5px rgba(0,0,0,.45)}
+button.pri,button.pri[aria-pressed="true"]{background:var(--acc,#1f5fbf);color:var(--accT);border-color:var(--acc,#1f5fbf);border-bottom-color:rgba(0,0,0,.4);font-weight:700}
+button.pri:hover:not(:disabled){filter:brightness(1.1);background:var(--acc,#1f5fbf)}
+button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+select{-webkit-appearance:none;appearance:none;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%23586573' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 13px center;border:1px solid var(--btn);border-radius:6px;padding:6px 40px 6px 12px;box-shadow:inset 0 1px 3px rgba(0,0,0,.15);max-width:100%}
+@media (prefers-color-scheme:dark){select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%239aa7b4' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:block;font-size:.95rem;margin-top:8px}
+label output{color:var(--mut);margin-left:6px}
+input[type=range]{width:100%;min-height:32px;accent-color:var(--acc)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem;min-width:420px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:700}
+.info p{margin:0 0 6px;max-width:72ch}
+.big{font-size:1.6rem;font-weight:800;line-height:1.2}
+
+.cmp{background:var(--bg);border-radius:10px;padding:10px 14px;margin-top:8px}
+.cmp p{margin:3px 0}
+.res{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.res div{flex:1 1 140px;background:var(--bg);border-radius:10px;padding:6px 10px}
+.res small{display:block;color:var(--mut);font-size:.8rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Altersbestimmung mit Kohlenstoff-14</h1>
+<p class="lead">Lebende Organismen nehmen ständig Kohlenstoff-14 auf. Stirbt der Organismus, kommt nichts mehr nach und das Kohlenstoff-14 zerfällt mit einer Halbwertszeit von 5730 Jahren. Aus dem Rest lässt sich das Alter berechnen.</p>
+
+<div class="card ctrl">
+<div class="grp"><b>Fundstück</b>
+<select id="ob" aria-label="Fundstück wählen"></select>
+<div id="obn" class="note" style="margin-top:8px"></div>
+<div id="own" hidden><label for="sa">Alter der eigenen Probe <output id="oa"></output></label><input id="sa" type="range" min="0" max="60000" step="500" value="12000"></div></div>
+<div class="grp"><b>Messung</b>
+<label for="sn">Gemessene Kerne in der Referenzprobe <output id="on"></output></label><input id="sn" type="range" min="0" max="2" value="1">
+<div class="row" style="margin-top:8px"><button id="ms" class="pri">Neue Messung</button></div>
+<p class="note">Je mehr Kerne gezählt werden, desto genauer ist das Ergebnis. Zerfälle sind zufällig, deshalb schwankt jede Messung.</p></div>
+<div class="grp"><b>Dein Ergebnis</b>
+<label for="sg">Dein geschätztes Alter <output id="og"></output></label><input id="sg" type="range" min="0" max="60000" step="100" value="10000">
+<div class="row" style="margin-top:8px"><button id="rv" aria-pressed="false">Wahres Alter anzeigen</button></div></div>
+</div>
+
+<div class="card stage">
+<div><canvas id="gc" role="img" aria-label="Zwei Raster aus Kohlenstoff-14-Kernen, links frische Referenz, rechts das Fundstück"></canvas>
+<p class="note"><span class="dot" style="background:#2a6fd6"></span>Kohlenstoff-14 noch vorhanden &nbsp; <span class="dot" style="background:var(--line)"></span>zerfallen</p></div>
+<div><canvas id="pc" role="img" aria-label="Zerfallskurve mit Messwert und Schätzung"></canvas>
+<p class="note">Kurve: Anteil an Kohlenstoff-14 im Verlauf der Zeit. Waagerechte Linie: dein Messwert. Senkrechte Linie: deine Schätzung.</p></div>
+</div>
+
+<div class="card"><h2>Messwert und Rechnung</h2>
+<div class="res" id="res"></div>
+<div class="cmp" id="calc"></div></div>
+
+<div class="card info"><h2>Hintergrund und Grenzen</h2>
+<p><b>Prinzip:</b> In der oberen Atmosphäre entsteht ständig Kohlenstoff-14, das Pflanzen aufnehmen und das über die Nahrung in Tiere und Menschen gelangt. Solange ein Organismus lebt, ist der Anteil gleich dem der Luft. Nach dem Tod sinkt er nach dem Zerfallsgesetz N(t) = N₀ · (½)^(t/T½).</p>
+<p><b>Grenzen:</b> Die Methode funktioniert nur für Material, das einmal lebte (Holz, Knochen, Textilien, Holzkohle). Nach etwa 50 000 Jahren ist so wenig übrig, dass man es kaum noch messen kann. Gestein und Dinosaurierknochen sind viel zu alt. Dafür nutzt man andere Uhren mit sehr langen Halbwertszeiten, zum Beispiel Uran-238 (4,5 Milliarden Jahre).</p>
+<p><b>Kalibrierung:</b> Der Kohlenstoff-14-Anteil in der Luft war nicht immer gleich. Fachleute eichen deshalb die Ergebnisse, zum Beispiel mit Baumringen. Die Altersangaben zu den Fundstücken sind gerundete Näherungen.</p></div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const TH=5730,GW=380,GH=380;
+const OBJ=[
+{n:'Holzbalken aus einem Römerkastell',a:1900,x:'Holz, das beim Bau gefällt wurde.'},
+{n:'Schriftrolle vom Toten Meer',a:2000,x:'Pergament aus Tierhaut.'},
+{n:'Gletschermumie („Ötzi“)',a:5300,x:'Gefunden 1991 in den Ötztaler Alpen.'},
+{n:'Holz aus einer Pfahlbausiedlung',a:6000,x:'Gefunden am Ufer eines Alpensees.'},
+{n:'Holzkohle einer Höhlenmalerei',a:17000,x:'Die Farbe enthält Holzkohle.'},
+{n:'Mammutknochen aus Sibirien',a:30000,x:'Aus dem Permafrostboden.'},
+{n:'Dinosaurierknochen',a:66e6,x:'Vor etwa 66 Millionen Jahren lebten die letzten Dinosaurier. Funktioniert die Methode hier?'},
+{n:'Eigene Probe (Alter einstellen)',a:12000,x:'',own:1}];
+const NS=[1000,10000,100000];
+let oi=2,N0=10000,meas=null,reveal=false,ordSet=new Set();
+const gc=$('gc'),g=gc.getContext('2d'),pc=$('pc'),p=pc.getContext('2d');
+function setup(c,w,h){const r=window.devicePixelRatio||1;c.width=w*r;c.height=h*r;c.getContext('2d').setTransform(r,0,0,r,0,0)}
+setup(gc,GW,GH);setup(pc,GW,GH);
+const C={};function colors(){const s=getComputedStyle(document.documentElement);['ink','mut','line','panel','bg','acc'].forEach(k=>C[k]=s.getPropertyValue('--'+k).trim())}
+colors();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{colors();draw()});
+const fmt=(v,d=0)=>v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const age=()=>OBJ[oi].own?+$('sa').value:OBJ[oi].a;
+const frac=t=>Math.pow(.5,t/TH);
+function poisson(l){if(l<=0)return 0;if(l>60){let u=0,v=0;while(!u)u=Math.random();v=Math.random();return Math.max(0,Math.round(l+Math.sqrt(l)*Math.sqrt(-2*Math.log(u))*Math.cos(6.2832*v)))}
+let L=Math.exp(-l),k=0,pp=1;do{k++;pp*=Math.random()}while(pp>L);return k-1}
+function measure(){const f=frac(age());const n=poisson(N0*f);meas={n,f:n/N0};
+const k=Math.round(meas.f*200),idx=[...Array(200).keys()];for(let i=199;i>0;i--){const j=(Math.random()*(i+1))|0;[idx[i],idx[j]]=[idx[j],idx[i]]}ordSet=new Set(idx.slice(0,k));
+draw()}
+const ageStr=a=>a>=1e6?fmt(a/1e6,1)+' Mio. Jahre':fmt(Math.round(a/10)*10)+' Jahre';
+function draw(){g.clearRect(0,0,GW,GH);const cols=20,w=(GW-10)/cols;
+// zwei Raster, Referenz oben, Probe unten
+const bw=GW,half=(GH-64)/2;
+function grid(y0,filled,order,lab){g.fillStyle=C.ink;g.font='13px system-ui,sans-serif';g.textAlign='left';g.fillText(lab,2,y0-4);const r=10,cw=bw/20,ch=half/10;
+for(let i=0;i<200;i++){const cx=(i%20+.5)*cw,cy=y0+((i/20|0)+.5)*ch;const on=order?filled.has(i):true;g.fillStyle=on?'#2a6fd6':C.line;g.beginPath();g.arc(cx,cy,Math.min(cw,ch)*.38,0,7);g.fill()}}
+grid(16,null,false,'Frische Probe (Vergleich): 100 %');
+grid(16+half+28,ordSet,true,'Fundstück: '+(meas?fmt(meas.f*100,meas.f<.1?2:1)+' %':'noch nicht gemessen'));
+// Diagramm
+const L=46,R=GW-10,T=14,B=GH-44,TM=60000,X=v=>L+(R-L)*v/TM,Y=v=>B-(B-T)*v;p.clearRect(0,0,GW,GH);p.font='12px system-ui,sans-serif';
+p.fillStyle='rgba(120,130,140,.18)';p.fillRect(X(50000),T,X(TM)-X(50000),B-T);p.fillStyle=C.mut;p.textAlign='center';p.fillText('Messgrenze',X(55000),T+14);
+p.strokeStyle=C.line;p.lineWidth=1;p.textAlign='right';for(const v of[0,.25,.5,.75,1]){p.beginPath();p.moveTo(L,Y(v));p.lineTo(R,Y(v));p.stroke();p.fillStyle=C.mut;p.fillText(Math.round(v*100)+' %',L-5,Y(v)+4)}
+p.textAlign='center';for(let a=0;a<=TM;a+=10000){p.beginPath();p.moveTo(X(a),T);p.lineTo(X(a),B);p.stroke();p.fillStyle=C.mut;p.fillText(fmt(a/1000),X(a),B+15)}
+p.fillStyle=C.ink;p.fillText('Alter in 1000 Jahren',(L+R)/2,GH-6);
+p.strokeStyle=C.mut;p.lineWidth=1.5;for(let k=1;k<=10;k++){p.setLineDash([3,3]);p.beginPath();p.moveTo(X(k*TH),B);p.lineTo(X(k*TH),Y(frac(k*TH)));p.stroke()}p.setLineDash([]);
+p.strokeStyle='#2a6fd6';p.lineWidth=3;p.beginPath();for(let a=0;a<=TM;a+=300){const y=Y(frac(a));a?p.lineTo(X(a),y):p.moveTo(X(a),y)}p.stroke();
+if(meas){p.strokeStyle='#e8a100';p.lineWidth=2.5;p.beginPath();p.moveTo(L,Y(meas.f));p.lineTo(R,Y(meas.f));p.stroke();p.fillStyle='#e8a100';p.textAlign='right';p.fillText('Messwert',R-4,Y(meas.f)-6)}
+const gu=+$('sg').value;p.strokeStyle='#d9482b';p.lineWidth=2.5;p.beginPath();p.moveTo(X(gu),T);p.lineTo(X(gu),B);p.stroke();p.fillStyle='#d9482b';p.beginPath();p.arc(X(gu),Y(frac(gu)),5,0,7);p.fill();
+if(reveal){const a=Math.min(age(),TM);p.strokeStyle='#2f9e44';p.lineWidth=3;p.setLineDash([6,4]);p.beginPath();p.moveTo(X(a),T);p.lineTo(X(a),B);p.stroke();p.setLineDash([]);p.fillStyle='#2f9e44';p.textAlign='left';p.fillText('wahres Alter',Math.min(X(a)+5,R-70),T+28)}
+results()}
+function results(){const gu=+$('sg').value;$('og').textContent=fmt(gu)+' Jahre';
+if(!meas){$('res').innerHTML='';$('calc').innerHTML='<p>Wähle ein Fundstück und drücke „Neue Messung“.</p>';return}
+const n=meas.n,f=meas.f;let h='';
+if(n===0){h='<p><b>Kein Kohlenstoff-14 messbar.</b> Das Fundstück ist so alt, dass praktisch nichts mehr übrig ist. Die Radiokarbonmethode ist hier nicht geeignet. Für sehr alte Proben nimmt man Zerfallsreihen mit viel längerer Halbwertszeit.</p>';$('res').innerHTML='<div><small>Gezählt</small><span class="big">0 von '+fmt(N0)+'</span></div>';}
+else{const hw=Math.log2(1/f),t=hw*TH,sig=TH/Math.LN2/Math.sqrt(n),tr=age();
+$('res').innerHTML='<div><small>Rest an Kohlenstoff-14</small><span class="big">'+fmt(f*100,f<.1?2:1)+' %</span></div><div><small>Gezählt</small><span class="big">'+fmt(n)+' von '+fmt(N0)+'</span></div><div><small>Ergebnis der Rechnung</small><span class="big">'+ageStr(t)+'</span></div><div><small>Unsicherheit (1 σ)</small><span class="big">± '+fmt(Math.round(sig/10)*10)+' Jahre</span></div>';
+h='<p>1. Anteil: '+fmt(f*100,f<.1?2:1)+' % = '+fmt(f,4)+'</p><p>2. Anzahl der Halbwertszeiten: n = log₂(1/'+fmt(f,4)+') = <b>'+fmt(hw,2)+'</b></p><p>3. Alter: t = n · T½ = '+fmt(hw,2)+' · 5730 Jahre = <b>'+ageStr(t)+'</b></p>';
+h+='<p>Deine Schätzung: '+fmt(gu)+' Jahre. '+(Math.abs(gu-t)<=Math.max(sig,150)?'Das passt zum Messwert.':gu<t?'Das ist zu jung. Schiebe die Schätzung weiter nach rechts.':'Das ist zu alt. Schiebe die Schätzung weiter nach links.')+'</p>';
+if(reveal)h+='<p><b>Wahres Alter: etwa '+ageStr(tr)+'.</b> '+(tr>50000?'Zu alt für die Radiokarbonmethode.':'Abweichung der Messung: '+fmt(Math.abs(t-tr),0)+' Jahre.')+'</p>'}
+$('calc').innerHTML=h}
+OBJ.forEach((o,i)=>{const e=document.createElement('option');e.value=i;e.textContent=o.n;$('ob').appendChild(e)});$('ob').value=oi;
+function setObj(){const o=OBJ[oi];$('obn').textContent=o.x;$('own').hidden=!o.own;reveal=false;$('rv').setAttribute('aria-pressed','false');$('rv').textContent='Wahres Alter anzeigen';meas=null;measure()}
+$('ob').addEventListener('change',e=>{oi=+e.target.value;setObj()});
+$('sa').addEventListener('input',()=>{$('oa').textContent=fmt(+$('sa').value)+' Jahre';meas=null;measure()});
+$('sn').addEventListener('input',e=>{N0=NS[+e.target.value];$('on').textContent=fmt(N0);measure()});
+$('ms').addEventListener('click',()=>measure());
+$('sg').addEventListener('input',draw);
+$('rv').addEventListener('click',e=>{reveal=!reveal;e.target.setAttribute('aria-pressed',String(reveal));e.target.textContent=reveal?'Wahres Alter verbergen':'Wahres Alter anzeigen';draw()});
+$('on').textContent=fmt(N0);$('oa').textContent=fmt(12000)+' Jahre';setObj();
+</script>
+</body>
+</html>

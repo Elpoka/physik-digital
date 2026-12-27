@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Physik digital</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3f5f7;--grid:#e1e6ec;--panel:#fff;--ink:#17212b;--mut:#586573;--line:#d2d9e0;--acc:#1f5fbf;--accT:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#12181f;--grid:#1b242e;--panel:#1a222b;--ink:#e8edf2;--mut:#9aa8b6;--line:#32404d;--acc:#6aa4ff;--accT:#0d1620;color-scheme:dark}}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/26px 26px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/26px 26px;font:400 17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:clamp(1.9rem,5vw,2.8rem);line-height:1.1;letter-spacing:-.02em;margin:12px 0 6px;font-weight:800}
+.sub{color:var(--mut);margin:0 0 18px;max-width:60ch}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+input[type=search]{flex:1 1 220px;min-height:48px;font:inherit;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%}
+button,.btn{font:inherit;min-height:48px;padding:8px 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.chip{min-height:44px;border-radius:999px}
+button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pri{background:var(--acc);border-color:var(--acc);color:var(--accT);font-weight:700}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.card{--c:hsl(var(--h) 65% 42%);background:var(--panel);border:1px solid var(--line);border-left:8px solid var(--c);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column}
+@media (prefers-color-scheme:dark){.card{--c:hsl(var(--h) 70% 65%)}}
+.card h2{font-size:1.2rem;line-height:1.25;margin:2px 0 6px}
+.card p{margin:0 0 12px;color:var(--mut)}
+.card .meta{font-size:.88rem;font-weight:700;color:var(--c);margin:0 0 2px}
+.act{display:flex;gap:8px;margin-top:auto}
+.act .pri{flex:1}
+footer{margin-top:28px;color:var(--mut);font-size:.88rem}footer a{color:var(--acc)}
+#viewer{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+.vbar{display:flex;gap:8px;align-items:center;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));background:var(--panel);border-bottom:1px solid var(--line)}
+.vbar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.vbody{flex:1;display:flex;min-height:0}
+#frame{flex:1;border:0;width:100%;background:#fff}
+#tasks{width:340px;max-width:40%;overflow:auto;padding:12px 18px;background:var(--panel);border-right:1px solid var(--line)}
+#tasks h2{font-size:1.1rem;margin:4px 0 8px}
+#tasks li{margin-bottom:10px}
+@media (max-width:760px),(orientation:portrait){.vbody{flex-direction:column}#tasks{width:auto;max-width:none;max-height:42%;border-right:0;border-bottom:1px solid var(--line)}}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);padding:20px;max-width:min(92vw,360px);text-align:center}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+#qrimg svg{width:min(100%,280px);height:auto;border-radius:8px}
+#qru{font-size:.8rem;color:var(--mut);word-break:break-all;margin:8px 0}
+#qrw{font-size:.85rem;color:var(--mut)}
+#sheet{display:none}
+@media print{body>*:not(#sheet){display:none!important}body{background:#fff}#sheet{display:grid;grid-template-columns:repeat(3,1fr);gap:10mm;color:#000}#sheet figure{margin:0;text-align:center;break-inside:avoid}#sheet svg{width:100%;height:auto}#sheet figcaption{font:700 12pt system-ui,sans-serif}#sheet span{display:block;font-weight:400;font-size:10pt}}
+</style>
+</head>
+<body>
+<div id="home" class="wrap">
+<h1 id="ttl">Physik digital</h1>
+<p class="sub" id="sub"></p>
+<div class="tools">
+<input id="q" type="search" placeholder="Simulation suchen" aria-label="Simulation suchen">
+<button id="viewqr">QR für diese Ansicht</button><button id="print">QR-Blatt drucken</button>
+<div class="chips" id="chipsK" aria-label="Klassenstufe"></div>
+<div class="chips" id="chips" aria-label="Kategorie"></div>
+</div>
+<main id="grid"></main>
+<p id="empty" hidden>Keine Simulation gefunden.</p>
+<p id="lokal" class="sub" hidden><strong>Hinweis:</strong> Auf diesem Gerät gelten eigene Klassenzuordnungen, die noch nicht für alle gespeichert sind. Du kannst sie unter „Einstellungen“ als Datei herunterladen.</p>
+<footer>Diese Seite nutzt keine Cookies und lädt nichts von fremden Servern. <a href="einstellungen.html">Einstellungen (für Lehrkräfte)</a></footer>
+</div>
+
+<div id="viewer" hidden>
+<div class="vbar">
+<button id="back">Zur Übersicht</button><strong id="vt"></strong>
+<button id="vtasks">Arbeitsauftrag</button><button id="vqr">QR</button><button id="vfs">Vollbild</button>
+</div>
+<div class="vbody"><aside id="tasks" hidden></aside><iframe id="frame" title="Simulation" allow="fullscreen"></iframe></div>
+</div>
+
+<dialog id="dlg">
+<h2 id="qrt" style="margin:0 0 10px;font-size:1.1rem"></h2>
+<div id="qrimg"></div><div id="qru"></div>
+<p id="qrw" hidden>Hinweis: Die Seite ist gerade lokal geöffnet. Der QR-Code funktioniert erst, wenn die Seite online aufgerufen wird.</p>
+<button id="qrd">Als Bild speichern</button> <button id="qrc">Schließen</button>
+</dialog>
+<section id="sheet" aria-hidden="true"></section>
+
+<script src="lib/qrcode.js"></script>
+<script src="katalog.js"></script>
+<script src="einstellungen.js"></script>
+<script src="lib/einstellungen.js"></script>
+<script>
+const K=window.KATALOG||{eintraege:[]},E=K.eintraege||[],$=id=>document.getElementById(id);
+E.forEach(e=>{e.klassen=PD.klassen(e);e.klasse=e.klassen.join(', ')});
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
+let cat='Alle',kl='Alle',term='',cur=null,qrCur=null;
+$('lokal').hidden=!PD.hasLocal();$('ttl').textContent=K.titel||'Physik digital';$('sub').textContent=K.untertitel||'';
+function filtered(){const t=term.toLowerCase();return E.filter(e=>(cat==='Alle'||e.kategorie===cat)&&(kl==='Alle'||e.klassen.includes(kl))&&(!t||[e.titel,e.beschreibung,e.kategorie,e.klasse].join(' ').toLowerCase().includes(t)))}
+function render(){
+const cs=['Alle',...new Set(E.map(e=>e.kategorie))].sort((a,b)=>a==='Alle'?-1:b==='Alle'?1:a.localeCompare(b,'de'));
+const ks=['Alle',...new Set(E.flatMap(e=>e.klassen))].sort((a,b)=>a==='Alle'?-1:b==='Alle'?1:a.localeCompare(b,'de',{numeric:true}));
+$('chipsK').innerHTML=ks.map(c=>'<button class="chip" aria-pressed="'+(c===kl)+'" data-k="'+esc(c)+'">'+(c==='Alle'?'Alle Klassen':'Klasse '+esc(c))+'</button>').join('');
+$('chips').innerHTML=cs.map(c=>'<button class="chip" aria-pressed="'+(c===cat)+'" data-c="'+esc(c)+'">'+esc(c)+'</button>').join('');
+const L=filtered();
+$('grid').innerHTML=L.map(e=>'<article class="card" style="--h:'+hue(e.kategorie)+'"><p class="meta">'+esc(e.kategorie)+(e.klassen.length?', Klasse '+esc(e.klasse):'')+'</p><h2>'+esc(e.titel)+'</h2><p>'+esc(e.beschreibung)+'</p><div class="act"><a class="btn pri" href="#'+encodeURIComponent(e.id)+'">Starten</a><button data-qr="'+esc(e.id)+'">QR-Code</button></div></article>').join('');
+$('empty').hidden=L.length>0}
+const base=()=>location.href.split('#')[0];
+const urlOf=e=>base()+'#'+encodeURIComponent(e.id);
+function viewHash(){const p=new URLSearchParams();if(kl!=='Alle')p.set('klasse',kl);if(cat!=='Alle')p.set('kat',cat);const s=p.toString();return s?'?'+s:''}
+const viewUrl=()=>base()+(viewHash()?'#'+viewHash():'');
+const viewName=()=>{const a=[];if(kl!=='Alle')a.push('Klasse '+kl);if(cat!=='Alle')a.push(cat);return a.length?'Übersicht: '+a.join(', '):'Alle Simulationen'};
+function qrSvg(t,px){const q=qrcode(0,'M');q.addData(t);q.make();const n=q.getModuleCount(),m=4;let d='';
+for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+='M'+(c+m)+' '+(r+m)+'h1v1h-1z';
+const s=n+2*m;return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+s+' '+s+'" width="'+px+'" height="'+px+'" shape-rendering="crispEdges"><rect width="'+s+'" height="'+s+'" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>'}
+function showQR(e){const u=e?urlOf(e):viewUrl(),t=e?e.titel:viewName();qrCur={u,t};$('qrimg').innerHTML=qrSvg(u,280);$('qrt').textContent=t;$('qru').textContent=u;$('qrw').hidden=location.protocol!=='file:';
+$('dlg').showModal?$('dlg').showModal():$('dlg').setAttribute('open','')}
+function openViewer(e){cur=e;$('home').hidden=true;$('viewer').hidden=false;document.title=e.titel;
+if($('frame').dataset.id!==e.id){$('frame').src=e.datei;$('frame').dataset.id=e.id}
+$('vt').textContent=e.titel;const a=e.aufgaben||[];
+$('tasks').innerHTML=a.length?'<h2>Arbeitsauftrag</h2><ol>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':'';
+$('tasks').hidden=!a.length;$('vtasks').hidden=!a.length}
+function closeViewer(){cur=null;$('viewer').hidden=true;$('home').hidden=false;$('frame').removeAttribute('src');delete $('frame').dataset.id;document.title=K.titel||'Physik digital'}
+function route(){const h=location.hash.slice(1),id=decodeURIComponent(h),e=E.find(x=>x.id===id);
+if(e){openViewer(e);return}
+const p=new URLSearchParams(h.startsWith('?')?h.slice(1):'');kl=p.get('klasse')||'Alle';cat=p.get('kat')||'Alle';
+if(kl!=='Alle'&&!E.some(x=>x.klassen.includes(kl)))kl='Alle';if(cat!=='Alle'&&!E.some(x=>x.kategorie===cat))cat='Alle';
+closeViewer();render()}
+function setView(){const h=viewHash();if(location.hash.slice(1)===h){render()}else location.hash=h}
+$('q').addEventListener('input',e=>{term=e.target.value;render()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){cat=b.dataset.c;setView()}});
+$('chipsK').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){kl=b.dataset.k;setView()}});
+$('viewqr').addEventListener('click',()=>showQR(null));
+$('qrd').addEventListener('click',()=>{if(!qrCur)return;const svg=$('qrimg').innerHTML,a=document.createElement('a');a.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));a.download='QR '+qrCur.t.replace(/[^A-Za-z0-9ÄÖÜäöüß ._-]+/g,' ').replace(/\s+/g,' ').trim()+'.svg';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
+$('grid').addEventListener('click',e=>{const b=e.target.closest('[data-qr]');if(b)showQR(E.find(x=>x.id===b.dataset.qr))});
+$('back').addEventListener('click',()=>{location.hash=viewHash()});
+$('vtasks').addEventListener('click',()=>{$('tasks').hidden=!$('tasks').hidden});
+$('vqr').addEventListener('click',()=>cur&&showQR(cur));
+$('qrc').addEventListener('click',()=>$('dlg').close());
+if(!$('frame').requestFullscreen&&!$('frame').webkitRequestFullscreen)$('vfs').hidden=true;
+$('vfs').addEventListener('click',()=>{const f=$('frame');(f.requestFullscreen||f.webkitRequestFullscreen).call(f)});
+$('print').addEventListener('click',()=>{const L=filtered();
+const head=(kl!=='Alle'||cat!=='Alle')?'<figure>'+qrSvg(viewUrl(),400)+'<figcaption>'+esc(viewName())+'<span>alle Simulationen dieser Auswahl</span></figcaption></figure>':'';
+$('sheet').innerHTML=head+L.map(e=>'<figure>'+qrSvg(urlOf(e),400)+'<figcaption>'+esc(e.titel)+'<span>'+esc(e.kategorie)+'</span></figcaption></figure>').join('');window.print()});
+window.addEventListener('hashchange',route);render();route();
+</script>
+</body>
+</html>

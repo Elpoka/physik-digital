@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Radioaktive Strahlung</title>
+<meta name="kategorie" content="Atom- und Kernphysik">
+<meta name="klasse" content="11">
+<meta name="beschreibung" content="Alpha-, Beta- und Gammastrahlung: Abschwächung durch Papier, Aluminium und Blei in verschiedenen Dicken. Wahlweise mit einem drehbaren Magnetfeld, das die Strahlung ablenkt.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef1f4;--panel:#fff;--ink:#1b2530;--mut:#5b6773;--line:#d3dae1;--acc:#1f5fbf;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#141a21;--panel:#1c242d;--ink:#e6ebf0;--mut:#9aa7b4;--line:#33404c;--acc:#6aa4ff;color-scheme:dark}}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;line-height:1.2;margin:4px 0 6px}
+h2{font-size:1.05rem;margin:0 0 6px}
+.lead{color:var(--mut);margin:0 0 12px;max-width:64ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:12px;align-items:start}
+@media(max-width:820px){.stage{grid-template-columns:1fr}.side{justify-self:center}}
+canvas{display:block;width:100%;height:auto}
+#sv{width:240px;max-width:100%}
+.note{color:var(--mut);font-size:.85rem;margin:6px 0 0}
+.ctrl{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:760px){.ctrl{grid-template-columns:repeat(3,1fr)}}
+.grp>b{display:block;margin-bottom:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+/* Bedienelemente: Schaltflächen wirken wie Tasten, Auswahllisten wie Eingabefelder mit Pfeil */
+:root{--btn:#7d8a98;--accT:#fff}
+@media (prefers-color-scheme:dark){:root{--btn:#71808f;--accT:#0d1620}}
+button,select{font:inherit;color:var(--ink);min-height:44px;cursor:pointer}
+button{background:var(--panel);border:1px solid var(--btn);border-bottom-width:3px;border-radius:10px;padding:6px 16px;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.15);transition:transform .06s,background .15s}
+button:hover:not(:disabled):not([aria-pressed="true"]):not(.pri){background:var(--bg)}
+button:active:not(:disabled){transform:translateY(2px);border-bottom-width:1px;box-shadow:none}
+button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink);border-bottom-width:1px;transform:translateY(2px);box-shadow:inset 0 2px 5px rgba(0,0,0,.45)}
+button.pri,button.pri[aria-pressed="true"]{background:var(--acc,#1f5fbf);color:var(--accT);border-color:var(--acc,#1f5fbf);border-bottom-color:rgba(0,0,0,.4);font-weight:700}
+button.pri:hover:not(:disabled){filter:brightness(1.1);background:var(--acc,#1f5fbf)}
+button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+select{-webkit-appearance:none;appearance:none;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%23586573' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 13px center;border:1px solid var(--btn);border-radius:6px;padding:6px 40px 6px 12px;box-shadow:inset 0 1px 3px rgba(0,0,0,.15);max-width:100%}
+@media (prefers-color-scheme:dark){select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%239aa7b4' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:block;font-size:.95rem;margin-top:8px}
+label output{color:var(--mut);margin-left:6px}
+input[type=range]{width:100%;min-height:32px;accent-color:var(--acc)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem;min-width:480px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:700}
+#info p{margin:0 0 6px;max-width:70ch}
+</style>
+</head>
+<body>
+<main>
+<h1>Radioaktive Strahlung</h1>
+<p class="lead">Wähle eine Strahlungsart und stelle Materialien verschiedener Dicke in den Strahlenweg. Du kannst zusätzlich ein Magnetfeld einschalten und drehen, um die Strahlung abzulenken.</p>
+
+<div class="card stage">
+<div><canvas id="cv" role="img" aria-label="Räumliche Darstellung: Strahlenquelle, Abschirmung, Magnet und Leuchtschirm"></canvas></div>
+<div class="side"><canvas id="sv" role="img" aria-label="Leuchtschirm mit Auftreffpunkten"></canvas>
+<p class="note">Leuchtschirm, Blick von der Quelle aus. <span id="bnote">Der gelbe Pfeil zeigt das Magnetfeld (von N nach S).</span></p></div>
+</div>
+
+<div class="card ctrl">
+<div class="grp"><b>Strahlungsart</b>
+<div class="row" id="rad">
+<button data-r="a" aria-pressed="true"><span class="dot" style="background:#d9482b"></span>Alpha</button>
+<button data-r="b" aria-pressed="false"><span class="dot" style="background:#2a6fd6"></span>Beta</button>
+<button data-r="g" aria-pressed="false"><span class="dot" style="background:#2f9e44"></span>Gamma</button>
+<button data-r="all" aria-pressed="false">Alle drei</button></div></div>
+
+<div class="grp"><b>Magnetfeld</b>
+<div class="row" id="mgn"><button data-g="0" aria-pressed="true">Aus</button><button data-g="1" aria-pressed="false">Ein</button></div>
+<div id="mgc" style="opacity:.45">
+<label for="sb">Stärke <output id="ob"></output></label><input id="sb" type="range" min="0" max="100" value="60" disabled>
+<label for="sp">Drehung um die Strahlachse <output id="op"></output></label><input id="sp" type="range" min="0" max="359" value="0" disabled>
+<div class="row" style="margin-top:8px"><button id="auto" aria-pressed="false" disabled>Automatisch drehen</button></div></div></div>
+
+<div class="grp"><b>Abschirmung im Strahlenweg</b>
+<div class="row" id="mat">
+<button data-m="n" aria-pressed="true">Keine</button><button data-m="p" aria-pressed="false">Papier</button>
+<button data-m="al" aria-pressed="false">Aluminium</button><button data-m="pb" aria-pressed="false">Blei</button></div>
+<label for="st">Dicke <output id="ot"></output></label><input id="st" type="range" min="0" max="11" value="0"></div>
+
+<div class="row" style="grid-column:1/-1"><button id="pause" aria-pressed="false">Anhalten</button><button id="reset">Zählung zurücksetzen</button></div>
+</div>
+
+<div class="card" id="info"></div>
+
+<div class="card"><h2>Zählung an der Abschirmung</h2>
+<div class="tw"><table><thead><tr><th>Strahlung</th><th>Eingetroffen</th><th>Durchgelassen</th><th>Anteil (gemessen)</th><th>Anteil (erwartet)</th></tr></thead><tbody>
+<tr><td>Alpha</td><td id="sa">0</td><td id="ta">0</td><td id="ma">–</td><td id="ea"></td></tr>
+<tr><td>Beta</td><td id="sb2">0</td><td id="tb">0</td><td id="mb">–</td><td id="eb"></td></tr>
+<tr><td>Gamma</td><td id="sg">0</td><td id="tg">0</td><td id="mg">–</td><td id="eg"></td></tr></tbody></table></div>
+<p class="note">Vereinfachtes Modell, nicht maßstabsgetreu: In Wirklichkeit wird Alpha viel schwächer abgelenkt als hier gezeigt. Die Abschirmwerte sind gerundete Richtwerte (Beta etwa 1 MeV, Gamma etwa 1,25 MeV). Alpha reicht in Luft nur wenige Zentimeter weit.</p></div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const cv=$('cv'),cx=cv.getContext('2d'),sv=$('sv'),sx=sv.getContext('2d');
+const W=860,H=460,S=1.35,X0=40,Y0=235,KX=.42,KY=.32;
+function setup(c,w,h){const r=window.devicePixelRatio||1;c.width=w*r;c.height=h*r;c.getContext('2d').setTransform(r,0,0,r,0,0)}
+setup(cv,W,H);setup(sv,240,240);
+const P=(x,y,z)=>[X0+S*(x-KX*z),Y0-S*(y-KY*z)];
+const C={};function colors(){const s=getComputedStyle(document.documentElement);['ink','mut','line','panel'].forEach(k=>C[k]=s.getPropertyValue('--'+k).trim())}
+colors();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',colors);
+
+const XS=70,XA=130,XF0=210,XF1=310,XD=470,GAP=34,PT=22,PW=110;
+const RAD={a:{n:'Alpha',q:1,col:'#d9482b',v:190,k:3.2},b:{n:'Beta',q:-1,col:'#2a6fd6',v:380,k:1},g:{n:'Gamma',q:0,col:'#2f9e44',v:620,k:0}};
+const MAT={n:null,p:{n:'Papier',c:'#efe9d6',b:4,h:160,a:.05},al:{n:'Aluminium',c:'#b7c0c9',b:2,h:46,a:.03},pb:{n:'Blei',c:'#4f5864',b:.4,h:12,a:.01}};
+const TH=[0,.1,.5,1,2,5,10,20,30,50,75,100];
+const trans=(t,m,d)=>!m||!d?1:t==='a'?(d>=m.a?0:1):t==='b'?Math.max(0,1-d/m.b):Math.pow(.5,d/m.h);
+let sel='a',mat='n',ti=0,Bp=60,mon=false,phi=0,auto=false,run=true,parts=[],spots=[],acc=0;
+const ST={a:{s:0,t:0},b:{s:0,t:0},g:{s:0,t:0}};
+const fmt=d=>d===0?'keine':String(d).replace('.',',')+' mm';
+const tv=()=>mat==='n'||!TH[ti]?0:5+4.5*Math.log10(1+10*TH[ti]);
+
+const INFO={
+a:['α-Strahlung (Alphastrahlung)','Heliumkerne aus 2 Protonen und 2 Neutronen. Sie sind positiv geladen, schwer und langsam. Im Magnetfeld werden sie nur schwach abgelenkt. Schon ein Blatt Papier hält sie auf.'],
+b:['β-Strahlung (Betastrahlung)','Schnelle Elektronen. Sie sind negativ geladen und sehr leicht. Im Magnetfeld werden sie stark abgelenkt, entgegengesetzt zu α. Wenige Millimeter Aluminium stoppen sie.'],
+g:['γ-Strahlung (Gammastrahlung)','Energiereiche elektromagnetische Strahlung ohne Ladung. Das Magnetfeld lenkt sie nicht ab. Sie wird nur schwächer, aber nie ganz gestoppt. Blei schwächt sie am besten.'],
+all:['Alle drei Strahlungsarten','Aus einer Quelle kommen α-, β- und γ-Strahlung. Im Magnetfeld trennen sie sich: α und β laufen in entgegengesetzte Richtungen, γ fliegt geradeaus.']};
+function info(){const i=INFO[sel];$('info').innerHTML='<h2>'+i[0]+'</h2><p>'+i[1]+'</p>'+(!mon?'<p class="note">Das Magnetfeld ist ausgeschaltet. Schalte es ein, um die Ablenkung zu sehen.</p>':'')+(mon?'<p class="note">Die Ablenkung steht senkrecht zur Flugrichtung und senkrecht zum Magnetfeld. Dreifingerregel: Daumen = Flugrichtung, Zeigefinger = Magnetfeld (von N nach S), Mittelfinger = Kraft. Für positive Ladung nimmt man die rechte Hand, für negative die linke.</p>':'')}
+
+function emit(){const t=sel==='all'?'abg'[Math.random()*3|0]:sel;parts.push({t,s:0,jy:(Math.random()-.5)*7,jz:(Math.random()-.5)*7,tr:[]})}
+function pos(p){const s=p.s,s0=XF0-XS;let x,l=0;
+if(!p.r||s<=s0)x=XS+s;else{const q=s-s0,th=Math.asin(Math.min(1,(XF1-XF0)/p.r)),sf=p.r*th;
+if(q<=sf){x=XF0+p.r*Math.sin(q/p.r);l=p.r*(1-Math.cos(q/p.r))}else{const d=q-sf;x=XF1+d*Math.cos(th);l=p.r*(1-Math.cos(th))+d*Math.sin(th)}}
+l*=p.sg||0;const ph=p.ph||0;return[x,p.jy-l*Math.sin(ph),p.jz+l*Math.cos(ph)]}
+
+function step(dt){
+if(auto&&mon){phi=(phi+30*dt)%360;$('sp').value=Math.round(phi);$('op').textContent=Math.round(phi)+'°'}
+acc+=dt*18;while(acc>=1){acc--;if(parts.length<140)emit()}
+for(const p of parts){
+if(p.dead){p.fade+=dt;continue}
+const R=RAD[p.t];p.s+=R.v*dt;
+if(!p.ent&&p.s>=XF0-XS){p.ent=1;p.r=R.q&&mon&&Bp>0?230*R.k*100/Bp:0;p.sg=Math.sign(R.q);p.ph=phi*Math.PI/180}
+let q=pos(p);
+if(!p.ab&&q[0]>=XA){p.ab=1;ST[p.t].s++;const m=MAT[mat],d=TH[ti];
+if(Math.random()<trans(p.t,m,d))ST[p.t].t++;else p.stop=XA+(p.t==='a'?.1:Math.random())*tv()}
+if(p.stop!==undefined&&q[0]>=p.stop){p.dead=1;p.fade=0}
+if(q[0]>=XD){spots.push({y:q[1],z:q[2],t:p.t,age:0});if(spots.length>400)spots.shift();p.gone=1}
+p.P=q;p.tr.push(q);if(p.tr.length>10)p.tr.shift()}
+parts=parts.filter(p=>!p.gone&&!(p.dead&&p.fade>.8));
+for(const s of spots)s.age+=dt}
+
+const hexRGB=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const shade=(h,f)=>'rgb('+hexRGB(h).map(v=>Math.min(255,Math.round(v*f))).join()+')';
+function poly(pts,fill,stroke,al){cx.globalAlpha=al==null?1:al;cx.beginPath();pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();if(fill){cx.fillStyle=fill;cx.fill()}if(stroke){cx.strokeStyle=stroke;cx.lineWidth=1;cx.stroke()}cx.globalAlpha=1}
+function box(c,a1,a2,a3,col,al){const ax=[a1,a2,a3];
+for(let i=0;i<3;i++)for(const sg of[-1,1]){const n=ax[i].map(v=>v*sg),len=Math.hypot(n[0],n[1],n[2])||1;
+if((n[0]*KX+n[1]*KY+n[2])/len<=0)continue;
+const u=ax[(i+1)%3],w=ax[(i+2)%3],cc=c.map((v,k)=>v+n[k]);
+const pts=[[1,1],[1,-1],[-1,-1],[-1,1]].map(([a,b])=>P(cc[0]+a*u[0]+b*w[0],cc[1]+a*u[1]+b*w[1],cc[2]+a*u[2]+b*w[2]));
+poly(pts,shade(col,.6+.4*Math.max(0,(-.3*n[0]+.8*n[1]+.5*n[2])/len)),'rgba(0,0,0,.35)',al)}}
+function txt(t,x,y,col,sz,al){cx.fillStyle=col||C.ink;cx.font=(sz||16)+'px system-ui,sans-serif';cx.textAlign=al||'center';cx.fillText(t,x,y)}
+function pole(ph,sgn,al){const b=[0,Math.cos(ph),Math.sin(ph)],f=[0,-Math.sin(ph),Math.cos(ph)],o=sgn*(GAP+PT/2);
+const c=[(XF0+XF1)/2,o*b[1],o*b[2]];
+box(c,[(XF1-XF0)/2,0,0],[0,b[1]*PT/2,b[2]*PT/2],[0,f[1]*PW/2,f[2]*PW/2],sgn<0?'#c0392b':'#2457b3',al);
+const q=P(c[0],c[1],c[2]);txt(sgn<0?'N':'S',q[0],q[1]+6,'#fff',18)}
+function drawPart(p){if(!p.P)return;const R=RAD[p.t],a=p.dead?Math.max(0,1-p.fade/.8):1;cx.globalAlpha=a;
+cx.strokeStyle=R.col;cx.lineWidth=2;cx.globalAlpha=a*.4;if(p.t==='g')cx.setLineDash([4,4]);
+cx.beginPath();p.tr.forEach((t,i)=>{const q=P(t[0],t[1],t[2]);i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1])});cx.stroke();cx.setLineDash([]);
+cx.globalAlpha=a;const h=P(p.P[0],p.P[1],p.P[2]);cx.beginPath();cx.arc(h[0],h[1],p.t==='a'?4.6:3.2,0,7);
+if(p.t==='g'){cx.fillStyle=C.panel;cx.fill();cx.lineWidth=2;cx.stroke()}else{cx.fillStyle=R.col;cx.fill()}cx.globalAlpha=1}
+
+function draw(){const c=cx,ph=phi*Math.PI/180;c.clearRect(0,0,W,H);
+// Leuchtschirm
+const sc=[[1,1],[1,-1],[-1,-1],[-1,1]].map(([a,b])=>P(XD,a*120,b*120));poly(sc,'#10261a',C.ink);
+c.strokeStyle='rgba(255,255,255,.2)';c.lineWidth=1;c.beginPath();let a1=P(XD,0,-120),a2=P(XD,0,120),b1=P(XD,-120,0),b2=P(XD,120,0);c.moveTo(a1[0],a1[1]);c.lineTo(a2[0],a2[1]);c.moveTo(b1[0],b1[1]);c.lineTo(b2[0],b2[1]);c.stroke();
+for(const s of spots){const q=P(XD,s.y,s.z);c.globalAlpha=Math.max(.3,1-s.age/25);c.fillStyle=RAD[s.t].col;c.beginPath();c.arc(q[0],q[1],3.4,0,7);c.fill()}c.globalAlpha=1;
+const lq=P(XD,-138,0);txt('Leuchtschirm',lq[0],lq[1],C.mut);
+// Strahlachse
+c.setLineDash([5,5]);c.strokeStyle=C.mut;c.globalAlpha=.5;c.beginPath();let s0=P(XS,0,0),s1=P(XD,0,0);c.moveTo(s0[0],s0[1]);c.lineTo(s1[0],s1[1]);c.stroke();c.setLineDash([]);c.globalAlpha=1;
+// Quelle
+box([30,0,0],[30,0,0],[0,22,0],[0,0,22],'#6b7480');const o=P(60,0,0);c.fillStyle='#10161c';c.beginPath();c.arc(o[0],o[1],6,0,7);c.fill();
+let l=P(30,-42,0);txt('Quelle',l[0],l[1],C.mut);
+// Magnet hinten
+const b=[Math.cos(ph),Math.sin(ph)],dN=-(KY*b[0]+b[1])*1,dS=-dN,backSgn=dN<dS?-1:1,frontSgn=-backSgn;
+if(mon)pole(ph,backSgn,.95);
+const T=tv(),m=MAT[mat],xe=XA+T;
+for(const p of parts)if(!p.P||p.P[0]<xe)drawPart(p);
+if(m&&T>0){box([XA+T/2,0,0],[T/2,0,0],[0,45,0],[0,0,45],m.c,.82);l=P(XA+T/2,62,0);txt(m.n+', '+fmt(TH[ti]),l[0],l[1],C.ink)}
+for(const p of parts)if(p.P&&p.P[0]>=xe)drawPart(p);
+if(mon)pole(ph,frontSgn,.5);
+// B-Pfeile
+c.strokeStyle='#e8a100';c.fillStyle='#e8a100';c.lineWidth=3;
+if(mon)for(const x of[XF0+22,(XF0+XF1)/2,XF1-22]){const a=P(x,-(GAP-5)*b[0],-(GAP-5)*b[1]),e=P(x,(GAP-5)*b[0],(GAP-5)*b[1]),ang=Math.atan2(e[1]-a[1],e[0]-a[0]);
+c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(e[0],e[1]);c.stroke();c.beginPath();c.moveTo(e[0],e[1]);c.lineTo(e[0]-9*Math.cos(ang-.45),e[1]-9*Math.sin(ang-.45));c.lineTo(e[0]-9*Math.cos(ang+.45),e[1]-9*Math.sin(ang+.45));c.fill()}
+if(mon){l=P((XF0+XF1)/2,-105,0);txt('Magnetfeld '+(Bp?Bp+' %':'aus'),l[0],l[1],C.mut)}
+// Schirmansicht
+const d=sx;d.clearRect(0,0,240,240);d.fillStyle='#10261a';d.fillRect(0,0,240,240);d.strokeStyle='rgba(255,255,255,.2)';d.beginPath();d.moveTo(120,0);d.lineTo(120,240);d.moveTo(0,120);d.lineTo(240,120);d.stroke();
+d.strokeStyle='rgba(255,255,255,.12)';[40,80].forEach(r=>{d.beginPath();d.arc(120,120,r,0,7);d.stroke()});
+for(const s of spots){d.globalAlpha=Math.max(.3,1-s.age/25);d.fillStyle=RAD[s.t].col;d.beginPath();d.arc(120+s.z,120-s.y,3.6,0,7);d.fill()}d.globalAlpha=1;
+const bx=120+Math.sin(ph)*60,by=120-Math.cos(ph)*60,an=Math.atan2(by-120,bx-120);
+if(mon){d.strokeStyle=d.fillStyle='#e8a100';d.lineWidth=3;d.beginPath();d.moveTo(120,120);d.lineTo(bx,by);d.stroke();d.beginPath();d.moveTo(bx,by);d.lineTo(bx-10*Math.cos(an-.45),by-10*Math.sin(an-.45));d.lineTo(bx-10*Math.cos(an+.45),by-10*Math.sin(an+.45));d.fill();
+d.font='bold 13px system-ui,sans-serif';d.fillText('B',bx+Math.sin(ph)*12-4,by-Math.cos(ph)*12+4)}
+d.fillStyle='rgba(255,255,255,.6)';d.font='11px system-ui,sans-serif';d.fillText('oben',108,13)}
+
+let last=performance.now(),stT=0;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(run)step(dt);draw();stT+=dt;if(stT>.25){stT=0;stats()}requestAnimationFrame(frame)}
+function stats(){for(const t of'abg'){const s=ST[t],id=t==='b'?'sb2':'s'+t;$(id).textContent=s.s;$('t'+t).textContent=s.t;$('m'+t).textContent=s.s?Math.round(100*s.t/s.s)+' %':'–';$('e'+t).textContent=Math.round(100*trans(t,MAT[mat],TH[ti]))+' %'}}
+
+function pressed(box,key,val){box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[key]===val)))}
+$('rad').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;sel=b.dataset.r;pressed($('rad'),'r',sel);info();parts=[];spots=[]});
+$('mat').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;mat=b.dataset.m;pressed($('mat'),'m',mat);if(mat!=='n'&&ti===0){ti=3;$('st').value=3;$('ot').textContent=fmt(TH[ti])}stats()});
+$('mgn').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;mon=b.dataset.g==='1';pressed($('mgn'),'g',b.dataset.g);
+for(const id of['sb','sp','auto'])$(id).disabled=!mon;$('mgc').style.opacity=mon?1:.45;if(!mon){auto=false;$('auto').setAttribute('aria-pressed','false')}
+$('bnote').style.display=mon?'':'none';parts=[];spots=[];info()});
+$('sb').addEventListener('input',e=>{Bp=+e.target.value;$('ob').textContent=Bp+' %'});
+$('sp').addEventListener('input',e=>{phi=+e.target.value;$('op').textContent=phi+'°'});
+$('st').addEventListener('input',e=>{ti=+e.target.value;$('ot').textContent=fmt(TH[ti]);stats()});
+$('auto').addEventListener('click',e=>{auto=!auto;e.target.setAttribute('aria-pressed',String(auto))});
+$('pause').addEventListener('click',e=>{run=!run;e.target.textContent=run?'Anhalten':'Fortsetzen';e.target.setAttribute('aria-pressed',String(!run))});
+$('reset').addEventListener('click',()=>{for(const t in ST)ST[t].s=ST[t].t=0;spots=[];stats()});
+$('bnote').style.display='none';$('ob').textContent=Bp+' %';$('op').textContent='0°';$('ot').textContent=fmt(0);info();stats();requestAnimationFrame(frame);
+</script>
+</body>
+</html>

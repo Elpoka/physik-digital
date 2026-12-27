@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Auge und Brille: Kurzsichtigkeit und Weitsichtigkeit</title>
+<meta name="kategorie" content="Optik">
+<meta name="klasse" content="10">
+<meta name="beschreibung" content="Das Auge als optisches System: Akkommodation, Nahpunkt und Fernpunkt, Kurzsichtigkeit, Weitsichtigkeit und Alterssichtigkeit. Die passende Brille (Dioptrien) wird gesucht und ihre Wirkung gezeigt.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef1f4;--panel:#fff;--ink:#1b2530;--mut:#5b6773;--line:#d3dae1;--acc:#1f5fbf;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#141a21;--panel:#1c242d;--ink:#e6ebf0;--mut:#9aa7b4;--line:#33404c;--acc:#6aa4ff;color-scheme:dark}}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;line-height:1.2;margin:4px 0 6px}
+h2{font-size:1.05rem;margin:0 0 6px}
+.lead{color:var(--mut);margin:0 0 12px;max-width:64ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+@media(max-width:760px){.stage{grid-template-columns:1fr}}
+canvas{display:block;width:100%;height:auto}
+.note{color:var(--mut);font-size:.85rem;margin:6px 0 0}
+.ctrl{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:760px){.ctrl{grid-template-columns:repeat(3,1fr)}}
+.grp>b{display:block;margin-bottom:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+/* Bedienelemente: Schaltflächen wirken wie Tasten, Auswahllisten wie Eingabefelder mit Pfeil */
+:root{--btn:#7d8a98;--accT:#fff}
+@media (prefers-color-scheme:dark){:root{--btn:#71808f;--accT:#0d1620}}
+button,select{font:inherit;color:var(--ink);min-height:44px;cursor:pointer}
+button{background:var(--panel);border:1px solid var(--btn);border-bottom-width:3px;border-radius:10px;padding:6px 16px;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.15);transition:transform .06s,background .15s}
+button:hover:not(:disabled):not([aria-pressed="true"]):not(.pri){background:var(--bg)}
+button:active:not(:disabled){transform:translateY(2px);border-bottom-width:1px;box-shadow:none}
+button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink);border-bottom-width:1px;transform:translateY(2px);box-shadow:inset 0 2px 5px rgba(0,0,0,.45)}
+button.pri,button.pri[aria-pressed="true"]{background:var(--acc,#1f5fbf);color:var(--accT);border-color:var(--acc,#1f5fbf);border-bottom-color:rgba(0,0,0,.4);font-weight:700}
+button.pri:hover:not(:disabled){filter:brightness(1.1);background:var(--acc,#1f5fbf)}
+button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+select{-webkit-appearance:none;appearance:none;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%23586573' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 13px center;border:1px solid var(--btn);border-radius:6px;padding:6px 40px 6px 12px;box-shadow:inset 0 1px 3px rgba(0,0,0,.15);max-width:100%}
+@media (prefers-color-scheme:dark){select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%239aa7b4' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:block;font-size:.95rem;margin-top:8px}
+label output{color:var(--mut);margin-left:6px}
+input[type=range]{width:100%;min-height:32px;accent-color:var(--acc)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem;min-width:420px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:700}
+.info p{margin:0 0 6px;max-width:72ch}
+.big{font-size:1.6rem;font-weight:800;line-height:1.2}
+.dark{background:#0e1621;border:8px solid #3a424b;border-radius:16px;box-shadow:inset 0 0 12px #000;line-height:0;overflow:hidden}
+.dark canvas{width:100%;height:auto;display:block}
+.seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.seg>b{flex:0 0 100%;font-size:.88rem;color:var(--mut)}
+.rg{display:grid;grid-template-columns:minmax(9em,auto) 1fr auto;gap:8px;align-items:center;margin:8px 0}
+.rg label{margin:0;font-weight:600}
+.rg output{font-weight:800;min-width:5.5em;text-align:right}
+@media(max-width:560px){.rg{grid-template-columns:1fr auto}.rg input{grid-column:1/-1;grid-row:2}}
+.st{margin:8px 0 0;padding:0;list-style:none;counter-reset:s}
+.st li{counter-increment:s;display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.st li::before{content:counter(s);flex:0 0 26px;height:26px;border-radius:50%;background:var(--ink);color:var(--panel);display:flex;align-items:center;justify-content:center;font-weight:800}
+.big2{background:var(--bg);border-radius:10px;padding:8px 12px;margin:8px 0;font-weight:700}
+.ro{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}
+.ro div{background:var(--bg);border-radius:10px;padding:6px 10px}
+.ro span{display:block;font-size:.8rem;color:var(--mut)}
+.ro b{font-size:1.1rem}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+tr.hl td{background:rgba(255,200,40,.28);font-weight:700}
+td.c,th.c{text-align:center}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
+.warn{background:#ffe9c2;color:#5a3a00;border-radius:10px;padding:8px 12px;margin:8px 0;font-weight:700}
+.ok{background:#d6f5dc;color:#0d4a1e;border-radius:10px;padding:8px 12px;margin:8px 0;font-weight:700}
+.bad{background:#ffd9d4;color:#6b1208;border-radius:10px;padding:8px 12px;margin:8px 0;font-weight:700}
+
+</style>
+</head>
+<body>
+<main>
+<h1>Auge und Brille</h1>
+<p class="lead">Im Auge erzeugt die Augenlinse ein Bild auf der Netzhaut. Ist das Auge fehlsichtig, wird das Bild unscharf. Stelle einen Sehfehler ein und finde die passende Brille.</p>
+
+<div class="card"><h2>1. Strahlengang im Auge</h2>
+<div class="dark"><canvas id="c" width="900" height="460" role="img" aria-label="Schnitt durch ein Auge mit Brillenglas, Lichtstrahlen und Bild auf der Netzhaut"></canvas></div>
+<p class="note">Die Strahlwinkel sind zur besseren Sichtbarkeit übertrieben, das Bild auf der Netzhaut ist ebenfalls vergrößert dargestellt.</p>
+<div id="res" class="ok"></div>
+
+<div class="seg"><b>Das Auge</b><button id="e0" aria-pressed="true">Normalsichtig</button><button id="e1" aria-pressed="false">Kurzsichtig</button><button id="e2" aria-pressed="false">Weitsichtig</button></div>
+<div class="rg"><label for="sd">Stärke des Sehfehlers</label><input type="range" id="sd" min="0.5" max="6" step="0.25" value="3"><output id="od"></output></div>
+<div class="seg"><b>Alter (bestimmt, wie stark sich die Augenlinse verformen kann)</b><button id="a0" aria-pressed="true">Jung (ca. 20 Jahre)</button><button id="a1" aria-pressed="false">Mittel (ca. 45 Jahre)</button><button id="a2" aria-pressed="false">Alt (ca. 65 Jahre)</button></div>
+<div class="rg"><label for="sg">Entfernung des Gegenstands</label><input type="range" id="sg" min="0" max="10" step="0.25" value="0"><output id="og"></output></div>
+<div class="seg"><b>Brille</b><button id="bb" aria-pressed="false">Brille aufsetzen</button><button class="pri" id="bf">Passende Brille finden</button></div>
+<div class="rg"><label for="sb">Stärke der Brille</label><input type="range" id="sb" min="-8" max="8" step="0.25" value="0"><output id="ob"></output></div>
+<div class="ro">
+<div><span>Verformung der Augenlinse</span><b id="ro_a"></b></div>
+<div><span>Brechkraft des Auges</span><b id="ro_p"></b></div>
+<div><span>Brillenglas</span><b id="ro_b"></b></div>
+<div><span>Brennpunkt liegt</span><b id="ro_f"></b></div>
+</div>
+</div>
+
+<div class="card"><h2>2. Wo sieht das Auge scharf?</h2>
+<div class="dark"><canvas id="sc" width="900" height="130" role="img" aria-label="Bereich, in dem das Auge scharf sieht"></canvas></div>
+<div class="ro"><div><span>Fernpunkt (weiteste scharfe Entfernung)</span><b id="ro_fp"></b></div><div><span>Nahpunkt (nächste scharfe Entfernung)</span><b id="ro_np"></b></div></div>
+<p class="note">Der grüne Bereich zeigt alle Entfernungen, in denen das Bild scharf auf der Netzhaut liegt. Das weiße Dreieck ist der eingestellte Gegenstand.</p>
+</div>
+
+<div class="card info"><h2>3. Das solltest du wissen</h2>
+<ol class="st">
+<li><span><b>Akkommodation:</b> Beim Blick auf nahe Gegenstände wird die Augenlinse durch den Ringmuskel dicker. Ihre Brechkraft wird größer, das Bild bleibt auf der Netzhaut. Im Alter lässt diese Fähigkeit nach (Alterssichtigkeit).</span></li>
+<li><span><b>Kurzsichtigkeit:</b> Der Augapfel ist zu lang (oder die Brechkraft zu groß). Parallele Strahlen aus der Ferne vereinigen sich vor der Netzhaut. Man sieht in der Ferne unscharf. Eine <b>Zerstreuungslinse</b> (Minusglas, negative Dioptrien) hilft.</span></li>
+<li><span><b>Weitsichtigkeit:</b> Der Augapfel ist zu kurz. Die Strahlen würden sich erst hinter der Netzhaut treffen. Das Auge kann das durch Akkommodation ausgleichen, solange es genug Kraft hat. Dann wird zuerst das Nahsehen unscharf. Eine <b>Sammellinse</b> (Plusglas, positive Dioptrien) hilft.</span></li>
+<li><span><b>Dioptrien:</b> D = 1/f, mit f in Metern. Ein Brillenglas mit −2 dpt hat die Brennweite f = −0,5 m. Die Brechkraft einer Brille und des Auges addieren sich.</span></li>
+</ol>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const nf=(v,d=1)=>v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const cv=$('c'),q=cv.getContext('2d'),W=900,H=460,LX=390,GX=270,CY=230,P0=58.82,L0px=340,L0=0.017;
+const S={e:0,d:3,age:0,g:0,glass:false,D:0};
+const AMP=[8,3.5,1];
+const defect=()=>S.e===0?0:(S.e===1?S.d:-S.d);
+const Dg=()=>S.glass?S.D:0;
+function T(t,x,y,col,al,sz,bg){q.save();q.font='700 '+(sz||15)+'px system-ui,sans-serif';q.textAlign=al||'center';q.textBaseline='middle';
+ if(bg){const w=q.measureText(t).width;const x0=al==='left'?x:al==='right'?x-w:x-w/2;q.fillStyle=bg;q.fillRect(x0-4,y-(sz||15)/2-2,w+8,(sz||15)+4)}
+ q.fillStyle=col;q.fillText(t,x,y);q.restore()}
+function model(){
+ const df=defect(),D=Dg(),A=AMP[S.age],gd=S.g;
+ const a=gd-df-D,acc=Math.max(0,Math.min(A,a)),e=a-acc;
+ const Lm=1/(P0-df),Lpx=L0px*Lm/L0;
+ return{df,D,A,gd,a,acc,e,Lm,Lpx,P:P0+acc};
+}
+const dist=g=>g<0.1?'unendlich':(100/g>=100?nf(100/g/100,1)+' m':nf(100/g,0)+' cm');
+function draw(){
+ const m=model(),R=LX+m.Lpx;
+ q.clearRect(0,0,W,H);q.fillStyle='#0e1621';q.fillRect(0,0,W,H);
+ q.strokeStyle='#2a3a4c';q.lineWidth=1;q.setLineDash([8,6]);q.beginPath();q.moveTo(0,CY);q.lineTo(W,CY);q.stroke();q.setLineDash([]);
+ // Augapfel
+ const cx=(330+R)/2,rx=(R-330)/2;
+ q.beginPath();q.ellipse(cx,CY,rx,150,0,0,7);q.fillStyle='rgba(90,140,190,.12)';q.fill();q.strokeStyle='#8fb3d9';q.lineWidth=3;q.stroke();
+ q.beginPath();q.ellipse(cx,CY,rx,150,0,-1.15,1.15);q.strokeStyle='#e0605a';q.lineWidth=7;q.stroke();
+ // Iris
+ q.strokeStyle='#c9a36a';q.lineWidth=9;q.beginPath();q.moveTo(LX-12,CY-150);q.lineTo(LX-12,CY-88);q.moveTo(LX-12,CY+88);q.lineTo(LX-12,CY+150);q.stroke();
+ // Augenlinse
+ const lw=10+3*m.acc;q.beginPath();q.ellipse(LX,CY,lw,86,0,0,7);q.fillStyle='rgba(180,220,255,.3)';q.fill();q.strokeStyle='#bfe0ff';q.lineWidth=2.5;q.stroke();
+ // Brille
+ if(S.glass&&Math.abs(S.D)>0.01){const w=Math.min(6+Math.abs(S.D)*2.4,26);q.beginPath();
+  if(S.D>0){q.moveTo(GX,CY-110);q.quadraticCurveTo(GX-w*1.5,CY,GX,CY+110);q.quadraticCurveTo(GX+w*1.5,CY,GX,CY-110)}
+  else{q.moveTo(GX-w,CY-110);q.lineTo(GX+w,CY-110);q.quadraticCurveTo(GX+w*.2,CY,GX+w,CY+110);q.lineTo(GX-w,CY+110);q.quadraticCurveTo(GX-w*.2,CY,GX-w,CY-110)}
+  q.closePath();q.fillStyle='rgba(255,230,150,.22)';q.fill();q.strokeStyle='#ffd77a';q.lineWidth=2.5;q.stroke()}
+ else if(S.glass){q.strokeStyle='#ffd77a';q.lineWidth=3;q.beginPath();q.moveTo(GX,CY-110);q.lineTo(GX,CY+110);q.stroke()}
+ // Strahlen
+ const gd=m.gd,dS=gd<0.1?1e9:1/(gd*0.0025),xs=GX-dS;
+ const hs=[-70,-47,-23,0,23,47,70],E=Math.max(-0.45,Math.min(0.45,5*m.e/(P0-m.df))),K=1-E;
+ q.lineWidth=2.4;q.strokeStyle='#ffd54a';
+ hs.forEach(yg=>{
+  const s0=yg*gd*0.0025,s1=yg*(gd-m.D)*0.0025,ye=yg+s1*(LX-GX);
+  q.beginPath();
+  if(xs>30){q.moveTo(xs,CY);q.lineTo(GX,CY+yg)}else{const x0=30,y0=yg*(x0-xs)/(GX-xs);q.moveTo(x0,CY+(gd<0.1?yg:y0));q.lineTo(GX,CY+yg)}
+  q.lineTo(LX,CY+ye);
+  q.lineTo(R,CY+ye*(1-K));q.stroke();
+ });
+ if(xs>30&&gd>=0.1){q.fillStyle='#ffe27a';q.beginPath();q.arc(xs,CY,8,0,7);q.fill()}
+ // Bildfleck
+ const sharp=Math.abs(m.e)<0.25,sp=Math.max(3,70*Math.abs(E));
+ q.save();q.globalAlpha=.9;q.fillStyle=sharp?'#7ee787':'#ff9f6e';q.beginPath();q.arc(R,CY,sharp?4:sp,0,7);q.fill();q.restore();
+ // Beschriftungen
+ T('Gegenstand: '+dist(gd)+' entfernt',20,24,'#ffe27a','left',16);
+ T('Netzhaut',R-6,CY-165,'#ff9f9a','center',15);
+ T('Augenlinse',LX+22,CY+104,'#bfe0ff','left',14);
+ T('Pupille',LX-22,CY-166,'#d9b985','right',14);
+ T('Hornhaut',338,CY+168,'#8fb3d9','center',14);
+ if(S.glass)T(S.D>0.01?'Sammellinse':S.D<-0.01?'Zerstreuungslinse':'Brille (0 dpt)',GX,CY+130,'#ffd77a','center',15,'rgba(14,22,33,.85)');
+ T(sharp?'Bild auf der Netzhaut: scharf':'Bild auf der Netzhaut: unscharf',R,CY+175,sharp?'#7ee787':'#ff9f6e','center',16,'rgba(14,22,33,.85)');
+ // Brennpunkt-Hinweis
+ if(!sharp){const bx=LX+m.Lpx/Math.max(.05,K);if(K>0.08&&bx<W-10){q.fillStyle='rgba(255,255,255,.9)';q.beginPath();q.arc(Math.min(bx,W-10),CY,5,0,7);q.fill();T('Brennpunkt',Math.min(bx,W-50),CY-18,'#fff','center',13)}}
+}
+function sehbereich(){
+ const x=$('sc').getContext('2d'),w=900,h=130,l=40,r=40,m=model(),df=m.df,D=m.D;
+ const X=v=>l+(10-v)/10*(w-l-r);// links nah=10dpt? -> links fern
+ const Xd=v=>l+v/10*(w-l-r);
+ x.clearRect(0,0,w,h);x.fillStyle='#0e1621';x.fillRect(0,0,w,h);
+ x.fillStyle='#223142';x.fillRect(l,44,w-l-r,28);
+ const far=Math.max(0,df+D),near=Math.min(10,df+D+m.A);
+ if(near>=far&&near>0){x.fillStyle='#3fae5a';x.fillRect(Xd(far),44,Xd(near)-Xd(far),28)}
+ x.font='700 13px system-ui';x.fillStyle='#9fb6cc';x.textAlign='center';
+ [[0,'unendlich'],[1,'1 m'],[2,'50 cm'],[4,'25 cm'],[6,'17 cm'],[10,'10 cm']].forEach(([v,t])=>{x.fillRect(Xd(v)-1,72,2,8);x.fillText(t,Xd(v),98)});
+ x.fillStyle='#fff';x.beginPath();x.moveTo(Xd(m.gd),42);x.lineTo(Xd(m.gd)-9,24);x.lineTo(Xd(m.gd)+9,24);x.closePath();x.fill();
+ x.fillStyle='#cfe0f1';x.textAlign='left';x.fillText('ferne Gegenstände',l,16);x.textAlign='right';x.fillText('nahe Gegenstände',w-r,16);
+ x.textAlign='center';x.fillText(near>=far&&near>0?'scharf sehen':'nirgends scharf',(Xd(far)+Xd(Math.max(far,near)))/2,62);
+ $('ro_fp').textContent=near<0||near<far?'–':(far<0.1?'unendlich':nf(100/far,0)+' cm');
+ $('ro_np').textContent=near<=0?'–':nf(100/near,0)+' cm';
+}
+function upd(){
+ const m=model();
+ ['e0','e1','e2'].forEach((id,i)=>$(id).setAttribute('aria-pressed',S.e===i));
+ ['a0','a1','a2'].forEach((id,i)=>$(id).setAttribute('aria-pressed',S.age===i));
+ $('bb').setAttribute('aria-pressed',S.glass);$('bb').textContent=S.glass?'Brille abnehmen':'Brille aufsetzen';
+ $('sd').disabled=S.e===0;$('od').textContent=S.e===0?'–':nf(S.d,2)+' dpt';
+ $('og').textContent=dist(S.g);$('sg').value=S.g;
+ $('sb').value=S.D;$('ob').textContent=(S.D>0?'+':'')+nf(S.D,2)+' dpt';$('sb').disabled=!S.glass;
+ $('ro_a').textContent=nf(m.acc,1)+' von '+nf(m.A,1)+' dpt';
+ $('ro_p').textContent=nf(m.P,1)+' dpt';
+ $('ro_b').textContent=!S.glass?'keine Brille':(Math.abs(S.D)<0.01?'0 dpt':(S.D>0?'Sammellinse, f = ':'Zerstreuungslinse, f = ')+nf(100/S.D,0)+' cm');
+ const sharp=Math.abs(m.e)<0.25;
+ $('ro_f').textContent=sharp?'auf der Netzhaut':(m.e>0?'hinter der Netzhaut':'vor der Netzhaut');
+ const r=$('res');r.className=sharp?'ok':'bad';
+ r.textContent=sharp?'Das Bild ist scharf.'+(m.a>0.05?' Dafür muss sich die Augenlinse um '+nf(m.acc,1)+' dpt verformen.':''):(m.e>0?'Unscharf: Die Augenlinse kann nicht genug Brechkraft aufbringen, der Brennpunkt liegt hinter der Netzhaut.':'Unscharf: Die Brechkraft ist zu groß, der Brennpunkt liegt vor der Netzhaut.');
+ draw();sehbereich();
+}
+$('e0').onclick=()=>{S.e=0;upd()};$('e1').onclick=()=>{S.e=1;upd()};$('e2').onclick=()=>{S.e=2;upd()};
+$('a0').onclick=()=>{S.age=0;upd()};$('a1').onclick=()=>{S.age=1;upd()};$('a2').onclick=()=>{S.age=2;upd()};
+$('sd').oninput=e=>{S.d=+e.target.value;upd()};
+$('sg').oninput=e=>{S.g=+e.target.value;upd()};
+$('sb').oninput=e=>{S.D=+e.target.value;upd()};
+$('bb').onclick=()=>{S.glass=!S.glass;upd()};
+$('bf').onclick=()=>{S.glass=true;S.D=Math.round(-defect()*4)/4;upd()};
+upd();
+</script>
+</body>
+</html>

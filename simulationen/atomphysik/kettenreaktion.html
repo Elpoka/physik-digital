@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Kettenreaktion und kritische Masse</title>
+<meta name="kategorie" content="Atom- und Kernphysik">
+<meta name="klasse" content="11">
+<meta name="beschreibung" content="Kernspaltung als Kettenreaktion. Verändere Masse, Anreicherung, Steuerstäbe und Reflektor und finde die kritische Masse.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef1f4;--panel:#fff;--ink:#1b2530;--mut:#5b6773;--line:#d3dae1;--acc:#1f5fbf;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#141a21;--panel:#1c242d;--ink:#e6ebf0;--mut:#9aa7b4;--line:#33404c;--acc:#6aa4ff;color-scheme:dark}}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;line-height:1.2;margin:4px 0 6px}
+h2{font-size:1.05rem;margin:0 0 6px}
+.lead{color:var(--mut);margin:0 0 12px;max-width:64ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+@media(max-width:760px){.stage{grid-template-columns:1fr}}
+canvas{display:block;width:100%;height:auto}
+.note{color:var(--mut);font-size:.85rem;margin:6px 0 0}
+.ctrl{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:760px){.ctrl{grid-template-columns:repeat(3,1fr)}}
+.grp>b{display:block;margin-bottom:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+/* Bedienelemente: Schaltflächen wirken wie Tasten, Auswahllisten wie Eingabefelder mit Pfeil */
+:root{--btn:#7d8a98;--accT:#fff}
+@media (prefers-color-scheme:dark){:root{--btn:#71808f;--accT:#0d1620}}
+button,select{font:inherit;color:var(--ink);min-height:44px;cursor:pointer}
+button{background:var(--panel);border:1px solid var(--btn);border-bottom-width:3px;border-radius:10px;padding:6px 16px;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.15);transition:transform .06s,background .15s}
+button:hover:not(:disabled):not([aria-pressed="true"]):not(.pri){background:var(--bg)}
+button:active:not(:disabled){transform:translateY(2px);border-bottom-width:1px;box-shadow:none}
+button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink);border-bottom-width:1px;transform:translateY(2px);box-shadow:inset 0 2px 5px rgba(0,0,0,.45)}
+button.pri,button.pri[aria-pressed="true"]{background:var(--acc,#1f5fbf);color:var(--accT);border-color:var(--acc,#1f5fbf);border-bottom-color:rgba(0,0,0,.4);font-weight:700}
+button.pri:hover:not(:disabled){filter:brightness(1.1);background:var(--acc,#1f5fbf)}
+button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+select{-webkit-appearance:none;appearance:none;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%23586573' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 13px center;border:1px solid var(--btn);border-radius:6px;padding:6px 40px 6px 12px;box-shadow:inset 0 1px 3px rgba(0,0,0,.15);max-width:100%}
+@media (prefers-color-scheme:dark){select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%239aa7b4' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:block;font-size:.95rem;margin-top:8px}
+label output{color:var(--mut);margin-left:6px}
+input[type=range]{width:100%;min-height:32px;accent-color:var(--acc)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem;min-width:420px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:700}
+.info p{margin:0 0 6px;max-width:72ch}
+.big{font-size:1.6rem;font-weight:800;line-height:1.2}
+
+.stage2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-items:start}
+@media(max-width:820px){.stage2{grid-template-columns:1fr}}
+.stat{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 8px}
+.stat div{flex:1 1 90px;background:var(--bg);border-radius:10px;padding:6px 10px}
+.stat small{display:block;color:var(--mut);font-size:.8rem}
+#state{border-radius:10px;padding:8px 12px;font-weight:700;margin-bottom:8px;border:2px solid var(--line)}
+#state.sub{border-color:#2a6fd6}#state.crit{border-color:#e8a100}#state.over{border-color:#d9482b}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.85rem;color:var(--mut);margin-top:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>Kettenreaktion und kritische Masse</h1>
+<p class="lead">Ein Neutron spaltet einen Urankern. Dabei werden 2 bis 3 neue Neutronen frei. Entscheidend ist, ob im Mittel mehr als ein Neutron übrig bleibt, das den nächsten Kern spaltet.</p>
+
+<div class="card stage2">
+<div><canvas id="cv" role="img" aria-label="Querschnitt durch einen Brennstoffkörper mit Atomkernen, Neutronen und Steuerstäben"></canvas>
+<div class="key">
+<span><span class="dot" style="background:#e0592a"></span>Uran-235 (spaltbar)</span>
+<span><span class="dot" style="background:#7b8794"></span>Uran-238 (fängt Neutronen ein)</span>
+<span><span class="dot" style="background:#1db5e8"></span>Neutron</span>
+<span><span class="dot" style="background:#555;border:2px solid #e0592a;width:9px;height:9px"></span>gespalten</span></div></div>
+<div>
+<div id="state" class="sub" aria-live="polite">Noch keine Neutronen</div>
+<div class="stat">
+<div><small>Neutronen im Brennstoff</small><span class="big" id="nn">0</span></div>
+<div><small>Spaltungen insgesamt</small><span class="big" id="nf">0</span></div>
+<div><small>Vermehrungsfaktor k</small><span class="big" id="nk">–</span></div></div>
+<canvas id="pc" role="img" aria-label="Verlauf der Neutronenzahl über der Zeit"></canvas>
+<p class="note">Neutronenzahl der letzten 20 Sekunden. k ist das Verhältnis der Neutronen einer Generation zur vorherigen (Schätzwert der letzten Sekunden).</p></div>
+</div>
+
+<div class="card ctrl">
+<div class="grp"><b>Brennstoff</b>
+<label for="sm">Masse <output id="om"></output></label><input id="sm" type="range" min="5" max="100" value="60">
+<label for="se">Anteil Uran-235 (Anreicherung) <output id="oe"></output></label><input id="se" type="range" min="10" max="100" step="5" value="100"></div>
+<div class="grp"><b>Regelung</b>
+<label for="sr">Steuerstäbe eingefahren <output id="or"></output></label><input id="sr" type="range" min="0" max="100" value="0">
+<div class="row" style="margin-top:8px"><button id="rf" aria-pressed="false">Reflektor</button><button id="sc" aria-pressed="false">Neutronenquelle</button></div></div>
+<div class="grp"><b>Start</b>
+<div class="row"><button id="shot" class="pri">Neutron einschießen</button><button id="rs">Brennstoff erneuern</button><button id="pz" aria-pressed="false">Anhalten</button></div></div>
+</div>
+
+<div class="card info" id="info"></div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const cv=$('cv'),g=cv.getContext('2d'),pc=$('pc'),p=pc.getContext('2d');
+let RC=.8;const W=600,H=600,CX=300,CY=300,RMAX=262,SP=14,V=230,PF=.85,PCAP=.45,CAP=1500;
+function setup(c,w,h){const r=window.devicePixelRatio||1;c.width=w*r;c.height=h*r;c.getContext('2d').setTransform(r,0,0,r,0,0)}
+setup(cv,W,H);setup(pc,380,200);
+const C={};function colors(){const s=getComputedStyle(document.documentElement);['ink','mut','line','panel','bg'].forEach(k=>C[k]=s.getPropertyValue('--'+k).trim())}
+colors();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',colors);
+
+let nuc=[],grid=new Map(),neu=[],fx=[],R=150,mass=60,enr=100,rods=0,refl=false,src=false,run=true;
+let F=0,evt=[],T=0,hist=[],capHit=false,srcAcc=0,hacc=0,kShow=null;
+const rodX=()=>[-2,-1,0,1,2].map(i=>CX+i*R*.42);
+function build(){nuc=[];grid=new Map();R=RMAX*Math.sqrt(mass/100);
+const dy=SP*.866;for(let j=0;j*dy<H;j++)for(let i=0;i*SP<W;i++){const x=i*SP+(j%2)*SP/2+(Math.random()-.5)*3,y=j*dy+(Math.random()-.5)*3;
+if(Math.hypot(x-CX,y-CY)>R-3)continue;const n={x,y,t:Math.random()<enr/100?5:8,s:0};nuc.push(n);const k=((x/SP)|0)*1000+((y/SP)|0);if(!grid.has(k))grid.set(k,[]);grid.get(k).push(n)}}
+function reset(){build();neu=[];fx=[];F=0;evt=[];T=0;hist=[];capHit=false;kShow=null;stat()}
+function shoot(){const a=Math.random()*6.283,r=R-1,x=CX+r*Math.cos(a),y=CY+r*Math.sin(a),b=a+Math.PI+(Math.random()-.5)*1.6;
+if(neu.length<CAP)neu.push({x,y,vx:V*Math.cos(b),vy:V*Math.sin(b)})}
+function spawn(x,y,k){for(let i=0;i<k;i++){const a=Math.random()*6.283;if(neu.length<CAP)neu.push({x,y,vx:V*Math.cos(a),vy:V*Math.sin(a)});else capHit=true}}
+function ev(p_,d_){evt.push({t:T,p:p_,d:d_})}
+function step(dt){T+=dt;
+if(src){srcAcc+=dt*1.2;while(srcAcc>=1){srcAcc--;shoot()}}
+const rx=rodX(),ry=CY-R+rods/100*2*R;
+const out=[];
+for(const n of neu){const x0=n.x,y0=n.y;n.x+=n.vx*dt;n.y+=n.vy*dt;
+const dx=n.x-CX,dy=n.y-CY,d=Math.hypot(dx,dy);
+if(d>R){if(refl&&Math.random()<.6){const a=Math.atan2(-dy,-dx)+(Math.random()-.5)*Math.PI;n.vx=V*Math.cos(a);n.vy=V*Math.sin(a);n.x=CX+(R-1)*dx/d;n.y=CY+(R-1)*dy/d;out.push(n)}else ev(0,1);continue}
+if(rods>0&&n.y<ry){let hit=false;for(const x of rx)if(Math.abs(n.x-x)<5){hit=true;break}if(hit){ev(0,1);continue}}
+let dead=false,best=null,bt=2;const mx=(n.x+x0)/2,my=(n.y+y0)/2,cx=(mx/SP)|0,cy=(my/SP)|0,sx=n.x-x0,sy=n.y-y0,sl=sx*sx+sy*sy||1;
+for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const a=grid.get((cx+i)*1000+(cy+j));if(!a)continue;
+for(const q of a){if(q.s)continue;let t=((q.x-x0)*sx+(q.y-y0)*sy)/sl;t=t<0?0:t>1?1:t;const px=x0+sx*t-q.x,py=y0+sy*t-q.y;if(px*px+py*py<RC*RC&&t<bt){bt=t;best=q}}}
+if(best){const q=best;
+if(q.t===5){if(Math.random()<PF){q.s=2;const k=Math.random()<.6?2:3;F++;ev(k,1);fx.push({x:q.x,y:q.y,a:0});spawn(q.x,q.y,k)}else ev(0,1);dead=true}
+else{if(Math.random()<PCAP){q.s=1;ev(0,1);dead=true}else{const a2=Math.random()*6.283;n.vx=V*Math.cos(a2);n.vy=V*Math.sin(a2);n.x=q.x+(RC+.6)*Math.cos(a2);n.y=q.y+(RC+.6)*Math.sin(a2)}}}
+if(!dead)out.push(n)}
+neu=out;
+for(const f of fx)f.a+=dt;fx=fx.filter(f=>f.a<.4);
+while(evt.length&&evt[0].t<T-3)evt.shift();
+hacc+=dt;if(hacc>=.1){hacc=0;hist.push([T,neu.length]);while(hist.length&&hist[0][0]<T-20)hist.shift()}}
+function kEst(){let pp=0,dd=0;for(const e of evt){pp+=e.p;dd+=e.d}return dd>=12?pp/dd:null}
+
+function draw(){g.clearRect(0,0,W,H);
+if(refl){g.fillStyle='rgba(60,170,90,.22)';g.beginPath();g.arc(CX,CY,R+24,0,7);g.arc(CX,CY,R,0,7,true);g.fill();g.strokeStyle='rgba(60,170,90,.7)';g.lineWidth=2;g.beginPath();g.arc(CX,CY,R+24,0,7);g.stroke()}
+g.strokeStyle=C.mut;g.setLineDash([5,5]);g.lineWidth=1.5;g.beginPath();g.arc(CX,CY,R,0,7);g.stroke();g.setLineDash([]);
+for(const n of nuc){g.beginPath();
+if(n.s===0){g.arc(n.x,n.y,4.4,0,7);g.fillStyle=n.t===5?'#e0592a':'#7b8794';g.fill()}
+else if(n.s===2){g.arc(n.x,n.y,3.4,0,7);g.fillStyle='#555';g.fill();g.strokeStyle='#e0592a';g.lineWidth=1.5;g.stroke()}
+else{g.arc(n.x,n.y,3.4,0,7);g.fillStyle='#9b59b6';g.fill()}}
+if(rods>0){const ry=CY-R+rods/100*2*R;for(const x of rodX()){const top=CY-R-30,h=Math.max(0,ry-top);g.fillStyle='#2d3640';g.fillRect(x-5,top,10,h);g.fillStyle='#e8a100';for(let y=top+4;y<top+h-2;y+=12)g.fillRect(x-5,y,10,3)}}
+for(const f of fx){g.strokeStyle='#f5c518';g.globalAlpha=1-f.a/.4;g.lineWidth=3;g.beginPath();g.arc(f.x,f.y,6+f.a*70,0,7);g.stroke();g.globalAlpha=1}
+g.fillStyle='#1db5e8';for(const n of neu){g.beginPath();g.arc(n.x,n.y,3,0,7);g.fill()}
+// Verlauf
+const w=380,h=200,L=36,B=h-22,Tt=10,Rr=w-8;p.clearRect(0,0,w,h);p.font='12px system-ui,sans-serif';
+let mx=20;for(const q of hist)mx=Math.max(mx,q[1]);mx=Math.ceil(mx/10)*10;
+p.strokeStyle=C.line;p.fillStyle=C.mut;p.textAlign='right';p.lineWidth=1;
+for(const f of[0,.5,1]){const y=B-(B-Tt)*f;p.beginPath();p.moveTo(L,y);p.lineTo(Rr,y);p.stroke();p.fillText(Math.round(mx*f),L-5,y+4)}
+p.textAlign='center';p.fillText('Zeit (letzte 20 s)',(L+Rr)/2,h-4);
+p.strokeStyle='#1db5e8';p.lineWidth=2.5;p.beginPath();const t0=Math.max(0,T-20);hist.forEach((q,i)=>{const x=L+(Rr-L)*(q[0]-t0)/20,y=B-(B-Tt)*q[1]/mx;i?p.lineTo(x,y):p.moveTo(x,y)});p.stroke()}
+
+function stat(){const k=kEst();$('nn').textContent=neu.length;$('nf').textContent=F;
+const el=$('state');let cls='sub',txt='Noch keine Neutronen. Schieße eins ein.';
+if(neu.length===0&&F===0&&evt.length===0){}
+else if(k==null){if(neu.length===0){txt='Reaktion abgeklungen';cls='sub'}else{txt='Messe …';cls='sub'}}
+else{kShow=k;if(k<.95){cls='sub';txt='Unterkritisch: Die Reaktion stirbt ab.'}else if(k<=1.05){cls='crit';txt='Kritisch: Die Neutronenzahl bleibt etwa gleich.'}else{cls='over';txt='Überkritisch: Die Reaktion schaukelt sich auf.'}}
+if(neu.length===0&&F>0){txt='Reaktion abgeklungen';cls='sub'}
+if(capHit)txt+=' (Neutronenzahl in der Simulation begrenzt)';
+el.className=cls;el.textContent=txt;$('nk').textContent=k==null?'–':k.toFixed(2).replace('.',',')}
+
+function infos(){const nU=nuc.length;$('om').textContent=mass+' % ('+nU+' Kerne)';$('oe').textContent=enr+' %';$('or').textContent=rods+' %';
+$('info').innerHTML='<h2>Was passiert hier?</h2><p><b>Kritische Masse:</b> Neutronen, die den Körper verlassen, sind verloren. Bei kleiner Masse ist die Oberfläche im Verhältnis zum Volumen groß, deshalb entweichen viele. Erst ab einer bestimmten Menge, der kritischen Masse, bleibt im Mittel mehr als ein Neutron übrig.</p><p><b>Anreicherung:</b> Nur Uran-235 wird gespalten. Uran-238 fängt Neutronen ein und bremst die Kettenreaktion. Natururan enthält nur etwa 0,7 % Uran-235, Kernkraftwerke nutzen meist 3 bis 5 %. In diesem Modell gibt es keinen Moderator, deshalb braucht es hier einen viel höheren Anteil.</p><p><b>Steuerstäbe:</b> Sie schlucken Neutronen. Im Reaktor hält man damit k bei 1, die Reaktion läuft gleichmäßig. Ein <b>Reflektor</b> wirft Neutronen zurück und senkt die nötige Masse.</p><p class="note">Vereinfachtes zweidimensionales Modell. Zahlen und Größen entsprechen nicht echten Reaktoren.</p>'}
+
+$('sm').addEventListener('input',e=>{mass=+e.target.value;reset();infos()});
+$('se').addEventListener('input',e=>{enr=+e.target.value;reset();infos()});
+$('sr').addEventListener('input',e=>{rods=+e.target.value;infos()});
+$('rf').addEventListener('click',e=>{refl=!refl;e.target.setAttribute('aria-pressed',String(refl))});
+$('sc').addEventListener('click',e=>{src=!src;e.target.setAttribute('aria-pressed',String(src))});
+$('shot').addEventListener('click',()=>shoot());
+$('rs').addEventListener('click',()=>{reset();infos()});
+$('pz').addEventListener('click',e=>{run=!run;e.target.textContent=run?'Anhalten':'Fortsetzen';e.target.setAttribute('aria-pressed',String(!run))});
+reset();infos();
+let last=performance.now(),acc=0,sa=0;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(run){acc+=dt;while(acc>=1/60){step(1/60);acc-=1/60}}draw();sa+=dt;if(sa>.15){sa=0;stat()}requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

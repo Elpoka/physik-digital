@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Radioaktiver Zerfall und Halbwertszeit</title>
+<meta name="kategorie" content="Atom- und Kernphysik">
+<meta name="klasse" content="11">
+<meta name="beschreibung" content="Zufälliger Zerfall von Atomkernen. Wähle verschiedene Nuklide und Probengrößen und prüfe das Zerfallsgesetz mit der Halbwertszeit.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef1f4;--panel:#fff;--ink:#1b2530;--mut:#5b6773;--line:#d3dae1;--acc:#1f5fbf;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#141a21;--panel:#1c242d;--ink:#e6ebf0;--mut:#9aa7b4;--line:#33404c;--acc:#6aa4ff;color-scheme:dark}}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;line-height:1.2;margin:4px 0 6px}
+h2{font-size:1.05rem;margin:0 0 6px}
+.lead{color:var(--mut);margin:0 0 12px;max-width:64ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+@media(max-width:760px){.stage{grid-template-columns:1fr}}
+canvas{display:block;width:100%;height:auto}
+.note{color:var(--mut);font-size:.85rem;margin:6px 0 0}
+.ctrl{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:760px){.ctrl{grid-template-columns:repeat(3,1fr)}}
+.grp>b{display:block;margin-bottom:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+/* Bedienelemente: Schaltflächen wirken wie Tasten, Auswahllisten wie Eingabefelder mit Pfeil */
+:root{--btn:#7d8a98;--accT:#fff}
+@media (prefers-color-scheme:dark){:root{--btn:#71808f;--accT:#0d1620}}
+button,select{font:inherit;color:var(--ink);min-height:44px;cursor:pointer}
+button{background:var(--panel);border:1px solid var(--btn);border-bottom-width:3px;border-radius:10px;padding:6px 16px;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.15);transition:transform .06s,background .15s}
+button:hover:not(:disabled):not([aria-pressed="true"]):not(.pri){background:var(--bg)}
+button:active:not(:disabled){transform:translateY(2px);border-bottom-width:1px;box-shadow:none}
+button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink);border-bottom-width:1px;transform:translateY(2px);box-shadow:inset 0 2px 5px rgba(0,0,0,.45)}
+button.pri,button.pri[aria-pressed="true"]{background:var(--acc,#1f5fbf);color:var(--accT);border-color:var(--acc,#1f5fbf);border-bottom-color:rgba(0,0,0,.4);font-weight:700}
+button.pri:hover:not(:disabled){filter:brightness(1.1);background:var(--acc,#1f5fbf)}
+button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+select{-webkit-appearance:none;appearance:none;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%23586573' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 13px center;border:1px solid var(--btn);border-radius:6px;padding:6px 40px 6px 12px;box-shadow:inset 0 1px 3px rgba(0,0,0,.15);max-width:100%}
+@media (prefers-color-scheme:dark){select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%239aa7b4' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:block;font-size:.95rem;margin-top:8px}
+label output{color:var(--mut);margin-left:6px}
+input[type=range]{width:100%;min-height:32px;accent-color:var(--acc)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem;min-width:420px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:700}
+.info p{margin:0 0 6px;max-width:72ch}
+.big{font-size:1.6rem;font-weight:800;line-height:1.2}
+
+</style>
+</head>
+<body>
+<main>
+<h1>Radioaktiver Zerfall und Halbwertszeit</h1>
+<p class="lead">Jeder Kern zerfällt zufällig, aber die ganze Probe folgt einem festen Gesetz. Wähle ein Nuklid und beobachte, wie viele Kerne nach jeder Halbwertszeit noch übrig sind.</p>
+
+<div class="card stage">
+<div><canvas id="gc" role="img" aria-label="Raster aus Atomkernen. Farbige Kerne sind noch nicht zerfallen, graue sind zerfallen."></canvas>
+<p class="note" id="legend"></p></div>
+<div><canvas id="pc" role="img" aria-label="Diagramm: Anteil der nicht zerfallenen Kerne über der Zeit"></canvas>
+<p class="note">Linie: Zerfallsgesetz. Punkte: gemessene Werte aus dieser Probe.</p></div>
+</div>
+
+<div class="card ctrl">
+<div class="grp"><b>Nuklid</b>
+<select id="nu" aria-label="Nuklid wählen"></select>
+<div id="nuinfo" class="note" style="margin-top:8px"></div></div>
+<div class="grp"><b>Probe</b>
+<label for="sn">Anzahl der Kerne <output id="on"></output></label><input id="sn" type="range" min="0" max="4" value="2">
+<label for="ss">Tempo (so lange dauert eine Halbwertszeit) <output id="os"></output></label><input id="ss" type="range" min="2" max="20" value="8"></div>
+<div class="grp"><b>Steuerung</b>
+<div class="row"><button id="go" class="pri" aria-pressed="false">Start</button><button id="rs">Neue Probe</button></div>
+<div class="row" style="margin-top:8px"><button id="snd" aria-pressed="false">Knackgeräusch an</button></div></div>
+</div>
+
+<div class="card info" id="info"></div>
+
+<div class="card"><h2>Messwerte</h2>
+<div class="tw"><table><thead><tr><th>Zeit</th><th>erwartet (Gesetz)</th><th>gemessen</th><th>Abweichung</th></tr></thead><tbody id="tb"></tbody></table></div>
+<p class="note">Je weniger Kerne die Probe hat, desto stärker weichen die Messwerte vom Gesetz ab. Das Gesetz gilt für sehr viele Kerne. Halbwertszeiten gerundet.</p></div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const NU=[
+{n:'Polonium-214',t:164.3e-6,u:'µs',s:'α',d:'Blei-210',c:'#d9482b',x:'Zerfällt extrem schnell, in Bruchteilen einer Sekunde.'},
+{n:'Radon-220',t:55.6,u:'s',s:'α',d:'Polonium-216',c:'#c2410c',x:'Radongas (Thoron), kommt in Schulversuchen mit der Thoriumquelle vor.'},
+{n:'Barium-137m',t:2.55*60,u:'min',s:'γ',d:'Barium-137',c:'#2f9e44',x:'Klassischer Schulversuch mit dem Isotopengenerator.'},
+{n:'Iod-131',t:8.02*86400,u:'d',s:'β⁻',d:'Xenon-131',c:'#8e44ad',x:'Wird in der Medizin eingesetzt (Schilddrüse).'},
+{n:'Cobalt-60',t:5.27*31557600,u:'a',s:'β⁻',d:'Nickel-60',c:'#2a6fd6',x:'Strahlenquelle für Materialprüfung und Medizin.'},
+{n:'Cäsium-137',t:30.17*31557600,u:'a',s:'β⁻',d:'Barium-137m',c:'#0e7490',x:'Spaltprodukt, wichtig bei Tschernobyl und Fukushima.'},
+{n:'Kohlenstoff-14',t:5730*31557600,u:'a',s:'β⁻',d:'Stickstoff-14',c:'#6b7280',x:'Grundlage der Radiokarbonmethode zur Altersbestimmung.'},
+{n:'Radium-226',t:1600*31557600,u:'a',s:'α',d:'Radon-222',c:'#b45309',x:'Aus der Uran-Zerfallsreihe, früher in Leuchtfarben.'},
+{n:'Uran-238',t:4.468e9*31557600,u:'a',s:'α',d:'Thorium-234',c:'#4d7c0f',x:'Häufigstes Uranisotop, Beginn einer langen Zerfallsreihe.'}];
+const NS=[25,100,400,1600,4000];
+const gc=$('gc'),g=gc.getContext('2d'),pc=$('pc'),p=pc.getContext('2d');
+const GW=420,GH=420,PW=420,PH=420;
+function setup(c,w,h){const r=window.devicePixelRatio||1;c.width=w*r;c.height=h*r;c.getContext('2d').setTransform(r,0,0,r,0,0)}
+setup(gc,GW,GH);setup(pc,PW,PH);
+const C={};function colors(){const s=getComputedStyle(document.documentElement);['ink','mut','line','panel','bg'].forEach(k=>C[k]=s.getPropertyValue('--'+k).trim())}
+colors();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',colors);
+
+let nu=NU[2],N=400,cols=20,atoms=[],alive=0,t=0,run=false,spd=8,hist=[],flash=[],snd=false,ac=null,clicks=0;
+const TMAX=6,MARK=[0,1,2,3,4,5,6],rec={};
+function fmtT(x){const u=nu.u,tot=x*nu.t;let v;
+ if(u==='µs')v=tot*1e6;else if(u==='s')v=tot;else if(u==='min')v=tot/60;else if(u==='d')v=tot/86400;else v=tot/31557600;
+ if(u==='a'&&v>=1e9)return (v/1e9).toFixed(1).replace('.',',')+' Mrd. Jahre';
+ if(u==='a'&&v>=1e6)return (v/1e6).toFixed(1).replace('.',',')+' Mio. Jahre';
+ const dec=v>=100?0:v>=10?1:2;return v.toFixed(dec).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' '+({'µs':'µs','s':'s','min':'min','d':'Tage','a':'Jahre'})[u]}
+function fmtHT(n){const u=n.u,v=u==='µs'?n.t*1e6:u==='s'?n.t:u==='min'?n.t/60:u==='d'?n.t/86400:n.t/31557600;
+ if(u==='a'&&v>=1e9)return (v/1e9).toFixed(3).replace('.',',')+' Mrd. Jahre';
+ return String(+v.toPrecision(4)).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' '+({'µs':'µs','s':'s','min':'min','d':'Tagen','a':'Jahren'})[u]}
+
+function reset(){N=NS[+$('sn').value];cols=Math.ceil(Math.sqrt(N*GW/GH));const rows=Math.ceil(N/cols);
+atoms=[];for(let i=0;i<N;i++)atoms.push({x:i%cols,y:(i/cols)|0,a:1});alive=N;t=0;hist=[[0,1]];flash=[];clicks=0;
+for(const k of MARK)rec[k]=null;rec[0]=1;gcell={w:GW/cols,h:GH/rows};table();draw()}
+let gcell={w:1,h:1};
+function tick(dt){if(!run)return;const dT=dt/spd;t+=dT;const pd=1-Math.pow(.5,dT);let dec=0;
+for(const a of atoms)if(a.a&&Math.random()<pd){a.a=0;alive--;dec++;flash.push({a,age:0})}
+if(dec&&snd)click(dec);
+hist.push([t,alive/N]);for(const k of MARK)if(rec[k]==null&&t>=k)rec[k]=alive/N;
+if(t>=TMAX){run=false;$('go').textContent='Start';$('go').setAttribute('aria-pressed','false')}
+for(const f of flash)f.age+=dt;flash=flash.filter(f=>f.age<.35)}
+function click(n){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();const now=ac.currentTime;
+if(now-clicks<.04)return;clicks=now;const o=ac.createOscillator(),gn=ac.createGain();o.type='square';o.frequency.value=1800;gn.gain.setValueAtTime(.05,now);gn.gain.exponentialRampToValueAtTime(.0001,now+.02);o.connect(gn);gn.connect(ac.destination);o.start(now);o.stop(now+.03)}catch(e){}}
+
+function draw(){g.clearRect(0,0,GW,GH);const w=gcell.w,h=gcell.h,r=Math.min(w,h)*.36;
+for(const a of atoms){const cx=(a.x+.5)*w,cy=(a.y+.5)*h;g.beginPath();g.arc(cx,cy,a.a?r:r*.7,0,7);
+if(a.a){g.fillStyle=nu.c;g.fill()}else{g.fillStyle=C.line;g.fill()}}
+for(const f of flash){const a=f.a,cx=(a.x+.5)*w,cy=(a.y+.5)*h,k=f.age/.35;g.strokeStyle=nu.c;g.globalAlpha=1-k;g.lineWidth=2;g.beginPath();g.arc(cx,cy,r*(1.2+3*k),0,7);g.stroke();g.globalAlpha=1}
+// Diagramm
+const L=66,R=PW-14,T=18,B=PH-46,X=x=>L+(R-L)*x/TMAX,Y=y=>B-(B-T)*y;
+p.clearRect(0,0,PW,PH);p.font='13px system-ui,sans-serif';p.lineWidth=1;
+p.strokeStyle=C.line;p.fillStyle=C.mut;p.textAlign='right';
+for(const y of[0,.25,.5,.75,1]){p.beginPath();p.moveTo(L,Y(y));p.lineTo(R,Y(y));p.stroke();p.fillText(Math.round(y*100)+' %',L-6,Y(y)+4)}
+p.textAlign='center';for(let k=0;k<=TMAX;k++){p.beginPath();p.moveTo(X(k),T);p.lineTo(X(k),B);p.stroke();p.fillText(k,X(k),B+16)}
+p.fillStyle=C.ink;p.fillText('Zeit in Halbwertszeiten (T½)',(L+R)/2,PH-8);
+p.save();p.translate(14,(T+B)/2);p.rotate(-Math.PI/2);p.fillText('Anteil nicht zerfallener Kerne',0,0);p.restore();
+p.strokeStyle=C.mut;p.setLineDash([5,4]);p.lineWidth=2;p.beginPath();for(let k=0;k<=120;k++){const x=TMAX*k/120,y=Math.pow(.5,x);k?p.lineTo(X(x),Y(y)):p.moveTo(X(x),Y(y))}p.stroke();p.setLineDash([]);
+p.strokeStyle=nu.c;p.lineWidth=3;p.beginPath();hist.forEach((q,i)=>{i?p.lineTo(X(q[0]),Y(q[1])):p.moveTo(X(q[0]),Y(q[1]))});p.stroke();
+for(const k of[1,2,3,4,5,6]){if(rec[k]!=null){p.fillStyle=nu.c;p.beginPath();p.arc(X(k),Y(rec[k]),5,0,7);p.fill()}}
+p.fillStyle=C.ink;p.textAlign='left';p.fillText('Gesetz: N(t) = N₀ · (½)^(t/T½)',L+8,T+14)}
+
+function table(){const rows=[];for(const k of[1,2,3,4,5,6]){const e=Math.pow(.5,k),m=rec[k];
+rows.push('<tr><td>'+k+' T½ ('+fmtT(k)+')</td><td>'+(e*100).toFixed(1).replace('.',',')+' %</td><td>'+(m==null?'–':(m*100).toFixed(1).replace('.',',')+' %')+'</td><td>'+(m==null?'–':((m-e)*100>=0?'+':'')+((m-e)*100).toFixed(1).replace('.',',')+' Prozentpunkte')+'</td></tr>')}
+$('tb').innerHTML=rows.join('')}
+function infos(){const a=nu;
+$('nuinfo').innerHTML='Halbwertszeit: <b>'+fmtHT(a)+'</b><br>Zerfallsart: '+a.s+'<br>Tochterkern: '+a.d+'<br>'+a.x;
+$('info').innerHTML='<h2>'+a.n+'</h2><p>Nach <b>'+fmtHT(a)+'</b> ist die Hälfte der Kerne zerfallen, nach der doppelten Zeit noch ein Viertel, nach drei Halbwertszeiten ein Achtel. Dabei entsteht jeweils '+a.d+'.</p><p>Der Zerfall jedes einzelnen Kerns ist reiner Zufall. Niemand kann vorhersagen, <i>welcher</i> Kern als nächster zerfällt, nur <i>wie viele</i> es ungefähr sein werden.</p>';
+$('legend').innerHTML='<span class="dot" style="background:'+a.c+'"></span>noch nicht zerfallen &nbsp; <span class="dot" style="background:'+C.line+'"></span>zerfallen'}
+NU.forEach((a,i)=>{const o=document.createElement('option');o.value=i;o.textContent=a.n+' (T½ = '+fmtHT(a)+')';$('nu').appendChild(o)});$('nu').value=2;
+$('nu').addEventListener('change',e=>{nu=NU[+e.target.value];run=false;$('go').textContent='Start';$('go').setAttribute('aria-pressed','false');infos();reset()});
+$('sn').addEventListener('input',()=>{$('on').textContent=NS[+$('sn').value];run=false;$('go').textContent='Start';$('go').setAttribute('aria-pressed','false');reset()});
+$('ss').addEventListener('input',e=>{spd=+e.target.value;$('os').textContent=spd+' s'});
+$('go').addEventListener('click',e=>{if(t>=TMAX)reset();run=!run;e.target.textContent=run?'Pause':'Weiter';e.target.setAttribute('aria-pressed',String(run))});
+$('rs').addEventListener('click',()=>{run=false;$('go').textContent='Start';$('go').setAttribute('aria-pressed','false');reset()});
+$('snd').addEventListener('click',e=>{snd=!snd;e.target.setAttribute('aria-pressed',String(snd));e.target.textContent=snd?'Knackgeräusch aus':'Knackgeräusch an'});
+$('on').textContent=NS[2];$('os').textContent=spd+' s';infos();reset();
+let last=performance.now(),tt=0;function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tick(dt);draw();tt+=dt;if(tt>.3){tt=0;table()}requestAnimationFrame(frame)}requestAnimationFrame(frame);
+</script>
+</body>
+</html>

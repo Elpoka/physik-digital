@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Spiegel: ebener Spiegel, Hohlspiegel und Wölbspiegel</title>
+<meta name="kategorie" content="Optik">
+<meta name="klasse" content="9">
+<meta name="beschreibung" content="Ebener Spiegel, Hohlspiegel und Wölbspiegel: Reflexion, Konstruktionsstrahlen, Lage und Größe des Bildes, Spiegelgleichung und Anwendungen wie Rasierspiegel, Scheinwerfer und Verkehrsspiegel.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef1f4;--panel:#fff;--ink:#1b2530;--mut:#5b6773;--line:#d3dae1;--acc:#1f5fbf;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#141a21;--panel:#1c242d;--ink:#e6ebf0;--mut:#9aa7b4;--line:#33404c;--acc:#6aa4ff;color-scheme:dark}}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;line-height:1.2;margin:4px 0 6px}
+h2{font-size:1.05rem;margin:0 0 6px}
+.lead{color:var(--mut);margin:0 0 12px;max-width:64ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+@media(max-width:760px){.stage{grid-template-columns:1fr}}
+canvas{display:block;width:100%;height:auto}
+.note{color:var(--mut);font-size:.85rem;margin:6px 0 0}
+.ctrl{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:760px){.ctrl{grid-template-columns:repeat(3,1fr)}}
+.grp>b{display:block;margin-bottom:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+/* Bedienelemente: Schaltflächen wirken wie Tasten, Auswahllisten wie Eingabefelder mit Pfeil */
+:root{--btn:#7d8a98;--accT:#fff}
+@media (prefers-color-scheme:dark){:root{--btn:#71808f;--accT:#0d1620}}
+button,select{font:inherit;color:var(--ink);min-height:44px;cursor:pointer}
+button{background:var(--panel);border:1px solid var(--btn);border-bottom-width:3px;border-radius:10px;padding:6px 16px;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.15);transition:transform .06s,background .15s}
+button:hover:not(:disabled):not([aria-pressed="true"]):not(.pri){background:var(--bg)}
+button:active:not(:disabled){transform:translateY(2px);border-bottom-width:1px;box-shadow:none}
+button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink);border-bottom-width:1px;transform:translateY(2px);box-shadow:inset 0 2px 5px rgba(0,0,0,.45)}
+button.pri,button.pri[aria-pressed="true"]{background:var(--acc,#1f5fbf);color:var(--accT);border-color:var(--acc,#1f5fbf);border-bottom-color:rgba(0,0,0,.4);font-weight:700}
+button.pri:hover:not(:disabled){filter:brightness(1.1);background:var(--acc,#1f5fbf)}
+button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+select{-webkit-appearance:none;appearance:none;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%23586573' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 13px center;border:1px solid var(--btn);border-radius:6px;padding:6px 40px 6px 12px;box-shadow:inset 0 1px 3px rgba(0,0,0,.15);max-width:100%}
+@media (prefers-color-scheme:dark){select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%239aa7b4' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:block;font-size:.95rem;margin-top:8px}
+label output{color:var(--mut);margin-left:6px}
+input[type=range]{width:100%;min-height:32px;accent-color:var(--acc)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem;min-width:420px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:700}
+.info p{margin:0 0 6px;max-width:72ch}
+.big{font-size:1.6rem;font-weight:800;line-height:1.2}
+.dark{background:#0e1621;border:8px solid #3a424b;border-radius:16px;box-shadow:inset 0 0 12px #000;line-height:0;overflow:hidden}
+.dark canvas{width:100%;height:auto;display:block}
+.seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.seg>b{flex:0 0 100%;font-size:.88rem;color:var(--mut)}
+.rg{display:grid;grid-template-columns:minmax(9em,auto) 1fr auto;gap:8px;align-items:center;margin:8px 0}
+.rg label{margin:0;font-weight:600}
+.rg output{font-weight:800;min-width:5.5em;text-align:right}
+@media(max-width:560px){.rg{grid-template-columns:1fr auto}.rg input{grid-column:1/-1;grid-row:2}}
+.st{margin:8px 0 0;padding:0;list-style:none;counter-reset:s}
+.st li{counter-increment:s;display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.st li::before{content:counter(s);flex:0 0 26px;height:26px;border-radius:50%;background:var(--ink);color:var(--panel);display:flex;align-items:center;justify-content:center;font-weight:800}
+.big2{background:var(--bg);border-radius:10px;padding:8px 12px;margin:8px 0;font-weight:700}
+.ro{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}
+.ro div{background:var(--bg);border-radius:10px;padding:6px 10px}
+.ro span{display:block;font-size:.8rem;color:var(--mut)}
+.ro b{font-size:1.1rem}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+tr.hl td{background:rgba(255,200,40,.28);font-weight:700}
+td.c,th.c{text-align:center}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
+.warn{background:#ffe9c2;color:#5a3a00;border-radius:10px;padding:8px 12px;margin:8px 0;font-weight:700}
+.ok{background:#d6f5dc;color:#0d4a1e;border-radius:10px;padding:8px 12px;margin:8px 0;font-weight:700}
+.bad{background:#ffd9d4;color:#6b1208;border-radius:10px;padding:8px 12px;margin:8px 0;font-weight:700}
+
+</style>
+</head>
+<body>
+<main>
+<h1>Spiegel: eben, hohl und gewölbt</h1>
+<p class="lead">Ein Spiegel wirft Licht zurück (Reflexionsgesetz: Einfallswinkel = Ausfallswinkel). Bei gekrümmten Spiegeln entstehen dadurch Bilder, die je nach Abstand ganz unterschiedlich aussehen. Verschiebe den Gegenstand (gelber Pfeil) und beobachte das Bild.</p>
+
+<div class="card"><h2>1. Der Gegenstand und sein Bild</h2>
+<div class="dark"><canvas id="c" width="900" height="510" role="img" aria-label="Optische Achse mit Spiegel, Gegenstand, Konstruktionsstrahlen und Bild"></canvas></div>
+<p class="note">Tipp: Den gelben Gegenstandspfeil kannst du mit dem Finger nach links und rechts ziehen.</p>
+<div class="seg"><b>Spiegelart</b><button id="t0" aria-pressed="false">Ebener Spiegel</button><button id="t1" aria-pressed="true">Hohlspiegel</button><button id="t2" aria-pressed="false">Wölbspiegel</button></div>
+<div class="rg"><label for="sf">Brennweite f (r = 2f)</label><input type="range" id="sf" min="3" max="10" step="0.5" value="5"><output id="of"></output></div>
+<div class="rg"><label for="sg">Gegenstandsweite g</label><input type="range" id="sg" min="1" max="30" step="0.1" value="12"><output id="og"></output></div>
+<div class="seg"><b>Anzeigen</b>
+<button id="r1" aria-pressed="true"><span class="sw" style="background:#ffd54a"></span>Strahl 1 (parallel)</button>
+<button id="r2" aria-pressed="true"><span class="sw" style="background:#ff8a65"></span>Strahl 2 (Brennpunkt)</button>
+<button id="r3" aria-pressed="true"><span class="sw" style="background:#7dd3fc"></span>Strahl 3 (Scheitel)</button>
+<button id="dm" aria-pressed="true">Weiten g und b</button></div>
+<div class="ro">
+<div><span>Gegenstandsweite g</span><b id="ro_g"></b></div>
+<div><span>Bildweite b</span><b id="ro_b"></b></div>
+<div><span>Abbildungsmaßstab B/G</span><b id="ro_m"></b></div>
+<div><span>Brennweite f</span><b id="ro_d"></b></div>
+</div>
+<div class="big2" id="desc"></div>
+<div class="big2" id="eq"></div>
+</div>
+
+<div class="card"><h2>2. Welche Bildart gehört zu welchem Spiegel?</h2>
+<div class="tw"><table>
+<tr><th>Spiegel und Lage</th><th>Bild</th><th>Beispiel</th></tr>
+<tr id="cp"><td>Ebener Spiegel</td><td>virtuell, aufrecht, gleich groß, b = g (hinter dem Spiegel)</td><td>Badezimmerspiegel, Garderobe</td></tr>
+<tr id="ca"><td>Hohlspiegel, g &gt; 2f</td><td>reell, umgekehrt, verkleinert</td><td>Spiegelteleskop (Hauptspiegel)</td></tr>
+<tr id="cb"><td>Hohlspiegel, g = 2f</td><td>reell, umgekehrt, gleich groß (b = 2f)</td><td></td></tr>
+<tr id="cc"><td>Hohlspiegel, f &lt; g &lt; 2f</td><td>reell, umgekehrt, vergrößert (b &gt; 2f)</td><td>Projektor mit Hohlspiegel</td></tr>
+<tr id="cf"><td>Hohlspiegel, g = f</td><td>kein Bild, das Licht verlässt den Spiegel parallel</td><td>Scheinwerfer, Taschenlampe</td></tr>
+<tr id="ce"><td>Hohlspiegel, g &lt; f</td><td>virtuell, aufrecht, vergrößert</td><td>Rasierspiegel, Kosmetikspiegel, Zahnarztspiegel</td></tr>
+<tr id="cz"><td>Wölbspiegel</td><td>immer virtuell, aufrecht, verkleinert</td><td>Verkehrsspiegel, Außenspiegel am Auto</td></tr>
+</table></div>
+<p class="note">Ein reelles Bild kannst du mit einem Schirm auffangen. Ein virtuelles Bild liegt scheinbar hinter dem Spiegel, du siehst es nur im Spiegel.</p>
+</div>
+
+<div class="card"><h2>3. Die Spiegelgleichung selbst entdecken</h2>
+<p>Stelle verschiedene Gegenstandsweiten ein und nimm jeweils einen Messwert auf. Vergleiche die letzten beiden Spalten. Beim ebenen Spiegel gilt immer b = −g.</p>
+<div class="seg"><button class="pri" id="rec">Messwert aufnehmen</button><button id="clr">Tabelle leeren</button></div>
+<div class="two"><div class="tw"><table id="tb"><tr><th class="c">g in cm</th><th class="c">b in cm</th><th class="c">1/g + 1/b</th><th class="c">1/f</th></tr></table></div>
+<div class="dark"><canvas id="gc" width="600" height="400" role="img" aria-label="Diagramm der Bildweite b in Abhängigkeit von der Gegenstandsweite g"></canvas></div></div>
+<p class="note">Das Diagramm zeigt die Bildweite b für jede Gegenstandsweite g. Der weiße Punkt ist die aktuelle Einstellung. Negative Bildweiten gehören zu virtuellen Bildern. Bei g = f gibt es keinen Wert, die gestrichelten Linien sind die Hilfslinien g = f und b = f.</p>
+</div>
+
+<div class="card info"><h2>4. So konstruierst du das Bild</h2>
+<ol class="st">
+<li><span><b>Reflexionsgesetz:</b> Der Einfallswinkel ist gleich dem Ausfallswinkel, beide werden vom Lot aus gemessen. Das gilt für jeden Spiegel, auch für gekrümmte.</span></li>
+<li><span><b>Parallelstrahl:</b> Er läuft parallel zur Achse auf den Spiegel zu und wird durch den Brennpunkt F zurückgeworfen (beim Wölbspiegel sieht es so aus, als käme er aus dem Brennpunkt hinter dem Spiegel).</span></li>
+<li><span><b>Brennpunktstrahl:</b> Er läuft durch den Brennpunkt auf den Spiegel zu und wird danach parallel zur Achse zurückgeworfen.</span></li>
+<li><span><b>Scheitelstrahl:</b> Er trifft den Scheitel (die Mitte) des Spiegels und wird unter dem gleichen Winkel zur Achse zurückgeworfen.</span></li>
+<li><span>Dort, wo sich die zurückgeworfenen Strahlen treffen, liegt die Spitze des Bildes. Treffen sich nur ihre Verlängerungen hinter dem Spiegel (gestrichelt), ist das Bild virtuell.</span></li>
+</ol>
+<p><b>Spiegelgleichung:</b> 1/f = 1/g + 1/b, genau wie bei der Linse. Beim Hohlspiegel ist f positiv, beim Wölbspiegel negativ. Der Krümmungsradius ist r = 2f, der Mittelpunkt M der Kugel liegt bei 2f. Ein ebener Spiegel entspricht f = unendlich, also b = −g.</p>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const nf=(v,d=1)=>v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const cv=$('c'),q=cv.getContext('2d'),W=900,H=510,X0=580,Y0=250,U=16,GH=2.5,LH=185;
+const S={typ:1,f:5,g:14,r:[1,1,1],dm:true};
+let rec=[];
+function T(t,x,y,col,al,sz,bg){q.save();q.font='700 '+(sz||15)+'px system-ui,sans-serif';q.textAlign=al||'center';q.textBaseline='middle';
+ if(bg){const w=q.measureText(t).width;const x0=al==='left'?x:al==='right'?x-w:x-w/2;q.fillStyle=bg;q.fillRect(x0-4,y-(sz||15)/2-2,w+8,(sz||15)+4)}
+ q.fillStyle=col;q.fillText(t,x,y);q.restore()}
+const P=(u,y)=>[X0-u*U,Y0-y*U];
+function ln(a,b,col,w,dash){q.save();q.strokeStyle=col;q.lineWidth=w||2;q.setLineDash(dash||[]);q.beginPath();q.moveTo(a[0],a[1]);q.lineTo(b[0],b[1]);q.stroke();q.restore()}
+function arr(x,y0,y1,col,dash,w){const d=y1<y0?1:-1;ln([x,y0],[x,y1+d*8],col,w||4,dash);q.save();q.fillStyle=col;q.beginPath();q.moveTo(x,y1);q.lineTo(x-8,y1+d*12);q.lineTo(x+8,y1+d*12);q.closePath();if(!dash)q.fill();else{q.strokeStyle=col;q.lineWidth=2;q.stroke()}q.restore()}
+function fsOf(){return S.typ===0?Infinity:S.typ*S.f}
+function calc(){const fs=fsOf(),g=S.g;if(S.typ===0)return{fs,g,near:false,b:-g};const near=fs>0&&Math.abs(g-fs)<0.05;return{fs,g,near,b:near?Infinity:g*fs/(g-fs)}}
+function caseKey(c){if(S.typ===0)return'cp';if(S.typ<0)return'cz';const f=S.f;if(c.near)return'cf';if(Math.abs(c.g-2*f)<0.06)return'cb';if(c.g>2*f)return'ca';if(c.g>f)return'cc';return'ce'}
+function dim(a,b,y,col,lab,dash){ln([a,y],[b,y],col,2,dash);ln([a,y-6],[a,y+6],col,2);ln([b,y-6],[b,y+6],col,2);T(lab,(a+b)/2,y-14,col,'center',15,'rgba(14,22,33,.85)')}
+function mirror(){
+ const d=S.typ===0?0:Math.min(30,70/S.f);
+ q.save();q.strokeStyle='#cfe0f1';q.lineWidth=5;q.lineCap='round';q.beginPath();
+ const curve=t=>{const y=-LH+2*LH*t,s=(2*t-1);// Parabel: Scheitel bei X0
+   const off=S.typ===1?-d*s*s:(S.typ<0?d*s*s:0);return[X0+off,Y0+y]};
+ for(let i=0;i<=40;i++){const p=curve(i/40);if(i)q.lineTo(p[0],p[1]);else q.moveTo(p[0],p[1])}
+ q.stroke();q.lineWidth=2;q.strokeStyle='#7f93a8';
+ for(let i=0;i<=24;i++){const p=curve(i/24);q.beginPath();q.moveTo(p[0],p[1]);q.lineTo(p[0]+14,p[1]+12);q.stroke()}
+ q.restore();
+}
+function draw(){
+ const c=calc(),{fs,g,b}=c,af=S.f,h=GH,yi=c.near?0:-h*b/g;
+ q.clearRect(0,0,W,H);q.fillStyle='#0e1621';q.fillRect(0,0,W,H);
+ ln([0,Y0],[W,Y0],'#5b6b7d',1.5,[8,6]);
+ if(S.typ!==0){const k=S.typ;[[1,'F'],[2,'M']].forEach(([m,l])=>{const p=P(k*m*af,0);ln([p[0],p[1]-7],[p[0],p[1]+7],'#9fb6cc',2);T(l,p[0],p[1]+22,'#9fb6cc','center',15)})}
+ mirror();
+ T(['Ebener Spiegel','Hohlspiegel','Wölbspiegel'][S.typ===0?0:S.typ>0?1:2],X0-20,24,'#cfe0f1','center',16);
+ const tip=P(g,h),cols=['#ffd54a','#ff8a65','#7dd3fc'];
+ const imgp=c.near?null:P(b,yi);
+ let Rl;
+ if(S.typ===0)Rl=[{yr:4},{yr:-4},{yr:0}];
+ else Rl=[{yr:h},{yr:c.near?null:-h*fs/(g-fs)},{yr:0}];
+ Rl.forEach((r,i)=>{if(!S.r[i]||r.yr===null||Math.abs(r.yr)*U>LH-2)return;
+  // Spiegelpunkt (leicht gekrümmt ignoriert, Konstruktion an der Mittelebene)
+  const L=P(0,r.yr);ln(tip,L,cols[i],2.4);
+  let du,dy;
+  if(c.near){if(i===0){du=af;dy=-h}else{du=g;dy=-h}}
+  else if(b>0){du=b;dy=yi-r.yr}else{du=-b;dy=r.yr-yi}
+  if(Math.abs(du)<1e-6){du=1e-6}
+  const t=40/du,E=P(du*t,r.yr+dy*t);ln(L,E,cols[i],2.4);
+  if(!c.near&&b<0)ln(L,imgp,cols[i],1.8,[6,6]);
+ });
+ arr(tip[0],Y0,tip[1],'#ffe27a',null,5);q.save();q.fillStyle='rgba(255,226,122,.25)';q.beginPath();q.arc(tip[0],Y0,16,0,7);q.fill();q.restore();
+ T('G',tip[0]+18,(Y0+tip[1])/2,'#ffe27a','center',17);
+ if(c.near)T('Gegenstand im Brennpunkt: Das Licht verlässt den Spiegel parallel. Es entsteht kein Bild.',W/2-100,60,'#ffb48a','center',16,'rgba(14,22,33,.85)');
+ else if((b>0?b<(X0/U-1):-b<(W-X0)/U-1)&&Math.abs(yi)<11){const real=b>0,x=imgp[0],ty=imgp[1];
+  arr(x,Y0,ty,'#7ee787',real?null:[5,4],5);
+  if(real)T('B (reell)',x-14,ty+(ty>Y0?16:-14),'#7ee787','right',16,'rgba(14,22,33,.8)');else T('B (virtuell)',x,Math.min(ty,Y0)-26,'#7ee787','center',16,'rgba(14,22,33,.8)');
+ }else T('Das Bild liegt außerhalb der Zeichnung (b = '+nf(Math.abs(b),1)+' cm'+(b<0?', virtuell':'')+')',W/2-100,60,'#7ee787','center',16,'rgba(14,22,33,.85)');
+ if(S.dm){dim(X0,tip[0],466,'#ffe27a','g = '+nf(g,1)+' cm');if(!c.near&&(b>0?b<(X0/U-1):-b<(W-X0)/U-1))dim(X0,P(b,0)[0],492,'#7ee787','b = '+nf(Math.abs(b),1)+' cm'+(b<0?' (virtuell)':''),b<0?[5,4]:null)}
+}
+function graph(){
+ const x=$('gc').getContext('2d'),w=600,h=400,l=64,r=16,t=16,bt=48,gmax=30,y0=-30,y1=50;
+ const X=v=>l+(v/gmax)*(w-l-r),Y=v=>t+(y1-v)/(y1-y0)*(h-t-bt);
+ x.clearRect(0,0,w,h);x.fillStyle='#0e1621';x.fillRect(0,0,w,h);
+ x.font='600 13px system-ui';x.fillStyle='#9fb6cc';x.strokeStyle='#2a3a4c';x.lineWidth=1;
+ for(let v=0;v<=gmax;v+=5){x.beginPath();x.moveTo(X(v),t);x.lineTo(X(v),h-bt);x.stroke();x.textAlign='center';x.fillText(v,X(v),h-bt+18)}
+ for(let v=y0;v<=y1;v+=10){x.beginPath();x.moveTo(l,Y(v));x.lineTo(w-r,Y(v));x.stroke();x.textAlign='right';x.fillText(v,l-8,Y(v)+4)}
+ x.strokeStyle='#8ea3b8';x.lineWidth=2;x.beginPath();x.moveTo(l,Y(0));x.lineTo(w-r,Y(0));x.stroke();
+ x.fillStyle='#cfe0f1';x.textAlign='center';x.font='700 14px system-ui';x.fillText('Gegenstandsweite g in cm',(l+w-r)/2,h-8);
+ x.save();x.translate(16,(t+h-bt)/2);x.rotate(-Math.PI/2);x.fillText('Bildweite b in cm',0,0);x.restore();
+ const fs=fsOf();
+ if(fs>0&&isFinite(fs)){x.setLineDash([6,5]);x.strokeStyle='#6d7f92';x.lineWidth=1.5;x.beginPath();x.moveTo(X(fs),t);x.lineTo(X(fs),h-bt);x.moveTo(l,Y(fs));x.lineTo(w-r,Y(fs));x.stroke();x.setLineDash([])}
+ x.strokeStyle='#7dd3fc';x.lineWidth=3;x.beginPath();let pen=false;
+ for(let gg=0.2;gg<=gmax;gg+=0.05){let bb;if(!isFinite(fs))bb=-gg;else{if(Math.abs(gg-fs)<0.1){pen=false;continue}bb=gg*fs/(gg-fs)}
+  if(bb>y1||bb<y0){pen=false;continue}if(!pen){x.moveTo(X(gg),Y(bb));pen=true}else x.lineTo(X(gg),Y(bb))}
+ x.stroke();
+ rec.forEach(p=>{x.fillStyle='#ffd54a';x.beginPath();x.arc(X(p.g),Y(p.b),5,0,7);x.fill()});
+ const c=calc();if(!c.near&&c.b<=y1&&c.b>=y0){x.fillStyle='#fff';x.beginPath();x.arc(X(c.g),Y(c.b),7,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=1;x.setLineDash([3,4]);x.beginPath();x.moveTo(X(c.g),Y(c.b));x.lineTo(X(c.g),Y(0));x.moveTo(X(c.g),Y(c.b));x.lineTo(l,Y(c.b));x.stroke();x.setLineDash([])}
+}
+function upd(){
+ const c=calc(),{fs,g,b}=c;
+ $('of').textContent=S.typ===0?'–':(S.typ<0?'−':'')+nf(S.f,1)+' cm';$('og').textContent=nf(g,1)+' cm';
+ $('sg').value=g;$('sf').value=S.f;$('sf').disabled=S.typ===0;
+ ['t0','t1','t2'].forEach((id,i)=>$(id).setAttribute('aria-pressed',(i===0&&S.typ===0)||(i===1&&S.typ>0)||(i===2&&S.typ<0)));
+ ['r1','r2','r3'].forEach((id,i)=>$(id).setAttribute('aria-pressed',!!S.r[i]));$('dm').setAttribute('aria-pressed',S.dm);
+ $('ro_g').textContent=nf(g,1)+' cm';
+ $('ro_b').textContent=c.near?'unendlich':(b<0?'−':'')+nf(Math.abs(b),1)+' cm';
+ $('ro_m').textContent=c.near?'–':nf(Math.abs(b)/g,2);
+ $('ro_d').textContent=S.typ===0?'unendlich':nf(fs,1)+' cm';
+ const k=caseKey(c);['cp','ca','cb','cc','cf','ce','cz'].forEach(i=>$(i).classList.toggle('hl',i===k));
+ let d;
+ if(c.near)d='Der Gegenstand steht im Brennpunkt. Es entsteht kein Bild, das Licht läuft parallel weiter.';
+ else{const m=Math.abs(b)/g,gr=Math.abs(m-1)<0.03?'gleich groß':(m>1?'vergrößert':'verkleinert');
+  d='Das Bild ist '+(b>0?'reell und umgekehrt':'virtuell und aufrecht')+' und '+gr+(b>0?'. Es entsteht vor dem Spiegel und lässt sich auf einem Schirm auffangen.':'. Es liegt scheinbar hinter dem Spiegel und ist nur im Spiegel zu sehen.')}
+ $('desc').textContent=d;
+ $('eq').innerHTML=S.typ===0?'Ebener Spiegel: Das Bild liegt genau so weit hinter dem Spiegel, wie der Gegenstand davor steht (b = −g).':c.near?'1/g = '+nf(1/g,3)+' cm⁻¹ = 1/f, also ist 1/b = 0':
+  'Spiegelgleichung: 1/f = 1/g + 1/b &nbsp;→&nbsp; '+nf(1/fs,3)+' = '+nf(1/g,3)+' '+(1/b<0?'−':'+')+' '+nf(Math.abs(1/b),3)+' &nbsp;(in 1/cm)';
+ draw();graph();
+}
+function renderTable(){const tb=$('tb');while(tb.rows.length>1)tb.deleteRow(1);
+ rec.forEach(p=>{const r=tb.insertRow();[nf(p.g,1),nf(p.b,1),nf(1/p.g+1/p.b,3),isFinite(p.fs)?nf(1/p.fs,3):'0,000'].forEach(v=>{const c=r.insertCell();c.className='c';c.textContent=v})})}
+$('sf').oninput=e=>{S.f=+e.target.value;upd()};
+$('sg').oninput=e=>{S.g=+e.target.value;upd()};
+$('t0').onclick=()=>{S.typ=0;upd()};$('t1').onclick=()=>{S.typ=1;upd()};$('t2').onclick=()=>{S.typ=-1;upd()};
+['r1','r2','r3'].forEach((id,i)=>$(id).onclick=()=>{S.r[i]=S.r[i]?0:1;upd()});
+$('dm').onclick=()=>{S.dm=!S.dm;upd()};
+$('rec').onclick=()=>{const c=calc();if(c.near){alert('Bei g = f gibt es kein Bild. Verändere g ein wenig.');return}
+ if(rec.length>=10)rec.shift();rec.push({g:c.g,b:c.b,fs:c.fs});renderTable();upd()};
+$('clr').onclick=()=>{rec=[];renderTable();upd()};
+let drag=false;
+function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
+function setg(e){const p=pos(e);S.g=Math.max(1,Math.min(30,Math.round((X0-p[0])/U*10)/10));upd()}
+cv.style.touchAction='pan-y';
+cv.addEventListener('pointerdown',e=>{const p=pos(e),ox=X0-S.g*U;if(Math.abs(p[0]-ox)<50&&p[1]>40&&p[1]<Y0+50){drag=true;cv.setPointerCapture(e.pointerId);setg(e);e.preventDefault()}});
+cv.addEventListener('pointermove',e=>{if(drag)setg(e)});
+cv.addEventListener('pointerup',()=>drag=false);cv.addEventListener('pointercancel',()=>drag=false);
+upd();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Kühlkreislauf eines Kühlschranks</title>
+<meta name="kategorie" content="Wärmelehre">
+<meta name="klasse" content="9">
+<meta name="beschreibung" content="Wie transportiert ein Kühlschrank Wärme von innen nach außen? Mit Teilchenanimation, Zustandspunkten und p-h-Diagramm.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef1f4;--panel:#fff;--ink:#1b2530;--mut:#5b6773;--line:#d3dae1;--pipe:#c5ccd4;--cold:#2a6fd6;--hot:#d9482b;--cabW:#e4ebf2;--cabC:#b9d6f6;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a21;--panel:#1c242d;--ink:#e6ebf0;--mut:#9aa7b4;--line:#33404c;--pipe:#46525e;--cold:#5b9dff;--hot:#ff7a5c;--cabW:#26313c;--cabC:#27496e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141a21;--panel:#1c242d;--ink:#e6ebf0;--mut:#9aa7b4;--line:#33404c;--pipe:#46525e;--cold:#5b9dff;--hot:#ff7a5c;--cabW:#26313c;--cabC:#27496e;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:920px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;line-height:1.2;margin:4px 0 6px}
+.lead{color:var(--mut);margin:0 0 12px;max-width:62ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+svg{display:block;width:100%;height:auto}
+svg text{fill:var(--ink);font-family:inherit}
+.part{cursor:pointer;outline:none}
+.hl{fill:transparent;stroke:transparent}
+.part.on .hl,.part:focus-visible .hl{stroke:var(--ink);stroke-width:2;stroke-dasharray:6 4}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem;color:var(--mut);margin-top:6px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+.ctrl{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:640px){.ctrl{grid-template-columns:repeat(3,1fr)}}
+label{display:block;font-weight:700;font-size:.95rem}
+label output{font-weight:400;color:var(--mut);margin-left:6px}
+input[type=range]{width:100%;accent-color:var(--cold);min-height:32px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+/* Bedienelemente: Schaltflächen wirken wie Tasten, Auswahllisten wie Eingabefelder mit Pfeil */
+:root{--btn:#7d8a98;--accT:#fff}
+@media (prefers-color-scheme:dark){:root{--btn:#71808f;--accT:#0d1620}}
+button,select{font:inherit;color:var(--ink);min-height:44px;cursor:pointer}
+button{background:var(--panel);border:1px solid var(--btn);border-bottom-width:3px;border-radius:10px;padding:6px 16px;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.15);transition:transform .06s,background .15s}
+button:hover:not(:disabled):not([aria-pressed="true"]):not(.pri){background:var(--bg)}
+button:active:not(:disabled){transform:translateY(2px);border-bottom-width:1px;box-shadow:none}
+button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink);border-bottom-width:1px;transform:translateY(2px);box-shadow:inset 0 2px 5px rgba(0,0,0,.45)}
+button.pri,button.pri[aria-pressed="true"]{background:var(--acc,#1f5fbf);color:var(--accT);border-color:var(--acc,#1f5fbf);border-bottom-color:rgba(0,0,0,.4);font-weight:700}
+button.pri:hover:not(:disabled){filter:brightness(1.1);background:var(--acc,#1f5fbf)}
+button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+select{-webkit-appearance:none;appearance:none;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%23586573' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 13px center;border:1px solid var(--btn);border-radius:6px;padding:6px 40px 6px 12px;box-shadow:inset 0 1px 3px rgba(0,0,0,.15);max-width:100%}
+@media (prefers-color-scheme:dark){select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%239aa7b4' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}}
+button:focus-visible,input:focus-visible{outline:3px solid var(--cold);outline-offset:2px}
+#info h2{font-size:1.05rem;margin:0 0 4px}
+#info p{margin:0;max-width:64ch}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem;min-width:520px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{font-weight:700;color:var(--mut)}
+.bar{display:grid;grid-template-columns:150px 1fr 64px;gap:8px;align-items:center;margin:6px 0;font-size:.92rem}
+.bar i{display:block;height:14px;border-radius:7px}
+.bar span:last-child{text-align:right}
+.note{color:var(--mut);font-size:.85rem;margin:8px 0 0}
+[hidden]{display:none!important}
+.zones p{margin:6px 0 0;font-size:.92rem;max-width:64ch}
+h3{font-size:1rem;margin:0 0 6px}
+</style>
+</head>
+<body>
+<main>
+<h1>Kühlkreislauf eines Kühlschranks</h1>
+<p class="lead">Ein Kältemittel (hier Isobutan, R600a) wird im Kreis gepumpt. Es nimmt innen Wärme auf und gibt sie außen wieder ab.</p>
+
+<div class="card">
+<svg viewBox="0 0 760 512" role="img" aria-label="Schema des Kühlkreislaufs mit Verdichter, Kondensator, Drossel und Verdampfer">
+<defs><pattern id="ins" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="var(--line)" stroke-width="3"/></pattern></defs>
+<g id="fr">
+<rect x="574" y="26" width="186" height="474" fill="var(--hot)" opacity=".07"/>
+<rect x="26" y="26" width="548" height="474" rx="22" fill="url(#ins)" stroke="var(--ink)" stroke-width="3"/>
+<rect x="44" y="394" width="512" height="98" rx="10" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/>
+<rect x="31" y="190" width="7" height="70" rx="3" style="fill:var(--ink)" opacity=".6"/>
+<rect x="70" y="500" width="40" height="8" rx="3" style="fill:var(--ink)"/><rect x="490" y="500" width="40" height="8" rx="3" style="fill:var(--ink)"/>
+</g>
+<rect id="cab" x="50" y="50" width="220" height="405" rx="14" stroke="var(--line)" stroke-width="2"/>
+<text x="160" y="440" text-anchor="middle" font-size="14" id="tin">Innen</text>
+<g id="fr2">
+<g stroke="var(--line)" stroke-width="3" stroke-linecap="round"><line x1="300" y1="196" x2="520" y2="196"/><line x1="300" y1="286" x2="520" y2="286"/></g>
+<g style="fill:var(--line)"><rect x="330" y="166" width="26" height="30" rx="4"/><rect x="366" y="176" width="22" height="20" rx="4"/><rect x="450" y="160" width="30" height="36" rx="5"/><rect x="340" y="250" width="40" height="36" rx="5"/><rect x="430" y="262" width="24" height="24" rx="4"/></g>
+<text x="400" y="100" text-anchor="middle" font-size="15" font-weight="700">Kühlbereich (innen)</text>
+<text x="548" y="476" text-anchor="end" font-size="13" style="fill:var(--mut)">Maschinenraum (außen)</text>
+<text x="735" y="62" text-anchor="end" font-size="13" style="fill:var(--mut)">Rückseite (außen)</text>
+</g>
+<rect x="138" y="108" width="44" height="274" rx="8" fill="var(--cabC)" stroke="var(--cold)" stroke-width="2" opacity=".75"/>
+<path d="M430 420H600V70H160V420H330" fill="none" stroke="var(--pipe)" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+<g id="fins" stroke="var(--hot)" stroke-width="3" stroke-linecap="round" opacity=".55"></g>
+<g id="parts" pointer-events="none"></g>
+<g id="arrIn" fill="none" stroke="var(--cold)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></g>
+<g id="arrOut" fill="none" stroke="var(--hot)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></g>
+<text x="100" y="130" text-anchor="middle" font-size="14" fill="var(--cold)" style="fill:var(--cold)">Wärme auf</text>
+<text x="655" y="130" text-anchor="middle" font-size="14" style="fill:var(--hot)">Wärme ab</text>
+
+<g class="part" data-c="comp" tabindex="0" role="button" aria-label="Verdichter">
+<circle class="hl" cx="380" cy="420" r="44"/>
+<circle cx="380" cy="420" r="34" fill="var(--panel)" stroke="var(--ink)" stroke-width="3"/>
+<g id="spokes" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"><line x1="380" y1="406" x2="380" y2="434"/><line x1="368" y1="413" x2="392" y2="427"/><line x1="368" y1="427" x2="392" y2="413"/></g>
+<text x="380" y="488" text-anchor="middle" font-size="15" font-weight="700">Verdichter</text>
+</g>
+<g class="part" data-c="cond" tabindex="0" role="button" aria-label="Kondensator">
+<rect class="hl" x="570" y="100" width="60" height="290" rx="8"/>
+<text x="600" y="38" text-anchor="middle" font-size="15" font-weight="700">Kondensator</text>
+</g>
+<g class="part" data-c="thr" tabindex="0" role="button" aria-label="Drossel">
+<rect class="hl" x="208" y="52" width="44" height="36" rx="6"/>
+<path d="M218 61L230 70L218 79Z M242 61L230 70L242 79Z" style="fill:var(--ink)"/>
+<text x="230" y="108" text-anchor="middle" font-size="15" font-weight="700">Drossel</text>
+</g>
+<g class="part" data-c="evap" tabindex="0" role="button" aria-label="Verdampfer">
+<rect class="hl" x="130" y="100" width="60" height="290" rx="8"/>
+<text x="198" y="250" font-size="15" font-weight="700">Verdampfer</text>
+</g>
+<g id="mk" font-size="13" font-weight="700" text-anchor="middle"></g>
+</svg>
+<div class="legend">
+<span><span class="dot" style="border:2px solid var(--hot)"></span>gasförmig (hohl)</span>
+<span><span class="dot" style="background:var(--hot)"></span>flüssig (gefüllt)</span>
+<span>rot und orange: warm, hoher Druck</span>
+<span>blau: kalt, niedriger Druck</span></div>
+<div id="fi" class="zones">
+<p><b>Im Kühlbereich (innen):</b> der Verdampfer. Das dünne Kapillarrohr (Drossel) führt in der Isolierung zu ihm. Hier wird Wärme aufgenommen.</p>
+<p><b>Außen:</b> der Verdichter unten hinten im Maschinenraum und der Kondensator an der Rückseite. Hier wird Wärme abgegeben.</p>
+</div>
+<div class="chips">
+<button id="pp" aria-pressed="false">Anhalten</button>
+<button id="fb" aria-pressed="true">Kühlschrank ausblenden</button>
+<button id="ph" aria-pressed="false">p-h-Diagramm einblenden</button>
+<button data-b="comp">Verdichter</button><button data-b="cond">Kondensator</button><button data-b="thr">Drossel</button><button data-b="evap">Verdampfer</button>
+</div>
+</div>
+
+<div class="card" id="info" aria-live="polite"><h2>Bauteile</h2><p>Tippe auf ein Bauteil, um zu sehen, was dort passiert.</p></div>
+
+<div class="card ctrl">
+<div><label for="si">Innentemperatur <output id="oi"></output></label><input id="si" type="range" min="0" max="10" step="1" value="5"></div>
+<div><label for="sa">Außentemperatur <output id="oa"></output></label><input id="sa" type="range" min="15" max="35" step="1" value="22"></div>
+<div><label for="sf">Kälteleistung <output id="of"></output></label><input id="sf" type="range" min="30" max="100" step="5" value="70"></div>
+</div>
+
+<div class="card">
+<h3>Zustandspunkte</h3>
+<div class="tw"><table>
+<thead><tr><th>Punkt</th><th>Ort</th><th>Zustand</th><th>Temperatur</th><th>Druck (absolut)</th></tr></thead>
+<tbody id="tb"></tbody>
+</table></div>
+<p class="note">Vereinfachtes Modell: Verdampfen bei 10 K unter der Innentemperatur, Kondensieren bei 15 K über der Außentemperatur. Werte sind Näherungen.</p>
+</div>
+
+<div class="card" id="phc" hidden>
+<h3>p-h-Diagramm des Kreisprozesses</h3>
+<svg id="phs" viewBox="0 0 520 372" role="img" aria-label="Druck-Enthalpie-Diagramm mit den vier Zustandspunkten des Kühlkreislaufs"></svg>
+<p class="note">Verdampfen und Kondensieren verlaufen waagerecht (konstanter Druck), das Drosseln senkrecht (konstante Enthalpie). Die Strecke von 4 nach 1 entspricht der aufgenommenen Wärme pro kg Kältemittel, die Strecke von 1 nach 2 der Verdichterarbeit. Schematisch: Die Sättigungsgrenze von Isobutan ist genähert.</p>
+</div>
+
+<div class="card">
+<h3>Energiebilanz (bei laufendem Verdichter)</h3>
+<div class="bar"><span>Aus dem Innenraum</span><i id="b1" style="background:var(--cold)"></i><span id="v1"></span></div>
+<div class="bar"><span>Elektrische Arbeit</span><i id="b2" style="background:var(--ink)"></i><span id="v2"></span></div>
+<div class="bar"><span>An den Raum abgegeben</span><i id="b3" style="background:var(--hot)"></i><span id="v3"></span></div>
+<p class="note" id="cop"></p>
+</div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const P=[[430,420],[600,420],[600,70],[160,70],[160,420],[330,420],[430,420]],seg=[];let L=0;
+for(let i=0;i<6;i++){const a=P[i],b=P[i+1],d=Math.hypot(b[0]-a[0],b[1]-a[1]);seg.push({a,b,s0:L,d});L+=d}
+function at(s){for(const g of seg)if(s<=g.s0+g.d){const f=(s-g.s0)/g.d;return[g.a[0]+(g.b[0]-g.a[0])*f,g.a[1]+(g.b[1]-g.a[1])*f]}return P[6]}
+const lerp=(a,b,f)=>a+(b-a)*f,hx=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16));
+function xv(s){if(s<215)return 1;if(s<440)return 1-(s-215)/225;if(s<890)return 0;if(s<1250)return lerp(.25,1,(s-890)/360);return 1}
+function rho(s){const g=s<890?.6:.3,x=xv(s);return 1/((1-x)/2.4+x/g)}
+const stops=[[0,'#d9482b'],[215,'#d9482b'],[440,'#e8902b'],[890,'#e8902b'],[891,'#2a5fcf'],[1250,'#3f86e8'],[1580,'#8cc4f5']];
+function col(s){for(let i=1;i<stops.length;i++)if(s<=stops[i][0]){const f=(s-stops[i-1][0])/(stops[i][0]-stops[i-1][0]||1),a=hx(stops[i-1][1]),b=hx(stops[i][1]);return'rgb('+a.map((v,j)=>Math.round(lerp(v,b[j],f))).join()+')'}return stops[6][1]}
+const DS=4,M=[0];for(let s=0;s<L;s+=DS)M.push(M[M.length-1]+rho(s+2)*DS);
+const MT=M[M.length-1];
+function sOf(m){let lo=0,hi=M.length-1;while(hi-lo>1){const mid=(lo+hi)>>1;if(M[mid]<=m)lo=mid;else hi=mid}return lo*DS+(m-M[lo])/(M[lo+1]-M[lo])*DS}
+
+const N=72,parts=[],gp=$('parts');
+for(let k=0;k<N;k++){const c=document.createElementNS(NS,'circle');gp.appendChild(c);parts.push({c,u:(k*.618034)%1})}
+for(let y=120;y<=380;y+=20){const l=document.createElementNS(NS,'line');l.setAttribute('x1',586);l.setAttribute('x2',614);l.setAttribute('y1',y);l.setAttribute('y2',y);$('fins').appendChild(l)}
+const AD='M0 0H30M22-6L30 0L22 6',arrs=[];
+[['arrIn',62],['arrOut',622]].forEach(([g,x0])=>[170,250,330].forEach((y,i)=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',AD);$(g).appendChild(p);arrs.push({p,x0,y,i})}));
+[[1,270,448],[2,470,448],[3,520,98],[4,200,98]].forEach(([n,x,y])=>{$('mk').insertAdjacentHTML('beforeend','<circle cx="'+x+'" cy="'+y+'" r="11" style="fill:var(--ink)"/><text x="'+x+'" y="'+(y+4.5)+'" style="fill:var(--panel)">'+n+'</text>')});
+
+let phase=0,rot=0,t=0,run=true,last=performance.now(),flow=.7;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+if(run){t+=dt;phase+=dt*(.5+1.6*flow);rot+=dt*220*flow}
+parts.forEach((p,k)=>{const s=sOf(((k+phase)%N)/N*MT),q=at(s),x=xv(s),c=col(s),gas=p.u<x;let px=q[0],py=q[1];
+if(gas){px+=Math.sin(t*9+k*3)*2.4;py+=Math.cos(t*7+k*5)*2.4;p.c.setAttribute('r',5.2);p.c.style.fill='var(--panel)';p.c.style.stroke=c;p.c.style.strokeWidth='2'}
+else{p.c.setAttribute('r',4.2);p.c.style.fill=c;p.c.style.stroke='none'}
+p.c.setAttribute('cx',px);p.c.setAttribute('cy',py)});
+$('spokes').setAttribute('transform','rotate('+rot+' 380 420)');
+arrs.forEach(a=>{const o=(t*(20+45*flow)+a.i*20)%60;a.p.setAttribute('transform','translate('+(a.x0+o)+' '+a.y+')');a.p.setAttribute('opacity',(.3+.7*flow)*(1-Math.abs(o-30)/60))});
+requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+const fm=(v,d=1)=>v.toFixed(d).replace('.',','),pr=T=>Math.exp(9.969-2600/(T+273.15));
+function upd(){const Ti=+$('si').value,Ta=+$('sa').value;flow=+$('sf').value/100;
+const Tv=Ti-10,Tk=Ta+15,pv=pr(Tv),pk=pr(Tk);
+$('oi').textContent=Ti+' °C';$('oa').textContent=Ta+' °C';$('of').textContent=Math.round(flow*100)+' %';
+$('cab').style.fill='color-mix(in srgb,var(--cabC) '+(100-Ti*10)+'%,var(--cabW))';
+$('tin').textContent='Innen: '+Ti+' °C';
+const rows=[['1','Verdampfer → Verdichter','gasförmig, kalt',Tv+5,pv],['2','Verdichter → Kondensator','gasförmig, heiß',Tk+40,pk],['3','Kondensator → Drossel','flüssig',Tk-3,pk],['4','Drossel → Verdampfer','flüssig und gasförmig, sehr kalt',Tv,pv]];
+$('tb').innerHTML=rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+fm(r[3],0)+' °C</td><td>'+fm(r[4],1)+' bar</td></tr>').join('');
+const cc=(Tv+273.15)/(Tk-Tv),cop=.45*cc,Q=100*flow,W=Q/cop,Qa=Q+W;
+$('v1').textContent=fm(Q,0)+' W';$('v2').textContent=fm(W,0)+' W';$('v3').textContent=fm(Qa,0)+' W';
+$('b1').style.width=Q/Qa*100+'%';$('b2').style.width=W/Qa*100+'%';$('b3').style.width='100%';
+$('cop').textContent='Abgegebene Wärme = aufgenommene Wärme + elektrische Arbeit. Leistungszahl (Kälte pro Arbeit): ca. '+fm(cop,1)+' (ideal wären '+fm(cc,1)+').';drawPH(Tv,Tk,pv,pk)}
+const hf=T=>200+2.3*T,hg=T=>570+.9*T,PX=h=>52+(h-150)/550*454,PY=p=>320-Math.log(p/.4)/Math.log(25)*306;
+function drawPH(Tv,Tk,pv,pk){const f=n=>n.toFixed(1),pt=(h,p)=>f(PX(h))+' '+f(PY(p)),tx=(x,y,t,a,c)=>'<text x="'+f(x)+'" y="'+f(y)+'" text-anchor="'+a+'" font-size="12" style="fill:var(--'+c+')">'+t+'</text>';
+let s='<g stroke="var(--line)">',lq='',vp='';
+[.5,1,2,5,10].forEach(p=>{s+='<line x1="52" x2="506" y1="'+f(PY(p))+'" y2="'+f(PY(p))+'"/>'});
+[200,300,400,500,600,700].forEach(h=>{s+='<line y1="14" y2="320" x1="'+f(PX(h))+'" x2="'+f(PX(h))+'"/>'});
+s+='</g>';
+for(let T=-30;T<=60;T+=5){const p=pr(T),c=T>-30?'L':'M';lq+=c+pt(hf(T),p);vp+=c+pt(hg(T),p)}
+s+='<path d="'+lq+'" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path d="'+vp+'" fill="none" stroke="var(--ink)" stroke-width="2.5"/>';
+const h3=hf(Tk-3),h1=hg(Tv)+8,h2=hg(Tk)+60,gk=hg(Tk),seg=(d,c)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>';
+s+=seg('M'+pt(h1,pv)+'L'+pt(h2,pk),'var(--ink)')+seg('M'+pt(h2,pk)+'L'+pt(gk,pk)+'L'+pt(h3,pk),'var(--hot)')+seg('M'+pt(h3,pk)+'L'+pt(h3,pv),'#e8902b')+seg('M'+pt(h3,pv)+'L'+pt(h1,pv),'var(--cold)');
+[[1,h1,pv],[2,h2,pk],[3,h3,pk],[4,h3,pv]].forEach(([n,h,p])=>{s+='<circle cx="'+f(PX(h))+'" cy="'+f(PY(p))+'" r="9" style="fill:var(--ink)"/>'+tx(PX(h),PY(p)+4,n,'middle','panel')});
+s+=tx((PX(h1)+PX(h2))/2+14,(PY(pv)+PY(pk))/2,'Verdichten','start','ink')+tx((PX(h3)+PX(gk))/2,PY(pk)-14,'Kondensieren','middle','ink')+tx(PX(h3)-14,(PY(pv)+PY(pk))/2,'Drosseln','end','ink')+tx((PX(h3)+PX(h1))/2,PY(pv)+24,'Verdampfen','middle','ink');
+s+=tx(PX(180),PY(5),'flüssig','start','mut')+tx(PX(380),PY(.58),'Nassdampf','middle','mut')+tx(PX(670),PY(.58),'Dampf','middle','mut');
+[['0,5',.5],['1',1],['2',2],['5',5],['10',10]].forEach(([l,p])=>{s+=tx(47,PY(p)+4,l,'end','mut')});
+[200,300,400,500,600,700].forEach(h=>{s+=tx(PX(h),338,h,'middle','mut')});
+s+=tx(279,362,'Enthalpie h in kJ/kg','middle','ink')+'<text transform="rotate(-90 12 167)" x="12" y="167" text-anchor="middle" font-size="12" style="fill:var(--ink)">Druck p in bar (logarithmisch)</text>';
+$('phs').innerHTML=s}
+$('ph').addEventListener('click',e=>{const h=$('phc').hidden=!$('phc').hidden;e.target.textContent=h?'p-h-Diagramm einblenden':'p-h-Diagramm ausblenden';e.target.setAttribute('aria-pressed',String(!h))});
+function setFr(on){['fr','fr2'].forEach(i=>$(i).style.display=on?'':'none');$('cab').setAttribute('width',on?490:220);$('cab').setAttribute('height',on?334:405);const t=$('tin');t.setAttribute('x',on?400:160);t.setAttribute('y',on?122:440);$('fi').hidden=!on;$('fb').textContent=on?'Kühlschrank ausblenden':'Kühlschrank einblenden';$('fb').setAttribute('aria-pressed',String(on))}
+let frOn=true;$('fb').addEventListener('click',()=>{frOn=!frOn;setFr(frOn)});setFr(true);
+['si','sa','sf'].forEach(i=>$(i).addEventListener('input',upd));upd();
+
+const T={comp:['Verdichter (Kompressor)','Saugt das kalte Gas an und presst es zusammen. Druck und Temperatur steigen stark. Hier wird elektrische Energie zugeführt.'],cond:['Kondensator (Rückseite)','Das heiße Gas gibt Wärme an die Raumluft ab, kühlt ab und wird flüssig. Der Druck bleibt hoch.'],thr:['Drossel (Kapillarrohr)','Die enge Stelle hält den Druck dahinter niedrig. Der Druck fällt, das Kältemittel wird sehr kalt und verdampft teilweise.'],evap:['Verdampfer (im Innenraum)','Das kalte Kältemittel nimmt Wärme aus dem Innenraum auf und verdampft vollständig. So wird der Kühlschrank innen kalt.']};
+function sel(c){document.querySelectorAll('.part').forEach(e=>e.classList.toggle('on',e.dataset.c===c));$('info').innerHTML='<h2>'+T[c][0]+'</h2><p>'+T[c][1]+'</p>'}
+document.querySelectorAll('.part').forEach(e=>{e.addEventListener('click',()=>sel(e.dataset.c));e.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();sel(e.dataset.c)}})});
+document.querySelectorAll('[data-b]').forEach(b=>b.addEventListener('click',()=>sel(b.dataset.b)));
+$('pp').addEventListener('click',e=>{run=!run;e.target.textContent=run?'Anhalten':'Fortsetzen';e.target.setAttribute('aria-pressed',String(!run))});
+</script>
+</body>
+</html>

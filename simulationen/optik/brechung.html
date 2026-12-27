@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Lichtbrechung, Totalreflexion und Lichtleiter</title>
+<meta name="kategorie" content="Optik">
+<meta name="klasse" content="9">
+<meta name="beschreibung" content="Brechungsgesetz an der Grenzfläche zweier Stoffe, Grenzwinkel der Totalreflexion, Messtabelle sin α zu sin β und der Lichtleiter (Glasfaser) mit Mantel und Kern.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef1f4;--panel:#fff;--ink:#1b2530;--mut:#5b6773;--line:#d3dae1;--acc:#1f5fbf;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#141a21;--panel:#1c242d;--ink:#e6ebf0;--mut:#9aa7b4;--line:#33404c;--acc:#6aa4ff;color-scheme:dark}}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;line-height:1.2;margin:4px 0 6px}
+h2{font-size:1.05rem;margin:0 0 6px}
+.lead{color:var(--mut);margin:0 0 12px;max-width:64ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+@media(max-width:760px){.stage{grid-template-columns:1fr}}
+canvas{display:block;width:100%;height:auto}
+.note{color:var(--mut);font-size:.85rem;margin:6px 0 0}
+.ctrl{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:760px){.ctrl{grid-template-columns:repeat(3,1fr)}}
+.grp>b{display:block;margin-bottom:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+/* Bedienelemente: Schaltflächen wirken wie Tasten, Auswahllisten wie Eingabefelder mit Pfeil */
+:root{--btn:#7d8a98;--accT:#fff}
+@media (prefers-color-scheme:dark){:root{--btn:#71808f;--accT:#0d1620}}
+button,select{font:inherit;color:var(--ink);min-height:44px;cursor:pointer}
+button{background:var(--panel);border:1px solid var(--btn);border-bottom-width:3px;border-radius:10px;padding:6px 16px;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.15);transition:transform .06s,background .15s}
+button:hover:not(:disabled):not([aria-pressed="true"]):not(.pri){background:var(--bg)}
+button:active:not(:disabled){transform:translateY(2px);border-bottom-width:1px;box-shadow:none}
+button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink);border-bottom-width:1px;transform:translateY(2px);box-shadow:inset 0 2px 5px rgba(0,0,0,.45)}
+button.pri,button.pri[aria-pressed="true"]{background:var(--acc,#1f5fbf);color:var(--accT);border-color:var(--acc,#1f5fbf);border-bottom-color:rgba(0,0,0,.4);font-weight:700}
+button.pri:hover:not(:disabled){filter:brightness(1.1);background:var(--acc,#1f5fbf)}
+button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+select{-webkit-appearance:none;appearance:none;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%23586573' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 13px center;border:1px solid var(--btn);border-radius:6px;padding:6px 40px 6px 12px;box-shadow:inset 0 1px 3px rgba(0,0,0,.15);max-width:100%}
+@media (prefers-color-scheme:dark){select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%239aa7b4' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:block;font-size:.95rem;margin-top:8px}
+label output{color:var(--mut);margin-left:6px}
+input[type=range]{width:100%;min-height:32px;accent-color:var(--acc)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem;min-width:420px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:700}
+.info p{margin:0 0 6px;max-width:72ch}
+.big{font-size:1.6rem;font-weight:800;line-height:1.2}
+.dark{background:#0e1621;border:8px solid #3a424b;border-radius:16px;box-shadow:inset 0 0 12px #000;line-height:0;overflow:hidden}
+.dark canvas{width:100%;height:auto;display:block}
+.seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.seg>b{flex:0 0 100%;font-size:.88rem;color:var(--mut)}
+.rg{display:grid;grid-template-columns:minmax(9em,auto) 1fr auto;gap:8px;align-items:center;margin:8px 0}
+.rg label{margin:0;font-weight:600}
+.rg output{font-weight:800;min-width:5.5em;text-align:right}
+@media(max-width:560px){.rg{grid-template-columns:1fr auto}.rg input{grid-column:1/-1;grid-row:2}}
+.st{margin:8px 0 0;padding:0;list-style:none;counter-reset:s}
+.st li{counter-increment:s;display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.st li::before{content:counter(s);flex:0 0 26px;height:26px;border-radius:50%;background:var(--ink);color:var(--panel);display:flex;align-items:center;justify-content:center;font-weight:800}
+.big2{background:var(--bg);border-radius:10px;padding:8px 12px;margin:8px 0;font-weight:700}
+.ro{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}
+.ro div{background:var(--bg);border-radius:10px;padding:6px 10px}
+.ro span{display:block;font-size:.8rem;color:var(--mut)}
+.ro b{font-size:1.1rem}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+tr.hl td{background:rgba(255,200,40,.28);font-weight:700}
+td.c,th.c{text-align:center}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
+.warn{background:#ffe9c2;color:#5a3a00;border-radius:10px;padding:8px 12px;margin:8px 0;font-weight:700}
+.ok{background:#d6f5dc;color:#0d4a1e;border-radius:10px;padding:8px 12px;margin:8px 0;font-weight:700}
+.bad{background:#ffd9d4;color:#6b1208;border-radius:10px;padding:8px 12px;margin:8px 0;font-weight:700}
+
+</style>
+</head>
+<body>
+<main>
+<h1>Lichtbrechung, Totalreflexion und Lichtleiter</h1>
+<p class="lead">Wenn Licht von einem Stoff in einen anderen übergeht, ändert es seine Richtung. Ändere den Einfallswinkel und den Stoff und beobachte, was mit dem Lichtstrahl passiert.</p>
+
+<div class="card"><h2>1. Der Lichtstrahl an der Grenzfläche</h2>
+<div class="dark"><canvas id="c" width="900" height="500" role="img" aria-label="Lichtstrahl trifft auf eine Grenzfläche und wird gebrochen und teilweise reflektiert"></canvas></div>
+<p class="note">Tipp: Du kannst den Strahl auch mit dem Finger drehen, indem du in der oberen Bildhälfte ziehst.</p>
+<div class="seg"><b>Woher kommt das Licht?</b><button id="d1" aria-pressed="true">Aus Luft in den Stoff</button><button id="d2" aria-pressed="false">Aus dem Stoff in Luft</button></div>
+<div class="seg"><b>Stoff</b><button id="m1" aria-pressed="true">Wasser</button><button id="m2" aria-pressed="false">Plexiglas</button><button id="m3" aria-pressed="false">Glas</button><button id="m4" aria-pressed="false">Diamant</button></div>
+<div class="rg"><label for="sn">Brechzahl n des Stoffes</label><input type="range" id="sn" min="1.05" max="2.5" step="0.01" value="1.33"><output id="on"></output></div>
+<div class="rg"><label for="sa">Einfallswinkel α</label><input type="range" id="sa" min="0" max="89" step="1" value="40"><output id="oa"></output></div>
+<div class="seg"><b>Anzeigen</b><button id="sk" aria-pressed="true">Winkelskala</button><button id="sr" aria-pressed="true">Reflektierten Strahl</button></div>
+<div class="ro">
+<div><span>Einfallswinkel α</span><b id="ro_a"></b></div>
+<div><span>Brechungswinkel β</span><b id="ro_b"></b></div>
+<div><span>sin α : sin β</span><b id="ro_q"></b></div>
+<div><span>Grenzwinkel der Totalreflexion</span><b id="ro_g"></b></div>
+</div>
+<div id="msg" class="big2"></div>
+</div>
+
+<div class="card"><h2>2. Das Brechungsgesetz herausfinden</h2>
+<p>Nimm bei verschiedenen Einfallswinkeln Messwerte auf. Die Werte in der letzten Spalte sollten fast gleich sein. Im Diagramm liegen die Punkte auf einer Geraden.</p>
+<div class="seg"><button class="pri" id="rec">Messwert aufnehmen</button><button id="clr">Tabelle leeren</button></div>
+<div class="two"><div class="tw"><table id="tb"><tr><th class="c">α</th><th class="c">β</th><th class="c">sin α</th><th class="c">sin β</th><th class="c">sin α : sin β</th></tr></table></div>
+<div class="dark"><canvas id="gc" width="520" height="420" role="img" aria-label="Diagramm sin Beta über sin Alpha"></canvas></div></div>
+<p class="note">Der Quotient sin α : sin β ist für zwei feste Stoffe immer gleich. Er entspricht dem Verhältnis der Brechzahlen n₂ : n₁ (Brechungsgesetz von Snellius).</p>
+</div>
+
+<div class="card"><h2>3. Der Lichtleiter (Glasfaser)</h2>
+<p>In einer Glasfaser läuft das Licht im Kern und wird an der Grenze zum Mantel immer wieder total reflektiert. So kann Licht sogar um Kurven geleitet werden, etwa im Internetkabel oder im Endoskop.</p>
+<div class="dark"><canvas id="fc" width="900" height="320" role="img" aria-label="Lichtstrahl in einer Glasfaser mit Kern und Mantel"></canvas></div>
+<div class="seg"><b>Beispiele</b><button id="p1" aria-pressed="true">Glasfaser (Kern 1,50, Mantel 1,47)</button><button id="p2" aria-pressed="false">Wasserstrahl in Luft</button><button id="p3" aria-pressed="false">Diamantstab in Luft</button></div>
+<div class="rg"><label for="st">Einfallswinkel θ am Faserende</label><input type="range" id="st" min="0" max="80" step="1" value="12"><output id="ot"></output></div>
+<div class="rg"><label for="sk2">Brechzahl des Kerns</label><input type="range" id="sk2" min="1.2" max="2.5" step="0.01" value="1.5"><output id="ok2"></output></div>
+<div class="rg"><label for="sm2">Brechzahl des Mantels</label><input type="range" id="sm2" min="1" max="2.4" step="0.01" value="1.47"><output id="om2"></output></div>
+<div class="ro">
+<div><span>Winkel im Kern gegen die Achse</span><b id="f_b"></b></div>
+<div><span>Einfallswinkel an der Kerngrenze</span><b id="f_g"></b></div>
+<div><span>Grenzwinkel der Totalreflexion</span><b id="f_gg"></b></div>
+<div><span>Größter Einfallswinkel θ für Totalreflexion</span><b id="f_tm"></b></div>
+</div>
+<div id="fmsg" class="big2"></div>
+</div>
+
+<div class="card info"><h2>4. Das solltest du wissen</h2>
+<ol class="st">
+<li><span><b>Brechung zum Lot:</b> Geht Licht in einen Stoff mit größerer Brechzahl über (zum Beispiel von Luft in Wasser), wird es zum Lot hin gebrochen. Der Brechungswinkel ist dann kleiner als der Einfallswinkel.</span></li>
+<li><span><b>Brechung vom Lot weg:</b> Geht Licht in einen Stoff mit kleinerer Brechzahl über (zum Beispiel von Wasser in Luft), wird es vom Lot weg gebrochen.</span></li>
+<li><span><b>Brechungsgesetz:</b> n₁ · sin α = n₂ · sin β.</span></li>
+<li><span><b>Totalreflexion:</b> Beim Übergang in einen Stoff mit kleinerer Brechzahl gibt es einen Grenzwinkel mit sin α<sub>g</sub> = n₂ / n₁. Ist der Einfallswinkel größer, wird das gesamte Licht zurückgeworfen. Es tritt nichts mehr aus.</span></li>
+<li><span><b>Reflexion bleibt immer dabei:</b> Auch ohne Totalreflexion wird ein Teil des Lichts zurückgeworfen. Das siehst du am helleren oder dunkleren reflektierten Strahl. Der Anteil ist bei flachem Einfall besonders groß.</span></li>
+</ol>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const nf=(v,d=1)=>v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const D2R=Math.PI/180,R2D=180/Math.PI;
+const cv=$('c'),q=cv.getContext('2d'),W=900,H=500,OX=450,OY=250;
+const S={dir:1,n:1.33,a:40,skala:true,refl:true};
+let rec=[];
+const MAT={m1:['Wasser',1.33],m2:['Plexiglas',1.49],m3:['Glas',1.52],m4:['Diamant',2.42]};
+let matName='Wasser';
+function fres(n1,n2,ti){const s=n1/n2*Math.sin(ti);if(s>=1)return 1;const tt=Math.asin(s),ci=Math.cos(ti),ct=Math.cos(tt);
+ const rs=Math.pow((n1*ci-n2*ct)/(n1*ci+n2*ct),2),rp=Math.pow((n1*ct-n2*ci)/(n1*ct+n2*ci),2);return(rs+rp)/2}
+function T(t,x,y,col,al,sz,bg){q.save();q.font='700 '+(sz||15)+'px system-ui,sans-serif';q.textAlign=al||'center';q.textBaseline='middle';
+ if(bg){const w=q.measureText(t).width;const x0=al==='left'?x:al==='right'?x-w:x-w/2;q.fillStyle=bg;q.fillRect(x0-4,y-(sz||15)/2-2,w+8,(sz||15)+4)}
+ q.fillStyle=col;q.fillText(t,x,y);q.restore()}
+function pct(v){return v>=.1?nf(v*100,0)+' %':v>=.001?nf(v*100,1)+' %':'unter 0,1 %'}
+function nn(){return S.dir===1?[1,S.n]:[S.n,1]}
+function calc(){const[n1,n2]=nn(),a=S.a*D2R,s=n1/n2*Math.sin(a),tir=s>=1;const b=tir?null:Math.asin(s);
+ const ag=n1>n2?Math.asin(n2/n1):null;return{n1,n2,a,b,tir,ag,R:fres(n1,n2,a)}}
+function ray(ang,dirY,len,col,w,alpha,dash){// vom Punkt O aus, ang = Winkel zum Lot, dirY=-1 oben, +1 unten, Vorzeichen x via ang
+ q.save();q.globalAlpha=alpha;q.strokeStyle=col;q.lineWidth=w;q.lineCap='round';q.setLineDash(dash||[]);q.beginPath();q.moveTo(OX,OY);q.lineTo(OX+Math.sin(ang)*len,OY+dirY*Math.cos(ang)*len);q.stroke();q.restore()}
+function arc(r,a0,a1,col){q.save();q.strokeStyle=col;q.lineWidth=2.5;q.beginPath();q.arc(OX,OY,r,a0,a1);q.stroke();q.restore()}
+function draw(){
+ const c=calc(),{n1,n2,a,b}=c;
+ q.clearRect(0,0,W,H);q.fillStyle='#0e1621';q.fillRect(0,0,W,H);
+ const tint=n=>'rgba(80,150,230,'+(n<=1?0.03:Math.min(.4,.1+.12*(n-1)))+')';
+ q.fillStyle=tint(n1);q.fillRect(0,0,W,OY);q.fillStyle=tint(n2);q.fillRect(0,OY,W,H-OY);
+ q.strokeStyle='#cfe0f1';q.lineWidth=2;q.beginPath();q.moveTo(0,OY);q.lineTo(W,OY);q.stroke();
+ const nm=S.n>1.0?matName:'';
+ const top=S.dir===1?'Luft (n = 1,00)':nm+' (n = '+nf(S.n,2)+')',bot=S.dir===1?nm+' (n = '+nf(S.n,2)+')':'Luft (n = 1,00)';
+ T(top,14,22,'#cfe0f1','left',16);T(bot,14,H-22,'#cfe0f1','left',16);
+ // Skala
+ if(S.skala){q.save();q.strokeStyle='rgba(200,215,230,.5)';q.fillStyle='rgba(200,215,230,.8)';q.lineWidth=1.5;q.font='600 12px system-ui';q.textAlign='center';q.textBaseline='middle';
+  for(let k=0;k<=90;k+=10){[-1,1].forEach(sx=>{[-1,1].forEach(sy=>{const an=k*D2R,r1=150,r2=k%30===0?162:157;
+   q.beginPath();q.moveTo(OX+sx*Math.sin(an)*r1,OY+sy*Math.cos(an)*r1);q.lineTo(OX+sx*Math.sin(an)*r2,OY+sy*Math.cos(an)*r2);q.stroke();
+   if(k%30===0&&k<90&&k>0&&sx===-1)q.fillText(k+'°',OX+sx*Math.sin(an)*176,OY+sy*Math.cos(an)*176)})})}
+  q.beginPath();q.arc(OX,OY,150,Math.PI,2*Math.PI);q.stroke();q.beginPath();q.arc(OX,OY,150,0,Math.PI);q.stroke();q.restore()}
+ // Lot
+ q.save();q.setLineDash([8,6]);q.strokeStyle='#8ea3b8';q.lineWidth=1.5;q.beginPath();q.moveTo(OX,30);q.lineTo(OX,H-30);q.stroke();q.restore();
+ T('Lot',OX+20,40,'#8ea3b8','left',14);
+ // Grenzwinkelmarke
+ if(c.ag){ray(-c.ag,-1,230,'#ff9f6e',1.8,.9,[3,6]);T('Grenzwinkel '+nf(c.ag*R2D,1)+'°',OX-Math.sin(c.ag)*230-6,OY-Math.cos(c.ag)*230-10,'#ff9f6e','right',14)}
+ // einfallender Strahl
+ ray(-a,-1,360,'#ffd54a',4,1);
+ q.save();q.fillStyle='#ffd54a';q.beginPath();const ax=OX-Math.sin(a)*190,ay=OY-Math.cos(a)*190;q.translate(ax,ay);q.rotate(Math.atan2(Math.cos(a),Math.sin(a)));q.moveTo(10,0);q.lineTo(-8,-8);q.lineTo(-8,8);q.fill();q.restore();
+ // reflektierter Strahl
+ if(S.refl){const al=c.tir?1:Math.max(.3,Math.min(1,Math.sqrt(c.R)*1.4));ray(a,-1,340,'#ffb74d',3.5,al)}
+ // gebrochener Strahl
+ if(!c.tir){const Tr=1-c.R;ray(b,1,340,'#7ee787',4,Math.max(.25,Math.min(1,Math.sqrt(Tr))))}
+ // Winkelbögen
+ arc(70,-Math.PI/2-a,-Math.PI/2,'#ffd54a');T('α',OX-Math.sin(a/2)*100-8,OY-Math.cos(a/2)*100,'#ffd54a','center',20);
+ if(!c.tir){arc(70,Math.PI/2-b,Math.PI/2,'#7ee787');T('β',OX+Math.sin(b/2)*100+8,OY+Math.cos(b/2)*100,'#7ee787','center',20)}
+ if(S.refl){arc(95,-Math.PI/2,-Math.PI/2+a,'#ffb74d');T('α′',OX+Math.sin(a/2)*122+8,OY-Math.cos(a/2)*122,'#ffb74d','center',18)}
+ // Prozent
+ if(S.refl)T('reflektiert: '+(c.tir?'100 %':pct(c.R)),OX+210,48,'#ffb74d','left',16,'rgba(14,22,33,.85)');
+ if(!c.tir)T('gebrochen: '+pct(1-c.R),OX+190,OY+60,'#7ee787','left',16,'rgba(14,22,33,.85)');
+ else T('Totalreflexion: Es tritt kein Licht aus!',OX+150,OY+80,'#ff9f6e','center',17,'rgba(14,22,33,.85)');
+ {const lx=OX-Math.sin(a)*340,ly=OY-Math.cos(a)*340;if(ly>70)T('Lichtquelle',lx+10,ly-14,'#ffe27a','left',14)};
+}
+function graph(){
+ const x=$('gc').getContext('2d'),w=520,h=420,l=56,r=16,t=16,bt=48;
+ const X=v=>l+v*(w-l-r),Y=v=>t+(1-v)*(h-t-bt);
+ x.clearRect(0,0,w,h);x.fillStyle='#0e1621';x.fillRect(0,0,w,h);
+ x.font='600 13px system-ui';x.fillStyle='#9fb6cc';x.strokeStyle='#2a3a4c';x.lineWidth=1;
+ for(let v=0;v<=1.001;v+=.2){x.beginPath();x.moveTo(X(v),t);x.lineTo(X(v),h-bt);x.stroke();x.beginPath();x.moveTo(l,Y(v));x.lineTo(w-r,Y(v));x.stroke();
+  x.textAlign='center';x.fillText(nf(v,1),X(v),h-bt+18);x.textAlign='right';x.fillText(nf(v,1),l-8,Y(v)+4)}
+ x.fillStyle='#cfe0f1';x.font='700 14px system-ui';x.textAlign='center';x.fillText('sin α',(l+w-r)/2,h-8);
+ x.save();x.translate(14,(t+h-bt)/2);x.rotate(-Math.PI/2);x.fillText('sin β',0,0);x.restore();
+ const[n1,n2]=nn(),k=n1/n2;
+ x.strokeStyle='#7dd3fc';x.lineWidth=3;x.beginPath();const xe=Math.min(1,1/k);x.moveTo(X(0),Y(0));x.lineTo(X(xe),Y(k*xe));x.stroke();
+ if(k>1){x.setLineDash([5,5]);x.strokeStyle='#ff9f6e';x.beginPath();x.moveTo(X(xe),Y(1));x.lineTo(X(1),Y(1));x.stroke();x.setLineDash([]);x.fillStyle='#ff9f6e';x.textAlign='right';x.fillText('Totalreflexion',X(1)-4,Y(1)+16)}
+ rec.forEach(p=>{x.fillStyle='#ffd54a';x.beginPath();x.arc(X(Math.sin(p.a*D2R)),Y(Math.sin(p.b*D2R)),5,0,7);x.fill()});
+ const c=calc();x.fillStyle='#fff';x.beginPath();x.arc(X(Math.sin(c.a)),Y(c.tir?1:Math.sin(c.b)),7,0,7);x.fill();
+}
+function upd(){
+ const c=calc();
+ $('d1').setAttribute('aria-pressed',S.dir===1);$('d2').setAttribute('aria-pressed',S.dir===2);
+ Object.keys(MAT).forEach(id=>$(id).setAttribute('aria-pressed',MAT[id][0]===matName&&Math.abs(MAT[id][1]-S.n)<.005));
+ $('sk').setAttribute('aria-pressed',S.skala);$('sr').setAttribute('aria-pressed',S.refl);
+ $('on').textContent=nf(S.n,2);$('oa').textContent=S.a+'°';$('sa').value=S.a;$('sn').value=S.n;
+ $('ro_a').textContent=S.a+'°';$('ro_b').textContent=c.tir?'kein Austritt':nf(c.b*R2D,1)+'°';
+ $('ro_q').textContent=c.tir||S.a===0?'–':nf(Math.sin(c.a)/Math.sin(c.b),2);
+ $('ro_g').textContent=c.ag?nf(c.ag*R2D,1)+'°':'gibt es nicht';
+ let m;
+ if(c.tir)m='Totalreflexion: Der Einfallswinkel ist größer als der Grenzwinkel. Das gesamte Licht wird reflektiert.';
+ else if(S.a===0)m='Senkrechter Einfall: Der Strahl wird nicht gebrochen und läuft geradeaus weiter.';
+ else m=(c.b<c.a?'Der Strahl wird zum Lot hin gebrochen (β < α), weil das Licht in den Stoff mit der größeren Brechzahl übergeht.':'Der Strahl wird vom Lot weg gebrochen (β > α), weil das Licht in den Stoff mit der kleineren Brechzahl übergeht.');
+ $('msg').textContent=m;
+ draw();graph();fiber();
+}
+function renderTable(){const tb=$('tb');while(tb.rows.length>1)tb.deleteRow(1);
+ rec.forEach(p=>{const r=tb.insertRow();[p.a+'°',nf(p.b,1)+'°',nf(Math.sin(p.a*D2R),3),nf(Math.sin(p.b*D2R),3),nf(Math.sin(p.a*D2R)/Math.sin(p.b*D2R),2)].forEach(v=>{const c=r.insertCell();c.className='c';c.textContent=v})})}
+Object.keys(MAT).forEach(id=>$(id).onclick=()=>{matName=MAT[id][0];S.n=MAT[id][1];upd()});
+$('sn').oninput=e=>{S.n=+e.target.value;matName='Stoff';upd()};
+$('sa').oninput=e=>{S.a=+e.target.value;upd()};
+$('d1').onclick=()=>{S.dir=1;upd()};$('d2').onclick=()=>{S.dir=2;upd()};
+$('sk').onclick=()=>{S.skala=!S.skala;upd()};$('sr').onclick=()=>{S.refl=!S.refl;upd()};
+$('rec').onclick=()=>{const c=calc();if(c.tir||S.a===0){alert('Bei Totalreflexion oder senkrechtem Einfall gibt es keinen Messwert. Verändere den Winkel.');return}
+ if(rec.length>=10)rec.shift();rec.push({a:S.a,b:c.b*R2D});renderTable();upd()};
+$('clr').onclick=()=>{rec=[];renderTable();upd()};
+let drag=false;
+function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
+function setA(e){const p=pos(e),dx=Math.abs(p[0]-OX),dy=OY-p[1];if(dy<5)return;S.a=Math.max(0,Math.min(89,Math.round(Math.atan2(dx,dy)*R2D)));upd()}
+cv.style.touchAction='pan-y';
+cv.addEventListener('pointerdown',e=>{const p=pos(e);if(p[1]<OY){drag=true;cv.setPointerCapture(e.pointerId);setA(e);e.preventDefault()}});
+cv.addEventListener('pointermove',e=>{if(drag)setA(e)});cv.addEventListener('pointerup',()=>drag=false);cv.addEventListener('pointercancel',()=>drag=false);
+
+// ---------- Lichtleiter ----------
+const F={th:12,nk:1.5,nm:1.47};
+const fq=$('fc').getContext('2d');
+function fiber(){
+ const w=900,h=320,x0=90,x1=860,cy=160,hw=26;
+ let nm=Math.min(F.nm,F.nk-0.01);if(nm!==F.nm){F.nm=nm;$('sm2').value=nm}
+ fq.clearRect(0,0,w,h);fq.fillStyle='#0e1621';fq.fillRect(0,0,w,h);
+ fq.fillStyle='rgba(60,110,170,.16)';fq.fillRect(x0,cy-hw-22,x1-x0,22);fq.fillRect(x0,cy+hw,x1-x0,22);
+ fq.fillStyle='rgba(120,190,255,.28)';fq.fillRect(x0,cy-hw,x1-x0,2*hw);
+ fq.strokeStyle='#9ecbff';fq.lineWidth=2;fq.strokeRect(x0,cy-hw,x1-x0,2*hw);
+ const tx=(t,x,y,c,al)=>{fq.font='700 15px system-ui';fq.textAlign=al||'center';fq.fillStyle=c;fq.fillText(t,x,y)};
+ {fq.fillStyle='rgba(14,22,33,.7)';fq.fillRect((x0+x1)/2-62,cy-11,124,22);tx('Kern  n = '+nf(F.nk,2),(x0+x1)/2,cy+5,'#cfe5ff')};tx('Mantel  n = '+nf(nm,2),(x0+x1)/2,cy-hw-6,'#9fb6cc');tx('Mantel',(x0+x1)/2,cy+hw+40,'#9fb6cc');
+ const th=F.th*D2R,sb=Math.sin(th)/F.nk,be=Math.asin(sb),gam=Math.PI/2-be,gg=Math.asin(nm/F.nk);
+ const tir=Math.sin(gam)>=nm/F.nk;
+ // Strahl außerhalb
+ fq.strokeStyle='#ffd54a';fq.lineWidth=4;fq.lineCap='round';fq.beginPath();const ox=x0-Math.cos(th)*60,oy=cy-Math.sin(th)*60;fq.moveTo(ox,oy);fq.lineTo(x0,cy);fq.stroke();
+ tx('Licht',ox+6,oy-14,'#ffe27a','left');
+ // im Kern
+ let x=x0,y=cy,dy=1,I=1;const sl=Math.tan(be);
+ fq.lineWidth=4;
+ for(let k=0;k<40&&x<x1&&I>0.02;k++){
+  const run=sl>1e-4?(dy>0?(cy+hw-y):(y-(cy-hw)))/sl:1e9;const xe=Math.min(x1,x+run),ye=y+dy*sl*(xe-x);
+  fq.strokeStyle='rgba(255,213,74,'+Math.max(.18,I)+')';fq.beginPath();fq.moveTo(x,y);fq.lineTo(xe,ye);fq.stroke();
+  if(xe>=x1)break;
+  const R=fres(F.nk,nm,gam);
+  if(R<0.999){// austretender Strahl
+   const so=F.nk/nm*Math.sin(gam),ao=Math.asin(Math.min(1,so));const lx=Math.cos(ao)*0+0;
+   // Winkel zur Wandnormalen ao, Richtung: nach außen, weiter nach rechts
+   const len=50+120*(1-R)*I;fq.strokeStyle='rgba(255,140,90,'+Math.min(1,.2+(1-R)*I*4)+')';fq.lineWidth=3;fq.beginPath();fq.moveTo(xe,ye);fq.lineTo(xe+Math.sin(ao)*len,ye+dy*Math.cos(ao)*len);fq.stroke();fq.lineWidth=4;
+   fq.fillStyle='#ff9f6e';fq.beginPath();fq.arc(xe,ye,5,0,7);fq.fill()}
+  I*=R;x=xe;y=ye;dy=-dy;
+ }
+ const tm=(F.nk*F.nk-nm*nm)>=1?90:Math.asin(Math.sqrt(F.nk*F.nk-nm*nm))*R2D;
+ $('ot').textContent=F.th+'°';$('ok2').textContent=nf(F.nk,2);$('om2').textContent=nf(nm,2);
+ $('f_b').textContent=nf(be*R2D,1)+'°';$('f_g').textContent=nf(gam*R2D,1)+'°';$('f_gg').textContent=nf(gg*R2D,1)+'°';$('f_tm').textContent=tm>=90?'jeder Winkel':nf(tm,1)+'°';
+ const f=$('fmsg');f.className=tir?'ok':'bad';
+ f.textContent=tir?'Totalreflexion an jeder Wand: Das Licht bleibt im Kern und wird bis ans Ende geleitet.':'Der Einfallswinkel an der Kerngrenze ist kleiner als der Grenzwinkel. An jeder Wand tritt Licht aus (orange), die Strahlung wird schwächer.';
+ ['p1','p2','p3'].forEach((id,i)=>{const P=[[1.5,1.47],[1.33,1.0],[2.42,1.0]][i];$(id).setAttribute('aria-pressed',Math.abs(F.nk-P[0])<.005&&Math.abs(F.nm-P[1])<.005)});
+}
+$('st').oninput=e=>{F.th=+e.target.value;fiber()};
+$('sk2').oninput=e=>{F.nk=+e.target.value;fiber()};$('sm2').oninput=e=>{F.nm=+e.target.value;fiber()};
+[['p1',1.5,1.47],['p2',1.33,1.0],['p3',2.42,1.0]].forEach(([id,a,b])=>$(id).onclick=()=>{F.nk=a;F.nm=b;$('sk2').value=a;$('sm2').value=b;fiber()});
+upd();
+</script>
+</body>
+</html>

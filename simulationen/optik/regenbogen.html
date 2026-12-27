@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Regenbogen: Lichtbrechung im Regentropfen</title>
+<meta name="kategorie" content="Optik">
+<meta name="klasse" content="12">
+<meta name="beschreibung" content="Wie entsteht ein Regenbogen? Lichtstrahlen werden im Regentropfen gebrochen, reflektiert und nach Farben aufgespalten. Mit Einzelstrahl, Strahlenbündel, Haupt- und Nebenbogen und der Sicht des Beobachters.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef1f4;--panel:#fff;--ink:#1b2530;--mut:#5b6773;--line:#d3dae1;--acc:#1f5fbf;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#141a21;--panel:#1c242d;--ink:#e6ebf0;--mut:#9aa7b4;--line:#33404c;--acc:#6aa4ff;color-scheme:dark}}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;line-height:1.2;margin:4px 0 6px}
+h2{font-size:1.05rem;margin:0 0 6px}
+.lead{color:var(--mut);margin:0 0 12px;max-width:64ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+@media(max-width:760px){.stage{grid-template-columns:1fr}}
+canvas{display:block;width:100%;height:auto}
+.note{color:var(--mut);font-size:.85rem;margin:6px 0 0}
+.ctrl{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:760px){.ctrl{grid-template-columns:repeat(3,1fr)}}
+.grp>b{display:block;margin-bottom:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+/* Bedienelemente: Schaltflächen wirken wie Tasten, Auswahllisten wie Eingabefelder mit Pfeil */
+:root{--btn:#7d8a98;--accT:#fff}
+@media (prefers-color-scheme:dark){:root{--btn:#71808f;--accT:#0d1620}}
+button,select{font:inherit;color:var(--ink);min-height:44px;cursor:pointer}
+button{background:var(--panel);border:1px solid var(--btn);border-bottom-width:3px;border-radius:10px;padding:6px 16px;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.15);transition:transform .06s,background .15s}
+button:hover:not(:disabled):not([aria-pressed="true"]):not(.pri){background:var(--bg)}
+button:active:not(:disabled){transform:translateY(2px);border-bottom-width:1px;box-shadow:none}
+button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink);border-bottom-width:1px;transform:translateY(2px);box-shadow:inset 0 2px 5px rgba(0,0,0,.45)}
+button.pri,button.pri[aria-pressed="true"]{background:var(--acc,#1f5fbf);color:var(--accT);border-color:var(--acc,#1f5fbf);border-bottom-color:rgba(0,0,0,.4);font-weight:700}
+button.pri:hover:not(:disabled){filter:brightness(1.1);background:var(--acc,#1f5fbf)}
+button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+select{-webkit-appearance:none;appearance:none;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%23586573' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 13px center;border:1px solid var(--btn);border-radius:6px;padding:6px 40px 6px 12px;box-shadow:inset 0 1px 3px rgba(0,0,0,.15);max-width:100%}
+@media (prefers-color-scheme:dark){select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%239aa7b4' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:block;font-size:.95rem;margin-top:8px}
+label output{color:var(--mut);margin-left:6px}
+input[type=range]{width:100%;min-height:32px;accent-color:var(--acc)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem;min-width:420px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:700}
+.info p{margin:0 0 6px;max-width:72ch}
+.big{font-size:1.6rem;font-weight:800;line-height:1.2}
+
+.dark{background:#0e1621;border:8px solid #3a424b;border-radius:16px;box-shadow:inset 0 0 12px #000;line-height:0;overflow:hidden}
+.dark canvas,.sky canvas{width:100%;height:auto;display:block}
+.sky{border:8px solid #3a424b;border-radius:16px;line-height:0;overflow:hidden}
+.seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.seg>b{flex:0 0 100%;font-size:.88rem;color:var(--mut)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
+.rg{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;margin:8px 0}
+.rg label{margin:0;font-weight:600}
+.rg output{font-weight:800;min-width:4.5em;text-align:right}
+.st{margin:8px 0 0;padding:0;list-style:none;counter-reset:s}
+.st li{counter-increment:s;display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.st li::before{content:counter(s);flex:0 0 26px;height:26px;border-radius:50%;background:var(--ink);color:var(--panel);display:flex;align-items:center;justify-content:center;font-weight:800}
+.big2{background:var(--bg);border-radius:10px;padding:8px 12px;margin:8px 0;font-weight:700}
+.see{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:10px;padding:8px 12px;margin:8px 0;min-height:3.2em}
+.see i{flex:0 0 34px;height:34px;border-radius:50%;border:2px solid var(--btn)}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+td.c,th.c{text-align:center}
+</style>
+</head>
+<body>
+<main>
+<h1>Regenbogen: Lichtbrechung im Regentropfen</h1>
+<p class="lead">Sonnenlicht trifft auf einen Regentropfen. Im Tropfen wird es gebrochen, an der Rückwand zurückgeworfen und beim Austritt noch einmal gebrochen. Weil jede Farbe etwas anders gebrochen wird, entsteht der Regenbogen. Verfolge zuerst einen einzelnen Lichtstrahl und schaue dann, wie daraus der Bogen am Himmel wird.</p>
+
+<div class="card"><h2>1. Der Weg des Lichts im Regentropfen</h2>
+<div class="two"><div>
+<div class="dark"><canvas id="dc" role="img" aria-label="Regentropfen im Querschnitt mit einem Lichtstrahl, der gebrochen, reflektiert und wieder gebrochen wird"></canvas></div>
+<div class="seg"><b>Anzeige</b><button id="m1" aria-pressed="true">Ein Lichtstrahl</button><button id="m2" aria-pressed="false">Viele Strahlen (Bündel)</button></div>
+<div class="seg" id="colseg"><b>Licht</b></div>
+<div class="seg"><b>Reflexionen im Tropfen</b><button id="k1" aria-pressed="true">1 Reflexion (Hauptbogen)</button><button id="k2" aria-pressed="false">2 Reflexionen (Nebenbogen)</button></div>
+<div class="rg"><label for="bh">Einfallshöhe</label><input id="bh" type="range" min="0" max="99" step=".5" value="60"><output id="bo"></output></div>
+<div class="row"><button id="bm" class="pri">Regenbogenstrahl einstellen</button><button id="ex" aria-pressed="true">Farbaufspaltung übertrieben</button><button id="pt" aria-pressed="true">Nebenwege zeigen</button><button id="pl" aria-pressed="true">Lichtpunkt läuft</button></div>
+<p class="note" id="exn"></p>
+<div class="big2" id="tir"></div>
+</div><div>
+<div class="dark"><canvas id="gc" role="img" aria-label="Diagramm: Ablenkwinkel in Abhängigkeit von der Einfallshöhe"></canvas></div>
+<p class="note">Ablenkwinkel D in Abhängigkeit von der Einfallshöhe. Am tiefsten Punkt der Kurve ist die Ablenkung am kleinsten: Dort laufen besonders viele Strahlen fast parallel zusammen.</p>
+<ul class="st" id="steps"></ul>
+</div></div>
+<div class="tw" style="margin-top:10px"><table><thead><tr><th>Farbe</th><th class="c">Brechzahl n</th><th class="c">Brechungswinkel β</th><th class="c">Ablenkung D</th></tr></thead><tbody id="tt"></tbody></table></div>
+</div>
+
+<div class="card"><h2>2. Vom Tropfen zum Regenbogen am Himmel</h2>
+<p class="note" style="margin:0 0 6px">Die Sonne steht hinter dir. Nur Tropfen, die das Licht unter einem ganz bestimmten Winkel zum Auge zurückschicken, tragen zum Bogen bei. Verändere Sonnenhöhe und Blickrichtung.</p>
+<div class="rg"><label for="sh">Sonnenhöhe</label><input id="sh" type="range" min="0" max="50" step="1" value="15"><output id="so"></output></div>
+<div class="rg"><label for="ev">Blickrichtung</label><input id="ev" type="range" min="30" max="60" step=".1" value="41.5"><output id="eo"></output></div>
+<div class="row"><button id="sec" aria-pressed="true">Nebenbogen zeigen</button></div>
+<div class="see" id="see" aria-live="polite"></div>
+<div style="margin-top:6px"><div><div class="dark" style="background:#bcd8f0"><canvas id="vc" role="img" aria-label="Seitenansicht: Sonne, Beobachter und Regentropfen"></canvas></div><p class="note">Seitenansicht. Der Winkel ε wird vom Gegenpunkt aus gemessen, das ist die Richtung, in die dein Schatten zeigt.</p></div>
+<div><div class="sky"><canvas id="kc" role="img" aria-label="Blick des Beobachters auf Landschaft und Regenbogen"></canvas></div><p class="note">So sieht der Beobachter den Himmel. Der gestrichelte Kreis zeigt, wohin er gerade schaut.</p></div></div>
+<p class="note" id="vn"></p>
+</div>
+
+<div class="card tw"><h2>3. Die Zahlen auf einen Blick</h2>
+<table><thead><tr><th>Farbe</th><th class="c">Wellenlänge</th><th class="c">Brechzahl n</th><th class="c">Hauptbogen: Winkel ε</th><th class="c">Nebenbogen: Winkel ε</th></tr></thead><tbody id="tz"></tbody></table>
+<ul style="margin:10px 0 0;padding-left:20px">
+<li>Rot wird am schwächsten gebrochen. Es liegt beim Hauptbogen <b>außen</b> (größerer Winkel).</li>
+<li>Beim Nebenbogen ist die Reihenfolge <b>umgekehrt</b>: Rot liegt innen.</li>
+<li>Zwischen beiden Bögen ist der Himmel dunkler (Alexanders dunkles Band).</li>
+</ul></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const nf=(v,d)=>(+v).toLocaleString('de-DE',{minimumFractionDigits:d==null?0:d,maximumFractionDigits:d==null?1:d});
+const RAD=Math.PI/180;
+// ---------- Physik ----------
+const nW=l=>1.32316+0.003419/Math.pow(l/1000,2);   // Wasser, Näherung nach Cauchy (l in nm)
+const COL=[{n:'Rot',l:680,c:'#ff3b30'},{n:'Orange',l:610,c:'#ff9500'},{n:'Gelb',l:580,c:'#ffd60a'},{n:'Grün',l:530,c:'#34c759'},{n:'Blau',l:470,c:'#2f95ff'},{n:'Violett',l:410,c:'#bf5af2'}];
+COL.forEach(c=>c.nn=nW(c.l));
+const NMID=(COL[0].nn+COL[5].nn)/2;
+// D = 2(α−β) + k(180°−2β)
+const dev=(b,n,k)=>{const a=Math.asin(b)/RAD,be=Math.asin(b/n)/RAD;return 2*(a-be)+k*(180-2*be)};
+function minDev(n,k){let bb=0,m=1e9;for(let b=0;b<=.9999;b+=.0005){const d=dev(b,n,k);if(d<m){m=d;bb=b}}return{b:bb,D:m}}
+const eps=(D,k)=>k===1?180-D:D-180;
+const MIN={1:COL.map(c=>minDev(c.nn,1)),2:COL.map(c=>minDev(c.nn,2))};
+// kontinuierliche Tabelle für Bogen
+const LAM=[];for(let l=400;l<=700;l+=5)LAM.push(l);
+const EPS1=LAM.map(l=>eps(minDev(nW(l),1).D,1)),EPS2=LAM.map(l=>eps(minDev(nW(l),2).D,2));
+function bruton(l){let r=0,g=0,b=0;if(l<440){r=-(l-440)/60;b=1}else if(l<490){g=(l-440)/50;b=1}else if(l<510){g=1;b=-(l-510)/20}else if(l<580){r=(l-510)/70;g=1}else if(l<645){r=1;g=-(l-645)/65}else r=1;
+let f=l<420?.3+.7*(l-400)/20:l>700?.3:1;const q=v=>Math.round(255*Math.pow(v*f,.8));return 'rgb('+q(r)+','+q(g)+','+q(b)+')'}
+// ---------- Zustand ----------
+let showPart=true,mode1=true,sel='white',K=1,bh=.6,F=10,playing=true;
+let sunH=15,epsV=41.5,showSec=true;
+// ---------- Zeichenhilfen ----------
+function setup(c,w,h){const r=Math.min(2,window.devicePixelRatio||1);c.width=w*r;c.height=h*r;c.getContext('2d').setTransform(r,0,0,r,0,0)}
+function tx(g,t,x,y,col,al,sz,bg){g.font='bold '+(sz||14)+'px system-ui,sans-serif';g.textAlign=al||'center';const w=g.measureText(t).width;if(bg){g.fillStyle=bg;const bx=al==='left'?x-4:al==='right'?x-w-4:x-w/2-4;g.fillRect(bx,y-(sz||14)-1,w+8,(sz||14)+8)}g.fillStyle=col;g.fillText(t,x,y)}
+const DW=760,DH=460,dc=$('dc'),dg=dc.getContext('2d');setup(dc,DW,DH);
+const GW=380,GH=300,gc=$('gc'),gg=gc.getContext('2d');setup(gc,GW,GH);
+const CX=420,CY=220,R=150;
+// ---------- Strahlverfolgung ----------
+function refr(d,nr,eta){const ci=-(nr.x*d.x+nr.y*d.y),k=1-eta*eta*(1-ci*ci),s=eta*ci-Math.sqrt(k);return{x:eta*d.x+s*nr.x,y:eta*d.y+s*nr.y}}
+function trace(b,n,k){ // Koordinaten mit y nach oben, Ursprung = Tropfenmitte
+ const pts=[],dirs=[{x:1,y:0}],A={x:-Math.sqrt(1-b*b)*R,y:b*R};pts.push(A);
+ let d=refr({x:1,y:0},{x:A.x/R,y:A.y/R},1/n),p=A;
+ for(let i=0;i<k;i++){const tt=-2*(p.x*d.x+p.y*d.y);const q={x:p.x+tt*d.x,y:p.y+tt*d.y};pts.push(q);dirs.push(d);const N={x:q.x/R,y:q.y/R},dn=d.x*N.x+d.y*N.y;d={x:d.x-2*dn*N.x,y:d.y-2*dn*N.y};p=q}
+ const tt=-2*(p.x*d.x+p.y*d.y),C={x:p.x+tt*d.x,y:p.y+tt*d.y};pts.push(C);dirs.push(d);
+ const out=refr(d,{x:-C.x/R,y:-C.y/R},n);
+ return{pts,out,dirs}}
+function fres(n1,n2,ti){const st=n1*Math.sin(ti)/n2;if(st>=1)return 1;const tt=Math.asin(st),ci=Math.cos(ti),ct=Math.cos(tt);const rs=Math.pow((n1*ci-n2*ct)/(n1*ci+n2*ct),2),rp=Math.pow((n1*ct-n2*ci)/(n1*ct+n2*ci),2);return(rs+rp)/2}
+function shares(b,n,k){const a=Math.asin(b),be=Math.asin(b/n),rA=fres(1,n,a),rI=fres(n,1,be);return{rA,rI,main:(1-rA)*Math.pow(rI,k)*(1-rI)}}
+const pc=v=>v>=.1?nf(v*100,0)+' %':v>=.001?nf(v*100,1)+' %':'unter 0,1 %';
+const S2=(p)=>({x:CX+p.x,y:CY-p.y});
+const nDraw=c=>NMID+(c.nn-NMID)*F;
+function lightCols(){return sel==='white'?COL:[COL[+sel]]}
+function strokeRay(g,b,c,alpha,lw,glow){const t=trace(b,nDraw(c),K),P=t.pts.map(S2);
+ g.strokeStyle=c.c;g.globalAlpha=alpha;g.lineWidth=lw;g.lineJoin='round';g.beginPath();g.moveTo(0,P[0].y);P.forEach(p=>g.lineTo(p.x,p.y));
+ const e=P[P.length-1];g.lineTo(e.x+t.out.x*700,e.y-t.out.y*700);g.stroke();g.globalAlpha=1;return t}
+function pathPts(b,c){const t=trace(b,nDraw(c),K),P=[{x:0,y:CY-b*R},...t.pts.map(S2)],e=P[P.length-1];P.push({x:e.x+t.out.x*420,y:e.y-t.out.y*420});return P}
+// ---------- Tropfen zeichnen ----------
+let tm=0;
+function drawDrop(){const g=dg;const T=(t,x,y,c,al,sz,bg)=>tx(g,t,x,y,c,al,Math.round((sz||14)*1.3),bg);g.clearRect(0,0,DW,DH);g.fillStyle='#0e1621';g.fillRect(0,0,DW,DH);
+// Tropfen
+const gr=g.createRadialGradient(CX-40,CY-50,10,CX,CY,R);gr.addColorStop(0,'rgba(150,200,255,.30)');gr.addColorStop(1,'rgba(80,140,220,.16)');g.fillStyle=gr;g.beginPath();g.arc(CX,CY,R,0,7);g.fill();g.strokeStyle='rgba(170,210,255,.8)';g.lineWidth=2.5;g.stroke();
+
+g.globalCompositeOperation='lighter';
+const cols=lightCols();
+if(mode1){
+ for(const c of cols)strokeRay(g,bh,c,cols.length>1?.75:1,cols.length>1?2.2:2.8);
+}else{
+ const N=36;for(const c of cols){for(let i=0;i<N;i++){const b=(i+.5)/N*.995;strokeRay(g,b,c,cols.length>1?.2:.34,1.4)}}
+ // Regenbogenstrahlen hervorheben
+ for(const c of cols){const ci=COL.indexOf(c);strokeRay(g,MIN[K][ci].b,c,.95,2.6)}
+}
+g.globalCompositeOperation='source-over';
+// Beschriftungen und Normalen für Einzelstrahl
+const ref=mode1?(sel==='white'?COL[2]:COL[+sel]):COL[sel==='white'?2:+sel];
+const bb=mode1?bh:MIN[K][COL.indexOf(ref)].b,t=trace(bb,nDraw(ref),K),P=t.pts.map(S2);
+const names=K===1?['A','B','C']:['A','B','B₂','C'];
+P.forEach((p,i)=>{const nx=(p.x-CX)/R,ny=(p.y-CY)/R;g.setLineDash([5,5]);g.strokeStyle='rgba(200,215,230,.55)';g.lineWidth=1.2;g.beginPath();g.moveTo(CX+nx*(R-58),CY+ny*(R-58));g.lineTo(CX+nx*(R+42),CY+ny*(R+42));g.stroke();g.setLineDash([]);
+ g.fillStyle='#fff';g.beginPath();g.arc(p.x,p.y,4.5,0,7);g.fill();T(names[i],CX+nx*(R+70),CY+ny*(R+70)+7,'#ffe066','center',17)});
+if(mode1){T('Lot',CX+(P[0].x-CX)/R*(R+42)-10,CY+(P[0].y-CY)/R*(R+42)+2,'rgba(200,215,230,.9)','right',12)}
+// Nebenwege (Teilreflexion / Teilbrechung)
+if(mode1&&showPart){const sh=shares(bb,ref.nn,K),Nn=nDraw(ref);g.save();g.setLineDash([7,5]);g.strokeStyle=ref.c;g.fillStyle=ref.c;g.lineWidth=1.8;g.globalAlpha=.8;
+ const ray=(p,d,len)=>{g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x+d.x*len,p.y-d.y*len);g.stroke()};
+ const lab=(t,p,d,len,al)=>{g.save();g.setLineDash([]);g.globalAlpha=1;g.font='bold 16px system-ui,sans-serif';const w=g.measureText(t).width;let x=p.x+d.x*len,y=Math.max(22,Math.min(DH-10,p.y-d.y*len));
+  if(al==='left')x=Math.min(x,DW-12-w);else if(al==='right')x=Math.max(x,12+w);else x=Math.max(12+w/2,Math.min(DW-12-w/2,x));
+  T(t,x,y,'#ffffff',al||'center',12,'rgba(14,22,33,.85)');g.restore()};
+ // A: Reflexion außen
+ {const N={x:t.pts[0].x/R,y:t.pts[0].y/R},d0=t.dirs[0],dn=d0.x*N.x+d0.y*N.y,rd={x:d0.x-2*dn*N.x,y:d0.y-2*dn*N.y};ray(P[0],rd,150);lab('A: '+pc(sh.rA)+' werden zurückgeworfen',P[0],rd,92,rd.x>0?'left':'right')}
+ // B_i: Teil tritt hinten aus
+ for(let i=1;i<=K;i++){const q=t.pts[i],N={x:q.x/R,y:q.y/R},o=refr(t.dirs[i],{x:-N.x,y:-N.y},Nn);const Pq=P[i];ray(Pq,o,120);lab(names[i]+': '+pc(1-sh.rI)+' treten aus',Pq,o,128,o.x>0?'left':'right')}
+ // C: Teil bleibt im Tropfen (führt zum nächsten Bogen)
+ {const C=t.pts[t.pts.length-1],N={x:C.x/R,y:C.y/R},d0=t.dirs[t.dirs.length-1],dn=d0.x*N.x+d0.y*N.y;let rd={x:d0.x-2*dn*N.x,y:d0.y-2*dn*N.y};const tt=-2*(C.x*rd.x+C.y*rd.y),q={x:C.x+tt*rd.x,y:C.y+tt*rd.y};
+  const Pc=P[P.length-1],Pq=S2(q);g.beginPath();g.moveTo(Pc.x,Pc.y);g.lineTo(Pq.x,Pq.y);g.stroke();
+  const N2={x:q.x/R,y:q.y/R},din=rd,o=refr(din,{x:-N2.x,y:-N2.y},Nn);ray(Pq,o,90);
+  lab('C: '+pc(sh.rI)+' bleiben im Tropfen',Pq,{x:0,y:0},0,'center')}
+ g.restore()}
+// Lichtpunkt
+if(mode1&&playing){const pp=pathPts(bb,ref);let L=0;const seg=[];for(let i=1;i<pp.length;i++){const l=Math.hypot(pp[i].x-pp[i-1].x,pp[i].y-pp[i-1].y);seg.push(l);L+=l}
+ let s=(tm*160)%(L+60);if(s<L){let i=0;while(i<seg.length&&s>seg[i]){s-=seg[i];i++}const f=s/seg[i],x=pp[i].x+(pp[i+1].x-pp[i].x)*f,y=pp[i].y+(pp[i+1].y-pp[i].y)*f;
+ const r=g.createRadialGradient(x,y,0,x,y,14);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.35,'rgba(255,255,255,.55)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(x-14,y-14,28,28)}}
+// Eintritt: Pfeil Sonnenlicht
+T('Sonnenlicht',85,40,'#ffe066','center',15);g.strokeStyle='#ffe066';g.fillStyle='#ffe066';g.lineWidth=2;g.beginPath();g.moveTo(20,52);g.lineTo(120,52);g.stroke();g.beginPath();g.moveTo(130,52);g.lineTo(116,45);g.lineTo(116,59);g.fill();
+// Richtung zum Auge
+const o=t.out,e=P[P.length-1],ax=e.x+o.x*120,ay=e.y-o.y*120;
+const D=dev(bb,ref.nn,K),Dd=Math.round(D);
+g.save();g.strokeStyle='#8fd3ff';g.fillStyle='#8fd3ff';g.lineWidth=2.5;const ex=e.x+o.x*205,ey=e.y-o.y*205;g.beginPath();g.moveTo(e.x+o.x*70,e.y-o.y*70);g.lineTo(ex,ey);g.stroke();
+const an=Math.atan2(-o.y,o.x);g.beginPath();g.moveTo(ex+o.x*0,ey);g.lineTo(ex-12*Math.cos(an-.4),ey-12*Math.sin(an-.4));g.lineTo(ex-12*Math.cos(an+.4),ey-12*Math.sin(an+.4));g.fill();g.restore();
+T(K===1?'Richtung zum Auge':'Richtung zum Auge',Math.max(95,Math.min(DW-95,ex-10)),Math.max(34,Math.min(DH-46,ey+28)),'#8fd3ff','center',14,'rgba(14,22,33,.8)');
+// Ablenkwinkel anzeigen
+T('Ablenkung D = '+nf(D,1)+'°',DW-12,DH-14,'#fff','right',16,'rgba(14,22,33,.8)');
+if(F>1)T('Farbaufspaltung stark übertrieben',DW/2-40,DH-14,'#ff9f6e','center',12,'rgba(14,22,33,.8)');
+}
+// ---------- Graph ----------
+function drawGraph(){const g=gg,ml=52,mr=26,mt=16,mb=40,w=GW-ml-mr,h=GH-mt-mb;g.fillStyle='#0e1621';g.fillRect(0,0,GW,GH);
+const y0=K===1?130:225,y1=K===1?185:365;const X=b=>ml+b*w,Y=d=>mt+(y1-d)/(y1-y0)*h;
+g.strokeStyle='rgba(160,180,200,.22)';g.lineWidth=1;g.fillStyle='#9fb6cc';g.font='11px system-ui,sans-serif';g.textAlign='right';
+const st=K===1?10:30;for(let d=Math.ceil(y0/st)*st;d<=y1;d+=st){g.beginPath();g.moveTo(ml,Y(d));g.lineTo(ml+w,Y(d));g.stroke();g.fillText(d+'°',ml-6,Y(d)+4)}
+g.textAlign='center';for(let b=0;b<=1.001;b+=.2){g.beginPath();g.moveTo(X(b),mt);g.lineTo(X(b),mt+h);g.stroke();g.fillText(Math.round(b*100)+' %',X(b),mt+h+15)}
+g.fillStyle='#c7d4e0';g.font='bold 12px system-ui,sans-serif';g.fillText('Einfallshöhe (Anteil des Radius)',ml+w/2,GH-6);
+g.save();g.translate(14,mt+h/2);g.rotate(-Math.PI/2);g.fillText('Ablenkung D',0,0);g.restore();
+const cols=lightCols();
+for(const c of cols){g.strokeStyle=c.c;g.lineWidth=cols.length>1?1.8:2.6;g.beginPath();let first=true;for(let b=0;b<=.9995;b+=.004){const d=dev(b,c.nn,K);if(d<y0-5||d>y1+5)continue;first?g.moveTo(X(b),Y(d)):g.lineTo(X(b),Y(d));first=false}g.stroke();
+ const m=MIN[K][COL.indexOf(c)];g.fillStyle=c.c;g.beginPath();g.arc(X(m.b),Y(m.D),4.5,0,7);g.fill()}
+const rc=cols.length>1?COL[2]:cols[0],cb=mode1?bh:MIN[K][COL.indexOf(rc)].b,cd=dev(cb,rc.nn,K);
+g.strokeStyle='#fff';g.setLineDash([4,4]);g.lineWidth=1.3;g.beginPath();g.moveTo(X(cb),mt);g.lineTo(X(cb),mt+h);g.stroke();g.setLineDash([]);
+g.fillStyle='#fff';g.beginPath();g.arc(X(cb),Y(cd),5.5,0,7);g.fill();
+const mm=MIN[K][COL.indexOf(rc)];tx(g,'Minimum '+nf(mm.D,1)+'°',Math.min(GW-70,Math.max(ml+70,X(mm.b)-10)),Y(mm.D)+(K===1?28:-14),'#ffe066','center',12)}
+// ---------- Tabellen / Schritte ----------
+function fillTables(){
+$('tz').innerHTML=COL.map((c,i)=>'<tr><td><span class="sw" style="background:'+c.c+'"></span>'+c.n+'</td><td class="c">'+c.l+' nm</td><td class="c">'+nf(c.nn,4)+'</td><td class="c">'+nf(eps(MIN[1][i].D,1),1)+'°</td><td class="c">'+nf(eps(MIN[2][i].D,2),1)+'°</td></tr>').join('')}
+function updText(){const cols=lightCols(),ref=cols.length>1?COL[2]:cols[0],bb=mode1?bh:MIN[K][COL.indexOf(ref)].b,a=Math.asin(bb)/RAD,be=Math.asin(bb/ref.nn)/RAD,D=dev(bb,ref.nn,K),e=eps(D,K);
+$('tt').innerHTML=cols.map(c=>{const b=mode1?bh:MIN[K][COL.indexOf(c)].b;return '<tr><td><span class="sw" style="background:'+c.c+'"></span>'+c.n+'</td><td class="c">'+nf(c.nn,4)+'</td><td class="c">'+nf(Math.asin(b/c.nn)/RAD,1)+'°</td><td class="c">'+nf(dev(b,c.nn,K),1)+'°</td></tr>'}).join('');
+const sh=shares(bb,ref.nn,K),nm=K===1?'':' und ein zweites Mal (B₂)';
+$('steps').innerHTML=
+'<li><span><b>Eintritt (A):</b> Das Licht trifft unter dem Einfallswinkel α = '+nf(a,1)+'° auf. Es geht von Luft in Wasser und wird <b>zum Lot hin</b> gebrochen: β = '+nf(be,1)+'°. Violett wird stärker gebrochen als Rot, die Farben trennen sich. Ein kleiner Teil des Lichts ('+pc(sh.rA)+') wird schon hier an der Oberfläche zurückgeworfen und trägt nicht zum Regenbogen bei.</span></li>'+
+'<li><span><b>Reflexion (B'+(K===2?' und B₂':'')+'):</b> An der Rückseite wird ein Teil des Lichts zurückgeworfen'+nm+'. Einfallswinkel und Reflexionswinkel sind gleich ('+nf(be,1)+'°). Es wird aber nur ein kleiner Teil ('+pc(sh.rI)+') reflektiert, der Rest tritt hinten aus dem Tropfen aus und geht für den Bogen verloren.</span></li>'+
+'<li><span><b>Austritt (C):</b> Beim Verlassen des Tropfens wird das Licht <b>vom Lot weg</b> gebrochen, der Winkel ist wieder '+nf(a,1)+'°. Die Farben trennen sich noch etwas mehr. Auch hier bleibt ein kleiner Teil ('+pc(sh.rI)+') im Tropfen und wird erneut reflektiert. Dieses Licht führt zum Nebenbogen.</span></li>'+
+'<li><span><b>Ergebnis:</b> Vom ursprünglichen Licht bleiben auf diesem Weg nur etwa <b>'+pc(sh.main)+'</b> übrig. Deshalb ist ein Regenbogen eher blass. Der Strahl wurde insgesamt um <b>D = '+nf(D,1)+'°</b> abgelenkt. Das Auge sieht ihn unter dem Winkel <b>ε = '+(K===1?'180° − D':'D − 180°')+' = '+nf(e,1)+'°</b> zum Gegenpunkt.'+(mode1?' Stelle „Regenbogenstrahl einstellen“ ein: Dort ist D am kleinsten.':' Im Bündel treten die Strahlen beim kleinsten D fast parallel aus. Dort ist das Licht am hellsten.')+'</span></li>';
+{const ag=Math.asin(1/ref.nn)/RAD,pc2=Math.min(100,be/ag*100);
+$('tir').innerHTML='<b>Gibt es im Tropfen Totalreflexion?</b> Nein. Der Grenzwinkel von Wasser nach Luft beträgt <b>α<sub>g</sub> = '+nf(ag,1)+'°</b> (sin α<sub>g</sub> = 1/n, hier für '+ref.n+'). Der Einfallswinkel an der Rückwand ist <b>β = '+nf(be,1)+'°</b> und damit kleiner. Er kann den Grenzwinkel höchstens bei streifendem Einfall (Einfallshöhe 100 %) erreichen, denn es gilt sin β = b/n ≤ 1/n. Darum tritt an der Rückwand immer ein Teil des Lichts aus, und nur der reflektierte Rest bildet den Regenbogen.'+
+'<div style="margin-top:6px;height:14px;border-radius:7px;background:var(--line);overflow:hidden"><div style="height:100%;width:'+pc2+'%;background:#3fae5a"></div></div><div style="display:flex;justify-content:space-between;font-size:.8rem;font-weight:600;color:var(--mut)"><span>0°</span><span>β = '+nf(be,1)+'°</span><span>Grenzwinkel '+nf(ag,1)+'°</span></div>'}
+$('bo').textContent=nf(bh*100,1)+' %';
+$('exn').textContent=F>1?'Die Farben sind hier stärker getrennt gezeichnet, als sie in Wirklichkeit sind. Die Zahlen in der Tabelle und im Diagramm gelten für echtes Wasser.':'Die Farben sind maßstäblich gezeichnet. Der Unterschied zwischen Rot und Violett beträgt nur etwa 2°.'}
+// ---------- Bedienung Karte 1 ----------
+(function(){const s=$('colseg');const mk=(id,l,c)=>{const b=document.createElement('button');b.dataset.c=id;b.setAttribute('aria-pressed',String(id===sel));b.innerHTML=(c?'<span class="sw" style="background:'+c+'"></span>':'')+l;s.appendChild(b)};
+mk('white','Weißlicht (alle Farben)',null);COL.forEach((c,i)=>mk(String(i),c.n,c.c));
+s.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;sel=b.dataset.c;s.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));upd1()})})();
+function pr(ids,id){for(const i of ids)$(i).setAttribute('aria-pressed',String(i===id))}
+$('m1').addEventListener('click',()=>{mode1=true;pr(['m1','m2'],'m1');$('bh').disabled=false;$('bm').disabled=false;upd1()});
+$('m2').addEventListener('click',()=>{mode1=false;pr(['m1','m2'],'m2');$('bh').disabled=true;$('bm').disabled=true;upd1()});
+$('k1').addEventListener('click',()=>{K=1;pr(['k1','k2'],'k1');upd1()});
+$('k2').addEventListener('click',()=>{K=2;pr(['k1','k2'],'k2');upd1()});
+$('bh').addEventListener('input',e=>{bh=e.target.value/100;upd1()});
+$('bm').addEventListener('click',()=>{const c=sel==='white'?2:+sel;bh=Math.round(MIN[K][c].b*1000)/1000;$('bh').value=bh*100;upd1()});
+$('ex').addEventListener('click',e=>{F=F>1?1:10;e.currentTarget.setAttribute('aria-pressed',String(F>1));e.currentTarget.textContent=F>1?'Farbaufspaltung übertrieben':'Farbaufspaltung echt';upd1()});
+$('pt').addEventListener('click',e=>{showPart=!showPart;e.currentTarget.setAttribute('aria-pressed',String(showPart))});
+$('pl').addEventListener('click',e=>{playing=!playing;e.currentTarget.setAttribute('aria-pressed',String(playing))});
+function upd1(){drawGraph();updText()}
+// ---------- Karte 2: Beobachter ----------
+const VW=760,VH=380,vc=$('vc'),vg=vc.getContext('2d');setup(vc,VW,VH);
+const KW=760,KH=360,kc=$('kc'),kg=kc.getContext('2d');setup(kc,KW,KH);
+function seen(e){ // was sieht man unter dem Winkel e?
+ const e1v=EPS1[0],e1r=EPS1[EPS1.length-1],e2r=EPS2[EPS2.length-1],e2v=EPS2[0]; // lam 400 = violett
+ const col=(arr,x)=>{let best=0;for(let i=0;i<arr.length;i++)if(Math.abs(arr[i]-x)<Math.abs(arr[best]-x))best=i;return LAM[best]};
+ if(e>=e1v&&e<=e1r){const l=col(EPS1,e);return{c:bruton(l),t:'Hauptbogen: Du siehst <b>'+nameOf(l)+'</b>. Tropfen unter diesem Winkel schicken diese Farbe ins Auge.'}}
+ if(showSec&&e>=Math.min(e2v,e2r)&&e<=Math.max(e2v,e2r)){const l=col(EPS2,e);return{c:bruton(l),t:'Nebenbogen: Du siehst <b>'+nameOf(l)+'</b>. Hier liegt Rot innen und Violett außen, also umgekehrt wie beim Hauptbogen.'}}
+ if(e<e1v)return{c:'#ffffff',t:'Innerhalb des Hauptbogens: Alle Farben kommen zusammen und mischen sich zu <b>weißem Licht</b>. Der Himmel ist hier etwas heller.'};
+ if(e>e1r&&e<Math.min(e2v,e2r))return{c:'#555e68',t:'Zwischen den Bögen: Hier kommt kaum Licht an. Der Himmel ist <b>dunkler</b> (Alexanders dunkles Band).'};
+ return{c:'#9fc5e8',t:'Außerhalb: Normaler Himmel. Hier trifft kein gebündeltes Licht ins Auge.'}}
+const nameOf=l=>l<435?'Violett':l<490?'Blau':l<560?'Grün':l<590?'Gelb':l<625?'Orange':'Rot';
+function drawView(){const g=vg;g.clearRect(0,0,VW,VH);
+const gy=332,E={x:120,y:276},h=sunH*RAD,s={x:Math.cos(h),y:Math.sin(h)};
+// Himmel
+const sk=g.createLinearGradient(0,0,0,gy);sk.addColorStop(0,'#8fc1ea');sk.addColorStop(1,'#d7ecfb');g.fillStyle=sk;g.fillRect(0,0,VW,VH);
+// Regenwolke und Tropfen
+g.fillStyle='#8e9aa6';g.beginPath();[[430,30,70],[520,22,80],[620,34,75],[700,26,60],[560,44,70]].forEach(([x,y,r])=>{g.moveTo(x+r,y);g.arc(x,y,r,0,7)});g.fill();
+let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;g.fillStyle='rgba(60,110,190,.55)';
+for(let i=0;i<150;i++){const x=300+rnd()*460,y=40+rnd()*(gy-50);g.beginPath();g.ellipse(x,y,1.6,3,.15,0,7);g.fill()}
+// Boden
+g.fillStyle='#5b8f4a';g.fillRect(0,gy,VW,VH-gy);
+// Sonnenstrahlen
+g.strokeStyle='rgba(255,214,60,.65)';g.lineWidth=2;
+for(let j=-4;j<=9;j++){const P={x:E.x+(-s.y)*j*52-s.x*160,y:E.y+(s.x)*j*52-s.y*160};g.beginPath();g.moveTo(P.x-s.x*400,P.y-s.y*400);g.lineTo(P.x+s.x*1100,P.y+s.y*1100);g.stroke()}
+// Sonne
+const sp={x:E.x-s.x*100,y:E.y-s.y*100-40};const rg=g.createRadialGradient(sp.x,sp.y,2,sp.x,sp.y,40);rg.addColorStop(0,'#fff6b0');rg.addColorStop(.35,'#ffd60a');rg.addColorStop(1,'rgba(255,214,10,0)');g.fillStyle=rg;g.fillRect(sp.x-40,sp.y-40,80,80);
+tx(g,'Sonne',Math.max(32,sp.x),Math.max(16,sp.y-46),'#8a5a00','center',14);
+// Beobachter
+g.fillStyle='#34495e';g.beginPath();g.arc(E.x,E.y,12,0,7);g.fill();g.fillRect(E.x-9,E.y+12,18,gy-E.y-12-2);tx(g,'Beobachter',E.x,gy+22,'#fff','center',13);
+// Gegenpunktlinie
+g.setLineDash([7,6]);g.strokeStyle='#33414f';g.lineWidth=2;g.beginPath();g.moveTo(E.x,E.y);g.lineTo(E.x+s.x*620,E.y+s.y*620);g.stroke();g.setLineDash([]);
+const ge={x:E.x+s.x*400,y:E.y+s.y*400};tx(g,'zum Gegenpunkt',Math.min(VW-70,ge.x+40),Math.min(VH-26,ge.y+26),'#33414f','center',13,'rgba(255,255,255,.7)');
+// Grenzlinien
+const line=(e,c,lab,L,fr)=>{const th=h-e*RAD,v={x:Math.cos(th),y:Math.sin(th)},p={x:E.x+v.x*L,y:E.y+v.y*L};g.strokeStyle=c;g.lineWidth=2;g.setLineDash([3,5]);g.beginPath();g.moveTo(E.x,E.y);g.lineTo(p.x,p.y);g.stroke();g.setLineDash([]);if(lab){const q={x:E.x+v.x*(L*(fr||.5)),y:E.y+v.y*(L*(fr||.5))};tx(g,lab,Math.min(VW-90,Math.max(90,q.x)),Math.max(16,q.y-6),c,'center',13,'rgba(255,255,255,.75)')}};
+line(EPS1[0],'#a040d8',null,520);line(EPS1[EPS1.length-1],'#e02a20','Hauptbogen 40,6° bis 42,5°',520);
+if(showSec){line(EPS2[EPS2.length-1],'#e02a20',null,520);line(EPS2[0],'#a040d8','Nebenbogen 50,3° bis 53,6°',520,.36)}
+// Blickrichtung
+const th=h-epsV*RAD,v={x:Math.cos(th),y:Math.sin(th)},Ld=Math.min(420,(E.y-34)/Math.max(.25,-v.y)),D={x:E.x+v.x*Ld,y:E.y+v.y*Ld},sn=seen(epsV);
+g.strokeStyle='rgba(20,30,40,.85)';g.lineWidth=2.5;g.beginPath();g.moveTo(E.x,E.y);g.lineTo(D.x,D.y);g.stroke();
+// Strahl Sonne -> Tropfen -> Auge
+g.strokeStyle='#ffc800';g.lineWidth=3;g.beginPath();g.moveTo(D.x-s.x*260,D.y-s.y*260);g.lineTo(D.x,D.y);g.stroke();
+g.strokeStyle=sn.c==='#555e68'||sn.c==='#9fc5e8'?'rgba(80,90,100,.5)':sn.c;g.lineWidth=3;g.beginPath();g.moveTo(D.x,D.y);g.lineTo(E.x+v.x*14,E.y+v.y*14);g.stroke();
+g.fillStyle='#bfe0ff';g.strokeStyle='#27608f';g.lineWidth=2.5;g.beginPath();g.arc(D.x,D.y,13,0,7);g.fill();g.stroke();
+tx(g,'Tropfen',Math.min(VW-70,D.x+22),Math.min(gy-6,D.y+5),'#1b3a57','left',13,'rgba(255,255,255,.7)');
+// Winkelbogen
+g.strokeStyle='#1b3a57';g.lineWidth=2;g.beginPath();g.arc(E.x,E.y,70,th,h,false);g.stroke();
+const am=(th+h)/2;tx(g,'ε = '+nf(epsV,1)+'°',E.x+Math.cos(am)*104,E.y+Math.sin(am)*104+5,'#1b3a57','center',15,'rgba(255,255,255,.7)');
+// Hinweis Sonnenhöhe
+tx(g,'Sonnenhöhe '+sunH+'°',12,VH-10,'#fff','left',13)}
+function drawSky(){const g=kg,ppd=5.2,hor=300,G={x:KW/2,y:hor+sunH*ppd};g.clearRect(0,0,KW,KH);
+const sk=g.createLinearGradient(0,0,0,hor);sk.addColorStop(0,'#5f9fd6');sk.addColorStop(1,'#cfe6f7');g.fillStyle=sk;g.fillRect(0,0,KW,hor);
+g.save();g.beginPath();g.rect(0,0,KW,hor);g.clip();
+const e1v=EPS1[0],e1r=EPS1[EPS1.length-1],e2v=EPS2[0],e2r=EPS2[EPS2.length-1],a2=Math.min(e2v,e2r),b2=Math.max(e2v,e2r);
+// heller Himmel innen, dunkler Streifen dazwischen
+g.fillStyle='rgba(255,255,255,.22)';g.beginPath();g.arc(G.x,G.y,e1v*ppd,0,7);g.fill();
+if(showSec){g.fillStyle='rgba(0,20,50,.20)';g.beginPath();g.arc(G.x,G.y,a2*ppd,0,7);g.arc(G.x,G.y,e1r*ppd,0,7,true);g.fill('evenodd')}
+else{g.fillStyle='rgba(0,20,50,.12)';g.beginPath();g.arc(G.x,G.y,(e1r+8)*ppd,0,7);g.arc(G.x,G.y,e1r*ppd,0,7,true);g.fill('evenodd')}
+g.lineWidth=2.4;LAM.forEach((l,i)=>{g.strokeStyle=bruton(l);g.beginPath();g.arc(G.x,G.y,EPS1[i]*ppd,0,7);g.stroke()});
+if(showSec){g.globalAlpha=.55;LAM.forEach((l,i)=>{g.strokeStyle=bruton(l);g.beginPath();g.arc(G.x,G.y,EPS2[i]*ppd,0,7);g.stroke()});g.globalAlpha=1}
+// Blickkreis
+g.setLineDash([6,6]);g.strokeStyle='rgba(20,30,40,.85)';g.lineWidth=2;g.beginPath();g.arc(G.x,G.y,epsV*ppd,0,7);g.stroke();g.setLineDash([]);
+g.restore();
+// Boden
+g.fillStyle='#5b8f4a';g.fillRect(0,hor,KW,KH-hor);g.fillStyle='rgba(0,0,0,.18)';g.fillRect(0,hor,KW,3);
+// Gegenpunkt
+if(G.y<KH+20){g.fillStyle='#34495e';g.beginPath();g.arc(G.x,Math.min(G.y,KH-12),6,0,7);g.fill();tx(g,'Gegenpunkt (Kopfschatten)',G.x,Math.min(G.y,KH-12)-12,'#fff','center',12,'rgba(30,50,60,.6)')}
+// Beschriftung Blickkreis
+const ty=G.y-epsV*ppd;if(ty>16&&ty<hor)tx(g,'Blickrichtung ε = '+nf(epsV,1)+'°',G.x,ty-6,'#12202e','center',13,'rgba(255,255,255,.65)');
+if(G.y-e1r*ppd>hor-2)tx(g,'Die Sonne steht zu hoch: Der Hauptbogen liegt unter dem Horizont.',KW/2,hor/2,'#12202e','center',16,'rgba(255,255,255,.75)');
+tx(g,'Sonne im Rücken',12,KH-10,'#fff','left',13)}
+function upd2(){$('so').textContent=sunH+'°';$('eo').textContent=nf(epsV,1)+'°';const sn=seen(epsV);$('see').innerHTML='<i style="background:'+sn.c+'"></i><span>'+sn.t+'</span>';
+$('vn').textContent=sunH>42?'Bei einer Sonnenhöhe über etwa 42° liegt der ganze Hauptbogen unter dem Horizont. Man sieht ihn dann nicht, außer aus großer Höhe (z. B. vom Flugzeug).':'Je tiefer die Sonne steht, desto höher steht der Bogen am Himmel. Bei Sonnenaufgang oder -untergang ist er ein fast vollständiger Halbkreis.';
+drawView();drawSky()}
+$('sh').addEventListener('input',e=>{sunH=+e.target.value;upd2()});
+$('ev').addEventListener('input',e=>{epsV=+e.target.value;upd2()});
+$('sec').addEventListener('click',e=>{showSec=!showSec;e.currentTarget.setAttribute('aria-pressed',String(showSec));upd2()});
+// ---------- Start ----------
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(playing||!mode1)tm+=dt;drawDrop();requestAnimationFrame(loop)}
+fillTables();upd1();upd2();$('bo').textContent=nf(bh*100,1)+' %';requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Einstellungen – Physik digital</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3f5f7;--grid:#e1e6ec;--panel:#fff;--ink:#17212b;--mut:#586573;--line:#d2d9e0;--acc:#1f5fbf;--accT:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#12181f;--grid:#1b242e;--panel:#1a222b;--ink:#e8edf2;--mut:#9aa8b6;--line:#32404d;--acc:#6aa4ff;--accT:#0d1620;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:400 17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.1;margin:12px 0 6px;font-weight:800}
+h2{font-size:1.25rem;margin:0 0 8px}
+.sub{color:var(--mut);max-width:70ch}
+button,.btn{font:inherit;min-height:44px;padding:6px 16px;border-radius:12px;border:1px solid var(--line);border-bottom-width:3px;background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;font-weight:600}
+button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pri{background:var(--acc);border-color:var(--acc);color:var(--accT);font-weight:700}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sim{padding:12px 0;border-bottom:1px solid var(--line)}
+.sim:last-child{border-bottom:0}
+.sim h3{margin:0;font-size:1.05rem}
+.sim .m{color:var(--mut);font-size:.88rem;margin:0 0 6px}
+.ch{min-width:48px;border-radius:999px;padding:6px 12px}
+.msg{border-radius:10px;padding:8px 12px;margin:10px 0;font-weight:600;background:#fff3d6;color:#5a3a00}
+.msg.ok{background:#d6f5dc;color:#0d4a1e}
+@media (prefers-color-scheme:dark){.msg{background:#4a3a12;color:#ffe2a0}.msg.ok{background:#17402a;color:#b9f0c8}}
+table{border-collapse:collapse;width:100%}
+td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{width:9em;white-space:nowrap}
+.mut{color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p><a class="btn" href="index.html">← Zur Übersicht</a></p>
+<h1>Einstellungen</h1>
+<p class="sub">Hier legst du fest, für welche Klassenstufen jede Simulation angezeigt wird. Eine Simulation kann mehreren Klassen zugeordnet sein.</p>
+
+<div class="card">
+<h2>1. Klassenzuordnung</h2>
+<p class="sub">Tippe auf die Klassenstufen, für die die Simulation gelten soll. Die Änderung wirkt sofort auf diesem Gerät. Damit sie auch bei den Schülern gilt, lädst du unten die Datei <b>einstellungen.js</b> herunter und ersetzt damit die gleichnamige Datei auf dem Server (bzw. im GitHub-Ordner).</p>
+<div id="msg" class="msg" hidden></div>
+<div class="row" style="margin:8px 0">
+<button class="pri" id="dl">einstellungen.js herunterladen</button>
+<button id="rs">Änderungen auf diesem Gerät verwerfen</button>
+</div>
+<div id="list"></div>
+</div>
+
+<div class="card">
+<h2>2. Übersicht nach Klassen</h2>
+<p class="sub">So sieht die Zuordnung aktuell aus.</p>
+<table id="ov"></table>
+</div>
+</div>
+
+<script src="katalog.js"></script>
+<script src="einstellungen.js"></script>
+<script src="lib/einstellungen.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const E=(window.KATALOG&&window.KATALOG.eintraege)||[];
+const STUFEN=['5','6','7','8','9','10','11','12','13'];
+let loc=PD.localMap()||{};
+const eff=e=>Object.prototype.hasOwnProperty.call(loc,e.id)?loc[e.id].map(String):PD.fromFile(e);
+const same=(a,b)=>JSON.stringify(a.slice().sort())===JSON.stringify(b.slice().sort());
+function save(){if(!PD.saveLocal(loc))note('Die Änderung konnte in diesem Browser nicht gespeichert werden (privater Modus?). Lade die Datei trotzdem herunter.',false)}
+function note(t,ok){const m=$('msg');m.textContent=t;m.className='msg'+(ok?' ok':'');m.hidden=!t}
+function status(){
+ const d=E.filter(e=>Object.prototype.hasOwnProperty.call(loc,e.id)&&!same(loc[e.id],PD.fromFile(e)));
+ note(d.length?d.length+' Änderung(en) gelten bisher nur auf diesem Gerät. Lade einstellungen.js herunter und lege die Datei auf den Server, damit sie für alle gelten.':'',false);
+}
+function render(){
+ $('list').innerHTML=E.map(e=>{const k=eff(e);return '<div class="sim"><h3>'+esc(e.titel)+'</h3><p class="m">'+esc(e.kategorie)+'</p><div class="row" role="group" aria-label="Klassenstufen für '+esc(e.titel)+'">'+
+  STUFEN.map(s=>'<button class="ch" data-id="'+esc(e.id)+'" data-k="'+s+'" aria-pressed="'+k.includes(s)+'">'+s+'</button>').join('')+'</div></div>'}).join('');
+ const rows=STUFEN.map(s=>{const l=E.filter(e=>eff(e).includes(s));return l.length?'<tr><th>Klasse '+s+'</th><td>'+l.map(e=>esc(e.titel)).join('<br>')+'</td></tr>':''}).join('');
+ const none=E.filter(e=>!eff(e).length);
+ $('ov').innerHTML=rows+(none.length?'<tr><th>ohne Klasse</th><td class="mut">'+none.map(e=>esc(e.titel)).join('<br>')+'</td></tr>':'');
+ status();
+}
+$('list').addEventListener('click',ev=>{const b=ev.target.closest('[data-id]');if(!b)return;const e=E.find(x=>x.id===b.dataset.id),k=eff(e),s=b.dataset.k;
+ const n=k.includes(s)?k.filter(x=>x!==s):k.concat(s);loc[e.id]=n.sort((a,c)=>a.localeCompare(c,'de',{numeric:true}));
+ if(same(loc[e.id],PD.fromFile(e)))delete loc[e.id];
+ save();render()});
+$('rs').addEventListener('click',()=>{loc={};PD.saveLocal(null);render();note('Alle Änderungen auf diesem Gerät wurden verworfen.',true)});
+$('dl').addEventListener('click',()=>{
+ const o={};E.forEach(e=>{o[e.id]=eff(e).slice().sort((a,c)=>a.localeCompare(c,'de',{numeric:true}))});
+ const txt='// Klassenzuordnung der Simulationen. Diese Datei wird mit der Seite "Einstellungen" erzeugt\n// und ersetzt die Datei auf dem Server. aktualisieren.py überschreibt sie nie.\nwindow.EINSTELLUNGEN = '+JSON.stringify({klassen:o},null,2)+';\n';
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/javascript'}));a.download='einstellungen.js';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ note('Datei heruntergeladen. Ersetze damit einstellungen.js im Ordner der Plattform. Danach gilt die Zuordnung für alle. Du kannst dann die Änderungen auf diesem Gerät verwerfen.',true)});
+render();
+</script>
+</body>
+</html>

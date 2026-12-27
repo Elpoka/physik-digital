@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Kernzerfall: Strahlung und Energie</title>
+<meta name="kategorie" content="Atom- und Kernphysik">
+<meta name="klasse" content="11">
+<meta name="beschreibung" content="Spontaner Zerfall einzelner Atomkerne: Aufbau aus Protonen und Neutronen, Alpha-, Beta- und Gammazerfall, Tochterkern, Zerfallsreihe und freigesetzte Energie im Vergleich zum Erhitzen von Wasser.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef1f4;--panel:#fff;--ink:#1b2530;--mut:#5b6773;--line:#d3dae1;--acc:#1f5fbf;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#141a21;--panel:#1c242d;--ink:#e6ebf0;--mut:#9aa7b4;--line:#33404c;--acc:#6aa4ff;color-scheme:dark}}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;line-height:1.2;margin:4px 0 6px}
+h2{font-size:1.05rem;margin:0 0 6px}
+.lead{color:var(--mut);margin:0 0 12px;max-width:64ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+@media(max-width:760px){.stage{grid-template-columns:1fr}}
+canvas{display:block;width:100%;height:auto}
+.note{color:var(--mut);font-size:.85rem;margin:6px 0 0}
+.ctrl{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:760px){.ctrl{grid-template-columns:repeat(3,1fr)}}
+.grp>b{display:block;margin-bottom:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+/* Bedienelemente: Schaltflächen wirken wie Tasten, Auswahllisten wie Eingabefelder mit Pfeil */
+:root{--btn:#7d8a98;--accT:#fff}
+@media (prefers-color-scheme:dark){:root{--btn:#71808f;--accT:#0d1620}}
+button,select{font:inherit;color:var(--ink);min-height:44px;cursor:pointer}
+button{background:var(--panel);border:1px solid var(--btn);border-bottom-width:3px;border-radius:10px;padding:6px 16px;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.15);transition:transform .06s,background .15s}
+button:hover:not(:disabled):not([aria-pressed="true"]):not(.pri){background:var(--bg)}
+button:active:not(:disabled){transform:translateY(2px);border-bottom-width:1px;box-shadow:none}
+button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink);border-bottom-width:1px;transform:translateY(2px);box-shadow:inset 0 2px 5px rgba(0,0,0,.45)}
+button.pri,button.pri[aria-pressed="true"]{background:var(--acc,#1f5fbf);color:var(--accT);border-color:var(--acc,#1f5fbf);border-bottom-color:rgba(0,0,0,.4);font-weight:700}
+button.pri:hover:not(:disabled){filter:brightness(1.1);background:var(--acc,#1f5fbf)}
+button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+select{-webkit-appearance:none;appearance:none;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%23586573' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 13px center;border:1px solid var(--btn);border-radius:6px;padding:6px 40px 6px 12px;box-shadow:inset 0 1px 3px rgba(0,0,0,.15);max-width:100%}
+@media (prefers-color-scheme:dark){select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%239aa7b4' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:block;font-size:.95rem;margin-top:8px}
+label output{color:var(--mut);margin-left:6px}
+input[type=range]{width:100%;min-height:32px;accent-color:var(--acc)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem;min-width:420px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:700}
+.info p{margin:0 0 6px;max-width:72ch}
+.big{font-size:1.6rem;font-weight:800;line-height:1.2}
+
+.res{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.res div{flex:1 1 150px;background:var(--bg);border-radius:10px;padding:6px 10px}
+.res small{display:block;color:var(--mut);font-size:.8rem}
+.res .big{font-size:1.25rem}
+.split{display:flex;height:26px;border-radius:8px;overflow:hidden;margin:8px 0 4px;border:1px solid var(--line)}
+.split span{display:flex;align-items:center;justify-content:center;font-size:.78rem;color:#fff;white-space:nowrap;overflow:hidden}
+.nm{font-size:1.35rem;font-weight:800;line-height:1.2}
+.nm sup,.nm sub,.big sup,.big sub{font-size:.6em;line-height:0}
+#dstate{font-weight:700;margin:6px 0 0;min-height:1.5em}
+.tag{display:inline-block;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;color:#fff;margin-right:6px}
+.chain{margin:6px 0 0;padding-left:20px;font-size:.92rem}
+.chain li{margin:1px 0}
+.w{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>Kernzerfall: Strahlung und Energie</h1>
+<p class="lead">Instabile Atomkerne zerfallen von selbst, ohne äußeren Anlass. Wähle einen Kern, beobachte den Aufbau aus Protonen und Neutronen und warte auf den Zerfall. Du siehst, welche Strahlung entsteht, was aus dem Kern wird und wie viel Energie frei wird.</p>
+
+<div class="card ctrl">
+<div class="grp"><b>Atomkern</b>
+<select id="nu" aria-label="Atomkern wählen"></select>
+<div id="nuinfo" class="note" style="margin-top:8px"></div></div>
+<div class="grp"><b>Zerfall</b>
+<div class="row"><button id="go" class="pri">Zerfall abwarten</button><button id="rs">Neu beginnen</button></div>
+<p id="dstate" aria-live="polite"></p>
+<p class="note">Zeitraffer: Der Zeitpunkt ist zufällig, im Mittel wartet die Simulation nur etwa 3 Sekunden. Echte Kerne warten viel länger oder kürzer.</p></div>
+<div class="grp"><b>Zerfallsarten</b>
+<div class="w" style="font-size:.9rem;color:var(--mut);flex-direction:column;gap:3px">
+<span><span class="tag" style="background:#d9482b">α</span>Heliumkern (2 p + 2 n) fliegt weg</span>
+<span><span class="tag" style="background:#2a6fd6">β⁻</span>Neutron wird zu Proton, Elektron entsteht</span>
+<span><span class="tag" style="background:#e8902b">β⁺</span>Proton wird zu Neutron, Positron entsteht</span>
+<span><span class="tag" style="background:#2f9e44">γ</span>Kern gibt Energie als Photon ab</span></div></div>
+</div>
+
+<div class="card stage">
+<div><canvas id="nc" role="img" aria-label="Atomkern aus Protonen (rot) und Neutronen (grau). Beim Zerfall fliegen Teilchen heraus."></canvas>
+<div class="row"><button id="v3" aria-pressed="true">3D-Ansicht</button></div>
+<p class="note">Im 3D-Modus kannst du den Kern mit Finger oder Maus drehen.</p>
+<p class="note"><span class="dot" style="background:#d9482b"></span>Proton &nbsp; <span class="dot" style="background:#7b8794"></span>Neutron &nbsp; Kerne sind in Wirklichkeit etwa 10 000-mal kleiner als ein Atom, die Darstellung ist stark vergrößert.</p></div>
+<div><canvas id="mc" role="img" aria-label="Nuklidkarte mit Neutronenzahl waagerecht und Protonenzahl senkrecht, Pfade der Zerfälle"></canvas>
+<p class="note">Nuklidkarte: Jedes Kästchen ist ein Kern. Alpha: 2 Schritte nach links unten. Beta minus: einen Schritt nach links oben. Beta plus: einen Schritt nach rechts unten. Gamma: Kern bleibt, aber verliert Energie.</p></div>
+</div>
+
+<div class="card" id="rc" hidden>
+<h2>Ergebnis des Zerfalls</h2>
+<div class="res" id="rr"></div>
+<div class="split" id="sp"></div>
+<p class="note" id="spn"></p>
+<p id="rt" style="margin:8px 0 0;max-width:72ch"></p>
+<div id="ch"></div>
+</div>
+
+<div class="card">
+<h2>Was kann man mit der Energie anfangen?</h2>
+<div class="ctrl" style="margin-bottom:8px">
+<div class="grp"><b>Probe dieses Nuklids</b>
+<label for="sm">Masse <output id="om"></output></label><input id="sm" type="range" min="0" max="9" value="6"></div>
+<div class="grp"><b>Wasser (20 °C)</b>
+<div class="row" id="wt"><button data-w="2" aria-pressed="false">2 g</button><button data-w="100" aria-pressed="true">100 g</button><button data-w="1000" aria-pressed="false">1 kg</button></div></div>
+<div class="grp"><b>Wärme berechnen mit</b>
+<div class="row" id="md"><button data-m="abs" aria-pressed="true">Was in der Probe bleibt</button><button data-m="tot" aria-pressed="false">Gesamter Energie</button></div></div>
+</div>
+<div class="res" id="er"></div>
+<p class="note" id="en"></p>
+</div>
+
+<div class="card info" id="info"></div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const Y=365.25*86400,D=86400,H=3600,M=60;
+// id, Name, Z, N, Art (a,bm,bp,g,st), Halbwertszeit in s, Energie Q in MeV, Tochter, Gruppe/Notiz
+const DB={};
+function def(id,name,Z,N,m,T,Q,d,note,pick){DB[id]={id,name,Z,N,A:Z+N,m,T,Q,d,note:note||'',pick:!!pick,sym:id.split('-')[0]}}
+// Alpha
+def('Am-241','Americium-241',95,146,'a',432.6*Y,5.638,'Np-237','Alphastrahler im Ionisations-Rauchmelder.',1);
+def('Ra-226','Radium-226',88,138,'a',1600*Y,4.871,'Rn-222','Früher in Leuchtfarben. Beginn der Radon-Entstehung im Boden.',1);
+def('Rn-222','Radon-222',86,136,'a',3.8235*D,5.590,'Po-218','Radioaktives Edelgas aus dem Boden, das in Häuser eindringt.',1);
+def('Po-210','Polonium-210',84,126,'a',138.376*D,5.407,'Pb-206','Sehr hohe Leistung je Gramm. Wurde in Raumsonden und Zigarettenrauch nachgewiesen.',1);
+def('Po-214','Polonium-214',84,130,'a',164.3e-6,7.833,'Pb-210','Zerfällt in Bruchteilen einer Sekunde.',1);
+def('U-235','Uran-235',92,143,'a',7.04e8*Y,4.678,'Th-231','Spaltbares Uranisotop, nur 0,7 % im Natururan.',1);
+def('U-238','Uran-238',92,146,'a',4.468e9*Y,4.270,'Th-234','Häufigstes Uranisotop (99,3 %). Beginn einer Reihe mit 14 Zerfällen.',1);
+// Beta minus
+def('H-3','Tritium (Wasserstoff-3)',1,2,'bm',12.32*Y,0.0186,'He-3','Leuchtfarben für Notausgangsschilder, Fusionsforschung.',1);
+def('C-14','Kohlenstoff-14',6,8,'bm',5730*Y,0.1565,'N-14','Grundlage der Radiokarbonmethode, kommt in allen Lebewesen vor.',1);
+def('K-40','Kalium-40',19,21,'bm',1.248e9*Y,1.311,'Ca-40','Steckt in Bananen, Nüssen und im menschlichen Körper (in etwa 11 % der Zerfälle entsteht stattdessen Argon-40).',1);
+def('Co-60','Cobalt-60',27,33,'bm',5.2713*Y,2.824,'Ni-60','Strahlenquelle für Medizin und Werkstoffprüfung. Der Tochterkern sendet zwei Gammaquanten aus.',1);
+def('Sr-90','Strontium-90',38,52,'bm',28.79*Y,0.546,'Y-90','Spaltprodukt, wird wie Calcium in Knochen eingebaut.',1);
+def('I-131','Iod-131',53,78,'bm',8.0252*D,0.971,'Xe-131','Medizin: Behandlung der Schilddrüse. Spaltprodukt.',1);
+def('Cs-137','Cäsium-137',55,82,'bm',30.17*Y,1.176,'Ba-137m','Spaltprodukt, Tschernobyl und Fukushima.',1);
+// Beta plus
+def('F-18','Fluor-18',9,9,'bp',109.77*M,1.656,'O-18','Wird bei der PET-Untersuchung (Positronen-Emissions-Tomographie) verwendet.',1);
+def('Na-22','Natrium-22',11,11,'bp',2.6029*Y,2.842,'Ne-22','Positronenquelle für Messungen. Zusätzlich entsteht ein Gammaquant.',1);
+// Gamma
+def('Tc-99m','Technetium-99m',43,56,'g',6.0067*H,0.1405,'Tc-99','Medizinischer Strahler für Bildgebung (Szintigraphie). Das m steht für metastabil.',1);
+def('Ba-137m','Barium-137m',56,81,'g',2.552*M,0.6617,'Ba-137','Klassischer Schulversuch mit dem Isotopengenerator.',1);
+// Folgekerne
+def('Tc-99','Technetium-99',43,56,'bm',2.111e5*Y,0.294,'Ru-99');
+def('Th-234','Thorium-234',90,144,'bm',24.10*D,0.2736,'Pa-234m');
+def('Pa-234m','Protactinium-234m',91,143,'bm',1.159*M,2.269,'U-234');
+def('U-234','Uran-234',92,142,'a',2.455e5*Y,4.858,'Th-230');
+def('Th-230','Thorium-230',90,140,'a',7.538e4*Y,4.770,'Ra-226');
+def('Po-218','Polonium-218',84,134,'a',3.098*M,6.115,'Pb-214');
+def('Pb-214','Blei-214',82,132,'bm',26.8*M,1.024,'Bi-214');
+def('Bi-214','Bismut-214',83,131,'bm',19.9*M,3.270,'Po-214');
+def('Pb-210','Blei-210',82,128,'bm',22.20*Y,0.0635,'Bi-210');
+def('Bi-210','Bismut-210',83,127,'bm',5.012*D,1.162,'Po-210');
+def('Th-231','Thorium-231',90,141,'bm',25.52*H,0.391,'Pa-231');
+def('Pa-231','Protactinium-231',91,140,'a',3.276e4*Y,5.150,'Ac-227');
+def('Ac-227','Actinium-227',89,138,'bm',21.77*Y,0.045,'Th-227');
+def('Th-227','Thorium-227',90,137,'a',18.68*D,6.147,'Ra-223');
+def('Ra-223','Radium-223',88,135,'a',11.43*D,5.979,'Rn-219');
+def('Rn-219','Radon-219',86,133,'a',3.96,6.946,'Po-215');
+def('Po-215','Polonium-215',84,131,'a',1.781e-3,7.527,'Pb-211');
+def('Pb-211','Blei-211',82,129,'bm',36.1*M,1.367,'Bi-211');
+def('Bi-211','Bismut-211',83,128,'a',2.14*M,6.751,'Tl-207');
+def('Tl-207','Thallium-207',81,126,'bm',4.77*M,1.418,'Pb-207');
+def('Np-237','Neptunium-237',93,144,'a',2.144e6*Y,4.959,'Pa-233');
+def('Pa-233','Protactinium-233',91,142,'bm',26.98*D,0.571,'U-233');
+def('U-233','Uran-233',92,141,'a',1.592e5*Y,4.909,null,'Danach folgen noch viele weitere Zerfälle (hier nicht dargestellt).');
+// stabil
+[['He-3',2,1],['N-14',7,7],['Ca-40',20,20],['Ni-60',28,32],['Y-90x',0,0],['Xe-131',54,77],['Ba-137',56,81],['O-18',8,10],['Ne-22',10,12],['Ru-99',44,55],['Zr-90',40,50],['Pb-206',82,124],['Pb-207',82,125]].forEach(([id,Z,N])=>{if(Z)def(id,{'He-3':'Helium-3','N-14':'Stickstoff-14','Ca-40':'Calcium-40','Ni-60':'Nickel-60','Xe-131':'Xenon-131','Ba-137':'Barium-137','O-18':'Sauerstoff-18','Ne-22':'Neon-22','Ru-99':'Ruthenium-99','Zr-90':'Zirconium-90','Pb-206':'Blei-206','Pb-207':'Blei-207'}[id],Z,N,'st',Infinity,0,null)});
+def('Y-90','Yttrium-90',39,51,'bm',64.0*H,2.280,'Zr-90');
+// Fallback: Kerne mit Hinweis
+const MODE={a:{n:'Alpha',s:'α',c:'#d9482b',t:'Alpha-Zerfall'},bm:{n:'Beta minus',s:'β⁻',c:'#2a6fd6',t:'Beta-minus-Zerfall'},bp:{n:'Beta plus',s:'β⁺',c:'#e8902b',t:'Beta-plus-Zerfall'},g:{n:'Gamma',s:'γ',c:'#2f9e44',t:'Gamma-Zerfall (Kernumwandlung)'},st:{n:'stabil',s:'',c:'#888',t:'stabil'}};
+const FRAC={a:1,bm:1/3,bp:.2,g:0,st:0};
+const MEV=1.602176634e-13,NA=6.02214076e23,CW=4.18;
+const NS={'-':'⁻'};
+const sup=n=>String(n).replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]),sub=n=>String(n).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d]);
+const fm=(v,d=2)=>v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+function sci(x){if(x===0)return '0';if(!isFinite(x))return '∞';const e=Math.floor(Math.log10(Math.abs(x)));const m=x/Math.pow(10,e);if(e>-3&&e<6)return x.toLocaleString('de-DE',{maximumSignificantDigits:3});return fm(m,1)+' · 10'+(e<0?'⁻':'')+sup(Math.abs(e))}
+function dur(s){if(!isFinite(s))return 'unendlich lange';if(s<1e-3)return fm(s*1e6,s*1e6<10?1:0)+' µs';if(s<1)return fm(s*1e3,0)+' ms';if(s<120)return fm(s,s<10?1:0)+' s';if(s<2*H)return fm(s/M,0)+' min';if(s<2*D)return fm(s/H,1)+' h';if(s<2*Y)return fm(s/D,0)+' Tage';if(s<1e6*Y)return fm(s/Y,s/Y<100?1:0)+' Jahre';if(s<1e9*Y)return fm(s/Y/1e6,1)+' Mio. Jahre';return fm(s/Y/1e9,1)+' Mrd. Jahre'}
+const tx=n=>'<sup>'+n.A+'</sup><sub>'+n.Z+'</sub>'+n.sym;
+function mdesc(n){const t=n.id;return n.name+(n.m==='st'?' (stabil)':'')}
+
+let cur=DB['U-238'],start=cur,hist=[],phase='idle',pt=0,waitT=3,dt0=0,nuc=[],det=null,eTot=0,lastRes=null;
+const nc=$('nc'),g=nc.getContext('2d'),mc=$('mc'),p=mc.getContext('2d');
+function setup(c,w,h){const r=window.devicePixelRatio||1;c.width=w*r;c.height=h*r;c.getContext('2d').setTransform(r,0,0,r,0,0)}
+const NW=460,NH=460;setup(nc,NW,NH);setup(mc,NW,NH);
+const C={};function colors(){const s=getComputedStyle(document.documentElement);['ink','mut','line','panel','bg','acc'].forEach(k=>C[k]=s.getPropertyValue('--'+k).trim())}colors();
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{colors()});
+const CXN=NW/2,CYN=NH/2,RT=135;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+let m3=true,yaw=.6,pitch=.35,drag=null;
+function layout(n){const A=n.A,rn2=Math.min(17,RT/(1.75*Math.sqrt(A)+1)),c=1.75*rn2;const types=shuffle([...Array(n.Z).fill('p'),...Array(n.N).fill('n')]);
+const a=[];for(let i=0;i<A;i++){const r=c*Math.sqrt(i+.5),th=i*2.39996;a.push({t:types[i],x:Math.cos(th)*r,y:Math.sin(th)*r,X:0,Y:0,Z:0,i3:0,ph:Math.random()*6.28,i,vx:0,vy:0,ox:0,oy:0,gone:false})}
+const k=Math.pow(A/.55,1/3),rn3=Math.min(17,RT*.97/(k+1)),Rc=rn3*k;
+for(const q of a){let x,y,z;do{x=Math.random()*2-1;y=Math.random()*2-1;z=Math.random()*2-1}while(x*x+y*y+z*z>1);q.X=x*Rc;q.Y=y*Rc;q.Z=z*Rc}
+const D=2*rn3;for(let it=0;it<90;it++){for(let i=0;i<A;i++)for(let j=i+1;j<A;j++){const p=a[i],q=a[j];let dx=q.X-p.X,dy=q.Y-p.Y,dz=q.Z-p.Z;const d2=dx*dx+dy*dy+dz*dz;if(d2<D*D&&d2>1e-6){const d=Math.sqrt(d2),f=.5*(D-d)/d*.7;dx*=f;dy*=f;dz*=f;p.X-=dx;p.Y-=dy;p.Z-=dz;q.X+=dx;q.Y+=dy;q.Z+=dz}}
+ for(const p of a){const r=Math.hypot(p.X,p.Y,p.Z);if(r>Rc){const f=Rc/r;p.X*=f;p.Y*=f;p.Z*=f}}}
+[...a].sort((u,v)=>Math.hypot(u.X,u.Y,u.Z)-Math.hypot(v.X,v.Y,v.Z)).forEach((q,i)=>{q.i3=i});
+return{a,rn2,rn3,rn:m3?rn3:rn2}}
+function rv(x,y,z){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);const x1=x*cy+z*sy,z1=-x*sy+z*cy;return[x1,y*cp-z1*sp,y*sp+z1*cp]}
+function rinv(v){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);const y1=v[1]*cp+v[2]*sp,z1=-v[1]*sp+v[2]*cp;return[v[0]*cy-z1*sy,y1,v[0]*sy+z1*cy]}
+function rot(q){return m3?rv(q.X,q.Y,q.Z):[q.x,q.y,0]}
+function rvm(v){return m3?rv(v[0],v[1],v[2]):[v[0],v[1],0]}
+const SPR={};function mkSp(t,L){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const b=t==='p'?[217,72,43]:[123,135,148];const mx=(v,f)=>Math.round(v+(255-v)*f),sc=f=>Math.round(f);
+const gr=x.createRadialGradient(23,21,3,32,32,31);gr.addColorStop(0,'rgb('+b.map(v=>mx(v,.6))+')');gr.addColorStop(.5,'rgb('+b+')');gr.addColorStop(1,'rgb('+b.map(v=>sc(v*.5))+')');
+x.fillStyle=gr;x.beginPath();x.arc(32,32,31,0,7);x.fill();x.globalCompositeOperation='source-atop';x.fillStyle='rgba(0,0,0,'+((5-L)/5*.5)+')';x.fillRect(0,0,64,64);return c}
+for(const t of['p','n']){SPR[t]=[];for(let L=0;L<=5;L++)SPR[t].push(mkSp(t,L))}
+function drawItems(it){if(m3){it.sort((u,v)=>u.z-v.z);for(const o of it){const L=Math.max(0,Math.min(5,Math.round((o.z/RT+1)/2*5))),r=o.r*(1+o.z/900);g.drawImage(SPR[o.t][L],o.x-r,o.y-r,2*r,2*r)}}else for(const o of it)nucleon(o.x,o.y,o.r,o.t)}
+function setNuc(n){cur=n;nuc=layout(n);}
+function nm(n){return n.name}
+function renderInfo(){const n=cur,m=MODE[n.m];
+$('nuinfo').innerHTML='<div class="nm">'+tx(n)+'</div><b>'+n.name+'</b><br>'+n.Z+' Protonen, '+n.N+' Neutronen (Massenzahl '+n.A+')<br>'+(n.m==='st'?'<b>Stabil:</b> zerfällt nicht.':'Zerfallsart: <span class="tag" style="background:'+m.c+'">'+m.s+'</span>'+m.n+'<br>Halbwertszeit: <b>'+dur(n.T)+'</b><br>Zerfallsenergie: <b>'+fm(n.Q,n.Q<.1?4:3)+' MeV</b><br>Tochterkern: '+(n.d?DB[n.d].name:'weitere Zerfälle'))+(n.note?'<br><span style="color:var(--mut)">'+n.note+'</span>':'');
+goUI()}
+
+// ---------- Animation ----------
+let canNext=false,endTxt='';
+function goUI(){const b=$('go');let t='Zerfall abwarten',d=false;if(phase==='wait'||phase==='decay'){t='Zerfall läuft …';d=true}else if(phase==='done'){if(canNext)t='Nächsten Zerfall abwarten';else{t=endTxt;d=true}}b.textContent=t;b.disabled=d}
+function startWait(){if(cur.m==='st')return;phase='wait';pt=0;waitT=Math.min(8,Math.max(.8,-3*Math.log(1-Math.random())));det=null;goUI();$('rc').hidden=false;$('dstate').textContent='Der Kern wartet … Wann er zerfällt, ist reiner Zufall.'}
+function startDecay(){phase='decay';pt=0;$('dstate').textContent='Zerfall!';const n=cur,m=n.m,A=nuc.a;
+det={m,from:n,to:n.d?DB[n.d]:null,parts:[],flash:0,th:Math.random()*6.283};
+const outer=[...A].sort((a,b)=>b.i-a.i);
+if(m==='a'){const th=Math.random()*6.283,u=m3?rinv([Math.cos(th)*.94,Math.sin(th)*.94,.34]):[Math.cos(th),Math.sin(th),0];
+ const base=q=>m3?[q.X,q.Y,q.Z]:[q.x,q.y,0];
+ const seed=base(A.reduce((b,q)=>{const p=base(q),o=base(b);return p[0]*u[0]+p[1]*u[1]+p[2]*u[2]>o[0]*u[0]+o[1]*u[1]+o[2]*u[2]?q:b},A[0]));
+ const dist=q=>{const p=base(q);return Math.hypot(p[0]-seed[0],p[1]-seed[1],p[2]-seed[2])};
+ const byD=[...A].sort((x,y)=>dist(x)-dist(y));
+ const pick=[];let np=0,nn=0;for(const q of byD){if(q.t==='p'&&np<2){pick.push(q);np++}else if(q.t==='n'&&nn<2){pick.push(q);nn++}if(pick.length===4)break}
+ const c=[0,1,2].map(j=>pick.reduce((s,q)=>s+base(q)[j],0)/4),d=Math.hypot(c[0],c[1],c[2])||1;det.dir=c.map(v=>v/d);det.c=c;det.m3=m3;det.alpha=pick;pick.forEach(q=>{q.gone=true})}
+else if(m==='bm'){const q=shuffle(A.filter(x=>x.t==='n'&&(m3?x.i3>A.length*.6&&rot(x)[2]>.2*RT:x.i>A.length*.3)))[0]||A.find(x=>x.t==='n');det.q=q;det.th2=det.th+2.2+Math.random()}
+else if(m==='bp'){const q=shuffle(A.filter(x=>x.t==='p'&&(m3?x.i3>A.length*.6&&rot(x)[2]>.2*RT:x.i>A.length*.3)))[0]||A.find(x=>x.t==='p');det.q=q;det.th2=det.th+2.4}
+}
+function tickDecay(dt){pt+=dt;const d=det,T=2.6;
+if(pt>=T){finishDecay();return}}
+function finishDecay(){const d=det,m=d.m,from=cur,to=d.to;
+const tot=from.Q;lastRes={from,to,m,Q:tot};eTot+=tot;
+hist.push({from,to,m});
+if(to){setNuc(to);} else {nuc=layout(from);}
+phase='done';det=null;canNext=!!(to&&to.m!=='st');endTxt=to?'Kern ist stabil':'Ende der dargestellten Reihe';goUI();
+$('dstate').textContent=to?(to.m==='st'?'Fertig: Der Kern ist jetzt stabil.':'Zerfall abgeschlossen. Der Tochterkern ist selbst radioaktiv.'):'Zerfall abgeschlossen.';
+renderResult();renderInfo2();drawMap()}
+function renderInfo2(){const n=cur;$('nuinfo').innerHTML='<div class="nm">'+tx(n)+'</div><b>'+n.name+'</b><br>'+n.Z+' Protonen, '+n.N+' Neutronen (Massenzahl '+n.A+')<br>'+(n.m==='st'?'<b>Stabil:</b> zerfällt nicht.':'Zerfallsart: <span class="tag" style="background:'+MODE[n.m].c+'">'+MODE[n.m].s+'</span>'+MODE[n.m].n+'<br>Halbwertszeit: <b>'+dur(n.T)+'</b><br>Zerfallsenergie: <b>'+fm(n.Q,n.Q<.1?4:3)+' MeV</b>')+(n.note?'<br><span style="color:var(--mut)">'+n.note+'</span>':'');energy()}
+
+// ---------- Zeichnen Kern ----------
+function nucleon(x,y,r,t,a){g.globalAlpha=a==null?1:a;g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=t==='p'?'#d9482b':'#7b8794';g.fill();g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=1;g.stroke();g.globalAlpha=1}
+function wave(x1,y1,x2,y2,col,k){g.strokeStyle=col;g.lineWidth=2.5;g.beginPath();const L=Math.hypot(x2-x1,y2-y1),n=Math.max(2,Math.floor(L/6)),ux=(x2-x1)/L,uy=(y2-y1)/L;for(let i=0;i<=n;i++){const t=i/n,a=Math.sin(i*1.4+k*18)*5,x=x1+(x2-x1)*t-uy*a,y=y1+(y2-y1)*t+ux*a;i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+function lab(t,x,y,c,al){g.fillStyle=c||C.ink;g.font='14px system-ui,sans-serif';g.textAlign=al||'center';g.fillText(t,x,y)}
+function draw(now){g.clearRect(0,0,NW,NH);const rn=nuc.rn,t=now/1000;
+const d=det,pp=pt;
+// Hintergrund-Skala
+g.strokeStyle=C.line;g.lineWidth=1;g.setLineDash([4,4]);g.beginPath();g.arc(CXN,CYN,RT+12,0,7);g.stroke();g.setLineDash([]);
+let wig=phase==='wait'?1:0;
+const items=[];
+for(const q of nuc.a){if(q.gone&&d&&d.m==='a'){continue}
+ const P=rot(q);let x=CXN+P[0]+(wig?Math.sin(t*14+q.ph)*(1.2+pp*.4):0),y=CYN+P[1]+(wig?Math.cos(t*13+q.ph*1.3)*(1.2+pp*.4):0);
+ let tt=q.t;if(d&&q===d.q){tt=pp<.5?(d.m==='bm'?'n':'p'):(d.m==='bm'?'p':'n')}
+ items.push({x,y,z:P[2],t:tt,r:rn})}
+if(d&&d.m==='a'){const k0=Math.min(1,pp/.3),k=k0*k0*(3-2*k0),e=Math.max(0,pp-.3)/.7,sp=e*e*150+e*80,R=rn*.95;
+ const off=d.m3?[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]].map(v=>v.map(c=>c*rn*.72)):[[-R,-R,0],[R,-R,0],[-R,R,0],[R,R,0]];
+ const ps=d.alpha.filter(q=>q.t==='p'),ns=d.alpha.filter(q=>q.t==='n'),seq=[ps[0],ns[0],ns[1],ps[1]];
+ seq.forEach((q,i)=>{const b=d.m3?[q.X,q.Y,q.Z]:[q.x,q.y,0];const pos=[0,1,2].map(j=>b[j]+(d.c[j]+off[i][j]-b[j])*k+d.dir[j]*sp);const P=rvm(pos);items.push({x:CXN+P[0],y:CYN+P[1],z:P[2],t:q.t,r:rn})});
+ const Pc=rvm([0,1,2].map(j=>d.c[j]+d.dir[j]*sp)),Pl=rvm(d.dir.map(v=>v*(40+sp+RT*.6)));d.ring={x:CXN+Pc[0],y:CYN+Pc[1],k,r:rn*1.9};d.lx=CXN+Pl[0];d.ly=CYN+Pl[1]}
+drawItems(items);
+if(phase==='wait'){const k=Math.min(1,pt/waitT);g.strokeStyle=C.mut;g.lineWidth=3;g.beginPath();g.arc(CXN,CYN,RT+22,-Math.PI/2,-Math.PI/2+6.283*k);g.stroke()}
+if(d){const f=Math.max(0,1-pp/.8);
+ g.fillStyle='rgba(255,230,120,'+(.55*f)+')';g.beginPath();g.arc(CXN,CYN,RT+14,0,7);g.fill();
+ if(d.m==='a'){const R_=d.ring;g.strokeStyle='#d9482b';g.lineWidth=1.5;g.globalAlpha=.6*R_.k;g.beginPath();g.arc(R_.x,R_.y,R_.r,0,7);g.stroke();g.globalAlpha=1;
+  if(pp>.4)lab('α-Teilchen (Heliumkern)',Math.min(NW-80,Math.max(80,d.lx)),Math.min(NH-34,Math.max(16,d.ly)),MODE.a.c)}
+ else if(d.m==='bm'||d.m==='bp'){const q=d.q,Pq=rot(q);const x0=CXN+Pq[0],y0=CYN+Pq[1];
+  const e=pp>.4?pp-.4:0,sp=e*230;const ex=x0+Math.cos(d.th)*sp,ey=y0+Math.sin(d.th)*sp,nx=x0+Math.cos(d.th2)*e*380,ny=y0+Math.sin(d.th2)*e*380;
+  if(pp>.4){const col=d.m==='bm'?'#2a6fd6':'#e8902b';g.fillStyle=col;g.beginPath();g.arc(ex,ey,6,0,7);g.fill();g.fillStyle='#fff';g.font='bold 10px system-ui,sans-serif';g.textAlign='center';g.fillText(d.m==='bm'?'e⁻':'e⁺',ex,ey+3.5);
+   if(pp<2.4)lab(d.m==='bm'?'Elektron':'Positron',ex,ey-12,col);
+   g.strokeStyle=C.mut;g.setLineDash([3,4]);g.lineWidth=1.5;g.globalAlpha=Math.max(0,1-e/1.6);g.beginPath();g.arc(nx,ny,5,0,7);g.stroke();g.setLineDash([]);if(e<1)lab(d.m==='bm'?'Antineutrino':'Neutrino',nx,ny-11,C.mut);g.globalAlpha=1}
+  if(d.m==='bp'&&pp>1.4){const ax=CXN+Math.cos(d.th)*Math.min(230,.9*230+ (pp-1.4)*0),ay=CYN+Math.sin(d.th)*Math.min(230,.9*230);const a=pp-1.4;const bx=ex,by=ey;
+   wave(bx,by,bx+Math.cos(d.th+.5)*a*160,by+Math.sin(d.th+.5)*a*160,'#2f9e44',a);wave(bx,by,bx-Math.cos(d.th+.5)*a*160,by-Math.sin(d.th+.5)*a*160,'#2f9e44',a);
+   if(a<1)lab('Vernichtung: 2 γ-Quanten',Math.max(90,Math.min(NW-90,bx)),Math.max(18,by-26),'#2f9e44')}}
+ else if(d.m==='g'){const a=pp>.6?pp-.6:0;g.strokeStyle='#2f9e44';g.lineWidth=3;g.beginPath();g.arc(CXN,CYN,RT+8+Math.sin(pp*12)*2,0,7);g.globalAlpha=Math.max(0,1-pp/.9);g.stroke();g.globalAlpha=1;
+  if(pp>.6){wave(CXN,CYN,CXN+Math.cos(d.th)*(a*320),CYN+Math.sin(d.th)*(a*320),'#2f9e44',a);if(a<1.2)lab('γ-Photon',CXN+Math.cos(d.th)*Math.min(200,a*320)+Math.cos(d.th)*0,CYN+Math.sin(d.th)*Math.min(200,a*320)-12,'#2f9e44')}else lab('angeregter Kern (hohe Energie)',CXN,NH-34,'#2f9e44')}
+ }
+lab(tx2(cur),CXN,NH-12,C.mut);}
+function tx2(n){return n.name+' ('+n.sym+'-'+n.A+')'+': '+n.Z+' p, '+n.N+' n'}
+
+// ---------- Nuklidkarte ----------
+function drawMap(){p.clearRect(0,0,NW,NH);const pts=[start,...hist.map(h=>h.to).filter(Boolean)];if(!pts.includes(cur))pts.push(cur);
+const ns=pts.map(a=>a.N),zs=pts.map(a=>a.Z);let n0=Math.min(...ns),n1=Math.max(...ns),z0=Math.min(...zs),z1=Math.max(...zs);
+const span=Math.max(n1-n0,z1-z0,10)+4,cn=(n0+n1)/2,cz=(z0+z1)/2;const L=44,B=NH-40,S=Math.min(NW-L-10,B-10)/span;
+const nmin=Math.round(cn-span/2),zmin=Math.round(cz-span/2);
+const X=n=>L+(n-nmin)*S,Yp=z=>B-(z-zmin)*S;
+p.font='12px system-ui,sans-serif';p.textAlign='center';p.fillStyle=C.mut;
+const st=span>40?10:span>20?5:2;
+for(let n=Math.ceil(nmin/st)*st;n<=nmin+span;n+=st){p.fillText(n,X(n)+S/2,B+16);p.strokeStyle=C.line;p.lineWidth=.5;p.beginPath();p.moveTo(X(n),B);p.lineTo(X(n),B-span*S);p.stroke()}
+p.textAlign='right';for(let z=Math.ceil(zmin/st)*st;z<=zmin+span;z+=st){p.fillText(z,L-6,Yp(z)-S/2+4);p.strokeStyle=C.line;p.beginPath();p.moveTo(L,Yp(z));p.lineTo(L+span*S,Yp(z));p.stroke()}
+p.fillStyle=C.ink;p.textAlign='center';p.fillText('Neutronenzahl N',L+span*S/2,NH-6);p.save();p.translate(11,B-span*S/2);p.rotate(-Math.PI/2);p.fillText('Protonenzahl Z',0,0);p.restore();
+// Stabilitätstal (Näherung)
+p.strokeStyle='rgba(120,130,140,.9)';p.lineWidth=2.5;p.setLineDash([2,5]);p.beginPath();let first=true;for(let A=2;A<=260;A+=1){const zs_=A/(1.98+0.0155*Math.pow(A,2/3)),ns_=A-zs_;const xx=X(ns_)+S/2,yy=Yp(zs_)-S/2;if(xx<L-5||xx>L+span*S+5||yy>B+5||yy<B-span*S-5){first=true;continue}first?p.moveTo(xx,yy):p.lineTo(xx,yy);first=false}p.stroke();p.setLineDash([]);
+p.fillStyle=C.mut;p.textAlign='left';p.fillText('· · · Stabilitätstal (Näherung)',L+6,B-span*S+14);
+// Kästchen der bekannten Kerne dieser Karte
+for(const k in DB){const q=DB[k];if(q.N<nmin||q.N>=nmin+span||q.Z<zmin||q.Z>=zmin+span)continue;p.fillStyle=q.m==='st'?'rgba(80,90,100,.55)':'rgba(150,160,170,.18)';p.fillRect(X(q.N)+1,Yp(q.Z)-S+1,S-2,S-2)}
+// Pfade
+for(const h of hist){if(!h.to||h.m==='g')continue;const a=h.from,b=h.to;p.strokeStyle=MODE[h.m].c;p.lineWidth=2.5;p.beginPath();p.moveTo(X(a.N)+S/2,Yp(a.Z)-S/2);p.lineTo(X(b.N)+S/2,Yp(b.Z)-S/2);p.stroke()}
+for(const q of pts){p.fillStyle=q.m==='st'?'#555':MODE[q.m].c;p.fillRect(X(q.N)+1,Yp(q.Z)-S+1,S-2,S-2);p.strokeStyle=q===cur?C.ink:'transparent';p.lineWidth=2.5;p.strokeRect(X(q.N)+1,Yp(q.Z)-S+1,S-2,S-2)}
+if(S>=11){p.font='11px system-ui,sans-serif';p.fillStyle='#fff';p.textAlign='center';for(const q of pts)p.fillText(q.sym,X(q.N)+S/2,Yp(q.Z)-S/2+4)}
+p.fillStyle=C.mut;p.textAlign='left';p.font='12px system-ui,sans-serif';p.fillText('Farbe = Zerfallsart des Kerns',L+6,B-6)}
+
+// ---------- Ergebnis ----------
+function renderResult(){const r=lastRes;if(!r)return;const m=r.m,mm=MODE[m],f=r.from,t=r.to,Q=r.Q;
+const parts=[];let txt='';
+if(m==='a'){const ea=Q*(f.A-4)/f.A,er=Q-ea;parts.push(['α-Teilchen',ea,'#d9482b']);parts.push(['Rückstoß des Tochterkerns',er,'#8e44ad']);
+ txt='Ein Alpha-Teilchen (Heliumkern aus 2 Protonen und 2 Neutronen) wurde ausgesandt. Aus <b>'+f.name+'</b> wurde <b>'+(t?t.name:'ein Tochterkern')+'</b>: Z sinkt um 2, N sinkt um 2, die Massenzahl um 4. Alpha-Strahlung wird von Papier oder wenigen Zentimetern Luft gestoppt, ist aber im Körper sehr gefährlich.'}
+else if(m==='bm'){parts.push(['Elektron (im Mittel etwa ⅓)',Q/3,'#2a6fd6']);parts.push(['Antineutrino (im Mittel etwa ⅔)',Q*2/3,'#8a97a5']);
+ txt='Ein Neutron im Kern hat sich in ein Proton umgewandelt. Dabei wurden ein Elektron (die Beta-Strahlung) und ein Antineutrino ausgesandt. Aus <b>'+f.name+'</b> wurde <b>'+(t?t.name:'ein Tochterkern')+'</b>: Z steigt um 1, N sinkt um 1, die Massenzahl bleibt gleich. Das Antineutrino durchfliegt praktisch alles und trägt Energie davon. Beta-Strahlung stoppen wenige Millimeter Aluminium.'}
+else if(m==='bp'){const k=Math.max(0,Q-1.022);parts.push(['Positron (im Mittel etwa ⅓)',k/3,'#e8902b']);parts.push(['Neutrino (im Mittel etwa ⅔)',k*2/3,'#8a97a5']);parts.push(['Vernichtung: 2 γ-Quanten à 0,511 MeV',Math.min(1.022,Q),'#2f9e44']);
+ txt='Ein Proton im Kern hat sich in ein Neutron umgewandelt. Dabei wurden ein Positron (Antiteilchen des Elektrons) und ein Neutrino ausgesandt. Aus <b>'+f.name+'</b> wurde <b>'+(t?t.name:'ein Tochterkern')+'</b>: Z sinkt um 1, N steigt um 1. Das Positron trifft schnell auf ein Elektron, beide vernichten sich zu zwei Gammaquanten. Das nutzt man bei der PET-Untersuchung.'}
+else{parts.push(['γ-Photon',Q,'#2f9e44']);
+ txt='Der angeregte Kern hat überschüssige Energie als Gammaquant abgegeben. Protonen- und Neutronenzahl bleiben gleich, aus <b>'+f.name+'</b> wird <b>'+(t?t.name:'derselbe Kern im Grundzustand')+'</b>. Gammastrahlung durchdringt Materie sehr gut, Blei schwächt sie am besten.'}
+const sum=parts.reduce((s,x)=>s+x[1],0);
+$('rr').innerHTML='<div><small>Strahlung</small><span class="big"><span class="tag" style="background:'+mm.c+';font-size:1rem">'+mm.s+'</span>'+mm.n+'</span></div><div><small>Aus</small><span class="big">'+tx(f)+'</span></div><div><small>Wird zu</small><span class="big">'+(t?tx(t):'–')+'</span></div><div><small>Frei werdende Energie</small><span class="big">'+fm(Q,Q<.1?4:3)+' MeV</span></div><div><small>in Joule</small><span class="big">'+sci(Q*MEV)+' J</span></div>';
+$('sp').innerHTML=parts.map(x=>'<span style="background:'+x[2]+';flex:'+Math.max(.0001,x[1]/sum)+'" title="'+x[0]+'">'+(x[1]/sum>.12?fm(x[1]/sum*100,0)+' %':'')+'</span>').join('');
+$('spn').innerHTML=parts.map(x=>'<span class="dot" style="background:'+x[2]+'"></span>'+x[0]+': '+fm(x[1],x[1]<.1?4:3)+' MeV').join(' &nbsp; ')+' &nbsp; (Aufteilung bei Beta: Mittelwert, genähert)';
+$('rt').innerHTML=txt;
+let ch='';if(hist.length>=1){ch='<p style="margin:10px 0 2px"><b>Bisheriger Weg</b> (Summe der Energie: '+fm(eTot,2)+' MeV)</p><ol class="chain">'+hist.map(h=>'<li>'+tx(h.from)+' <span class="tag" style="background:'+MODE[h.m].c+'">'+MODE[h.m].s+'</span> → '+(h.to?tx(h.to)+' ('+h.to.name+')':'?')+', '+fm(h.from.Q,h.from.Q<.1?4:3)+' MeV</li>').join('')+'</ol>';
+ if(lastRes.to&&!lastRes.to.d&&lastRes.to.m!=='st')ch+='<p class="note">'+lastRes.to.note+'</p>'}
+$('ch').innerHTML=ch}
+
+// ---------- Energie ----------
+const MASS=[1e-6,1e-5,1e-4,1e-3,1e-2,.1,1,10,100,1000];let wm=100,mode='abs';
+const mstr=m=>m<1e-3?fm(m*1e6,m*1e6<10?0:0)+' µg':m<1?fm(m*1e3,0)+' mg':m<1000?fm(m,0)+' g':'1 kg';
+function energy(){const n=cur.m==='st'?(cur.pre||start):cur,mass=MASS[+$('sm').value];$('om').textContent=mstr(mass);
+const N=mass/n.A*NA,fr=mode==='abs'?FRAC[n.m]:1,Ed=n.Q*MEV*fr,Etot=N*Ed,lam=Math.LN2/n.T,Pw=N*lam*Ed,A=N*lam;
+const Ew=wm*CW*80,ratio=Etot/Ew,Tn=n.T;let tm;
+if(Ed<=0)tm='–';else if(ratio<=1)tm='Reicht nicht: die ganze Probe liefert nur '+fm(ratio*100,ratio<.1?3:1)+' % der nötigen Energie.';else{const t=-Tn*Math.log2(1-Ew/Etot);tm=dur(t);if(t>13.8e9*Y)tm='länger als das Alter des Universums'}
+const zd=Ed>0?CW/Ed:Infinity;const kohle=Ed>0?(Ed*NA/n.A)/29300:0;
+$('er').innerHTML='<div><small>Energie eines einzelnen Zerfalls ('+(mode==='abs'?'Wärme, genähert':'gesamt')+')</small><span class="big">'+sci(Ed)+' J</span></div>'+
+'<div><small>Zerfälle, um 1 g Wasser um 1 °C zu erwärmen</small><span class="big">'+(isFinite(zd)?sci(zd):'–')+'</span></div>'+
+'<div><small>Atomkerne in der Probe ('+mstr(mass)+')</small><span class="big">'+sci(N)+'</span></div>'+
+'<div><small>Aktivität der Probe (Zerfälle pro Sekunde)</small><span class="big">'+sci(A)+' Bq</span></div>'+
+'<div><small>Gesamtenergie, wenn jeder Kern einmal zerfällt</small><span class="big">'+sci(Etot)+' J</span></div>'+
+'<div><small>Nötig für '+(wm>=1000?'1 kg':wm+' g')+' Wasser von 20 auf 100 °C</small><span class="big">'+sci(Ew)+' J</span></div>'+
+'<div><small>Leistung der Probe jetzt</small><span class="big">'+sci(Pw)+' W</span></div>'+
+'<div><small>Zeit bis das Wasser kocht (ohne Verluste)</small><span class="big" style="font-size:1rem">'+tm+'</span></div>'+
+'<div><small>Energie je Gramm, verglichen mit Steinkohle (29 kJ/g)</small><span class="big">'+(kohle>0?(kohle>=10?sci(kohle)+'-fach':fm(kohle,2)+'-fach'):'–')+'</span></div>';
+$('en').innerHTML='Gerechnet für <b>'+n.name+'</b> ('+MODE[n.m].s+'-Zerfall, T½ = '+dur(n.T)+'), nur der erste Zerfallsschritt. „Was in der Probe bleibt“: Alpha 100 %, Beta etwa ⅓ (der Rest geht an das Neutrino), Gamma wird nicht als Wärme gezählt. Die Gesamtenergie reicht oft für viel, wird aber über die Halbwertszeit verteilt: Je länger die Halbwertszeit, desto kleiner die Leistung.'}
+
+// ---------- Steuerung ----------
+const g1=[['Alpha-Strahler','a'],['Beta-minus-Strahler','bm'],['Beta-plus-Strahler','bp'],['Gamma-Strahler','g']];
+g1.forEach(([n,m])=>{const og=document.createElement('optgroup');og.label=n;Object.values(DB).filter(x=>x.pick&&x.m===m).sort((a,b)=>a.Z-b.Z||a.N-b.N).forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name+', T½ '+dur(x.T);og.appendChild(o)});$('nu').appendChild(og)});
+function select(id){if($('nu').value!==id)$('nu').value=id;start=DB[id];hist=[];eTot=0;lastRes=null;phase='idle';det=null;setNuc(start);goUI();$('rc').hidden=true;$('dstate').textContent='';renderInfo();drawMap();energy()}
+$('nu').addEventListener('change',e=>select(e.target.value));
+$('go').addEventListener('click',()=>{if(phase==='idle')startWait();else if(phase==='done'&&canNext){phase='idle';startWait()}});
+$('rs').addEventListener('click',()=>select(start.id));
+$('v3').addEventListener('click',()=>{if(phase==='decay')return;m3=!m3;$('v3').setAttribute('aria-pressed',String(m3));nuc.rn=m3?nuc.rn3:nuc.rn2;$('nc').style.cursor=m3?'grab':'default';$('nc').style.touchAction=m3?'none':'auto'});
+{const cv=$('nc');cv.style.cursor='grab';cv.style.touchAction='none';
+cv.addEventListener('pointerdown',e=>{if(!m3)return;drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag.x)*.01;pitch=Math.max(-1.4,Math.min(1.4,pitch+(e.clientY-drag.y)*.01));drag={x:e.clientX,y:e.clientY}});
+for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,()=>{drag=null})}
+$('sm').addEventListener('input',energy);
+$('wt').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;wm=+b.dataset.w;$('wt').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));energy()});
+$('md').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;$('md').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));energy()});
+$('info').innerHTML='<h2>Was passiert hier?</h2><p><b>Warum zerfallen Kerne?</b> Protonen stoßen sich ab, die starke Kernkraft hält den Kern zusammen. Passt das Verhältnis von Protonen und Neutronen nicht (zu viele Neutronen, zu wenige oder ein zu schwerer Kern), ist der Kern instabil. Er wandelt sich in einen stabileren um und gibt dabei Energie ab. Auf der Nuklidkarte läuft jede Zerfallsreihe auf das Stabilitätstal zu.</p><p><b>Zufall und Halbwertszeit:</b> Wann ein einzelner Kern zerfällt, ist nicht vorhersagbar. Die Halbwertszeit sagt, nach welcher Zeit die Hälfte vieler gleicher Kerne zerfallen ist. Sie reicht von Bruchteilen einer Sekunde bis zu Milliarden Jahren.</p><p><b>Energie und Leistung:</b> Ein Zerfall setzt einige Millionen Elektronenvolt frei, das sind nur etwa 10⁻¹³ Joule. Erst bei sehr vielen Kernen kommt Wärme zusammen. Ob die Energie schnell oder erst nach Jahrmilliarden frei wird, hängt von der Halbwertszeit ab: 1 g Polonium-210 liefert etwa 140 Watt, 1 g Uran-238 nur etwa 8 Nanowatt.</p><p class="note">Halbwertszeiten und Zerfallsenergien sind gerundete Literaturwerte (Gamma-Anteile bei Beta-Zerfällen sind in der Zerfallsenergie enthalten). Die Aufteilung der Energie bei Beta-Zerfall ist ein Mittelwert, genähert. Die Wärmeausbeute ist eine Näherung.</p>';
+select('U-238');
+let last=performance.now();function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(m3&&!drag&&phase!=='decay')yaw+=dt*.35;
+ if(phase==='wait'){pt+=dt;if(pt>=waitT){startDecay()}}else if(phase==='decay'){tickDecay(dt)}
+ draw(now);requestAnimationFrame(frame)}requestAnimationFrame(frame);
+</script>
+</body>
+</html>

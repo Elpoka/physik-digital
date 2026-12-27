@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Strahlung und menschlicher Körper</title>
+<meta name="kategorie" content="Strahlung und Gesundheit">
+<meta name="klasse" content="11">
+<meta name="beschreibung" content="Alpha-, Beta- und Gammastrahlung am Körperquerschnitt. Strahlungsquelle außen oder im Körper: Wo bleibt die Energie, wer ist gefährlich und warum?">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef1f4;--panel:#fff;--ink:#1b2530;--mut:#5b6773;--line:#d3dae1;--acc:#1f5fbf;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#141a21;--panel:#1c242d;--ink:#e6ebf0;--mut:#9aa7b4;--line:#33404c;--acc:#6aa4ff;color-scheme:dark}}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;line-height:1.2;margin:4px 0 6px}
+h2{font-size:1.05rem;margin:0 0 6px}
+.lead{color:var(--mut);margin:0 0 12px;max-width:64ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+@media(max-width:760px){.stage{grid-template-columns:1fr}}
+canvas{display:block;width:100%;height:auto}
+.note{color:var(--mut);font-size:.85rem;margin:6px 0 0}
+.ctrl{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:760px){.ctrl{grid-template-columns:repeat(3,1fr)}}
+.grp>b{display:block;margin-bottom:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+/* Bedienelemente: Schaltflächen wirken wie Tasten, Auswahllisten wie Eingabefelder mit Pfeil */
+:root{--btn:#7d8a98;--accT:#fff}
+@media (prefers-color-scheme:dark){:root{--btn:#71808f;--accT:#0d1620}}
+button,select{font:inherit;color:var(--ink);min-height:44px;cursor:pointer}
+button{background:var(--panel);border:1px solid var(--btn);border-bottom-width:3px;border-radius:10px;padding:6px 16px;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.15);transition:transform .06s,background .15s}
+button:hover:not(:disabled):not([aria-pressed="true"]):not(.pri){background:var(--bg)}
+button:active:not(:disabled){transform:translateY(2px);border-bottom-width:1px;box-shadow:none}
+button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink);border-bottom-width:1px;transform:translateY(2px);box-shadow:inset 0 2px 5px rgba(0,0,0,.45)}
+button.pri,button.pri[aria-pressed="true"]{background:var(--acc,#1f5fbf);color:var(--accT);border-color:var(--acc,#1f5fbf);border-bottom-color:rgba(0,0,0,.4);font-weight:700}
+button.pri:hover:not(:disabled){filter:brightness(1.1);background:var(--acc,#1f5fbf)}
+button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+select{-webkit-appearance:none;appearance:none;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%23586573' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 13px center;border:1px solid var(--btn);border-radius:6px;padding:6px 40px 6px 12px;box-shadow:inset 0 1px 3px rgba(0,0,0,.15);max-width:100%}
+@media (prefers-color-scheme:dark){select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%239aa7b4' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:block;font-size:.95rem;margin-top:8px}
+label output{color:var(--mut);margin-left:6px}
+input[type=range]{width:100%;min-height:32px;accent-color:var(--acc)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem;min-width:420px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:700}
+.info p{margin:0 0 6px;max-width:72ch}
+.big{font-size:1.6rem;font-weight:800;line-height:1.2}
+
+.ph{font-weight:700}
+td.hi{background:rgba(217,72,43,.18);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.85rem;color:var(--mut);margin-top:6px}
+.res{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.res div{flex:1 1 140px;background:var(--bg);border-radius:10px;padding:6px 10px}
+.res small{display:block;color:var(--mut);font-size:.8rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Strahlung und menschlicher Körper</h1>
+<p class="lead">Hier siehst du einen Querschnitt durch den Brustkorb. Eine radioaktive Quelle sendet Strahlung aus, entweder von außen oder aus dem Körperinneren, zum Beispiel nach dem Einatmen oder Verschlucken.</p>
+
+<div class="card">
+<canvas id="cv" role="img" aria-label="Körperquerschnitt mit Lunge, Herz und Wirbelsäule und einer Strahlungsquelle"></canvas>
+<div class="legend">
+<span><span class="dot" style="background:#d9482b"></span>Alpha</span>
+<span><span class="dot" style="background:#2a6fd6"></span>Beta</span>
+<span><span class="dot" style="background:#2f9e44"></span>Gamma</span>
+<span><span class="dot" style="background:rgba(224,60,40,.6)"></span>Energie im Gewebe (Strahlenschaden), größerer Punkt = stärker bewertet</span></div>
+<div class="res">
+<div><small>Zerfälle</small><span class="big" id="rn">0</span></div>
+<div><small>Energie im Körper je Zerfall</small><span class="big" id="re">–</span></div>
+<div><small>Bewertete Dosis je Zerfall</small><span class="big" id="rh">–</span></div></div>
+<p class="note" id="msg" aria-live="polite" style="font-size:.95rem;color:var(--ink)"></p>
+</div>
+
+<div class="card ctrl">
+<div class="grp"><b>Strahlungsart</b>
+<div class="row" id="rad">
+<button data-r="a" aria-pressed="true"><span class="dot" style="background:#d9482b"></span>Alpha</button>
+<button data-r="b" aria-pressed="false"><span class="dot" style="background:#2a6fd6"></span>Beta</button>
+<button data-r="g" aria-pressed="false"><span class="dot" style="background:#2f9e44"></span>Gamma</button></div></div>
+<div class="grp"><b>Ort der Quelle</b>
+<div class="row" id="loc"><button data-l="out" aria-pressed="true">Außerhalb (5 cm entfernt)</button><button data-l="in" aria-pressed="false">Im Körper (Lunge)</button></div></div>
+<div class="grp" id="shg"><b>Schutz (nur bei Quelle außen)</b>
+<div class="row" id="sh"><button data-s="n" aria-pressed="true">Keiner</button><button data-s="c" aria-pressed="false">Kleidung</button><button data-s="p" aria-pressed="false">Bleischürze</button></div></div>
+<div class="row" style="grid-column:1/-1"><label for="sr" style="margin:0 8px 0 0">Zerfälle pro Sekunde <output id="or"></output></label><input id="sr" type="range" min="1" max="40" value="12" style="max-width:260px">
+<button id="pz" aria-pressed="false">Anhalten</button><button id="rs">Zurücksetzen</button></div>
+</div>
+
+<div class="card info" id="info"></div>
+
+<div class="card"><h2>Vergleich aller Fälle</h2>
+<div class="row" style="margin-bottom:8px"><button id="cmp" class="pri">Je 4000 Zerfälle berechnen</button></div>
+<div class="tw"><table><thead><tr><th>Strahlung</th><th>Quelle außen: Energie im Körper</th><th>außen: bewertete Dosis</th><th>Quelle innen: Energie im Körper</th><th>innen: bewertete Dosis</th></tr></thead><tbody id="tb"></tbody></table></div>
+<p class="note">Angaben je Zerfall in MeV (Energie) bzw. MeV mal Strahlungs-Wichtungsfaktor (bewertete Dosis: Alpha ×20, Beta ×1, Gamma ×1). Der Schutz oben wirkt nur bei Quelle außen. Vereinfachtes zweidimensionales Modell. Typische Energien: Alpha 5 MeV, Beta im Mittel 0,5 MeV, Gamma 1 MeV.</p></div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const cv=$('cv'),g=cv.getContext('2d');const W=820,H=440;
+function setup(c,w,h){const r=window.devicePixelRatio||1;c.width=w*r;c.height=h*r;c.getContext('2d').setTransform(r,0,0,r,0,0)}setup(cv,W,H);
+const dark=()=>matchMedia('(prefers-color-scheme: dark)').matches;
+const C={};function colors(){const s=getComputedStyle(document.documentElement);['ink','mut','line','panel','bg'].forEach(k=>C[k]=s.getPropertyValue('--'+k).trim())}
+colors();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',colors);
+
+const CXB=500,CYB=225,RX=200,RY=140,S1=12;
+const RAD={a:{n:'Alpha',col:'#d9482b',E:5,w:20,sp:260},b:{n:'Beta',col:'#2a6fd6',E:.5,w:1,sp:700},g:{n:'Gamma',col:'#2f9e44',E:1,w:1,sp:1400}};
+const SRC_OUT=[CXB-RX-5*S1,CYB],SRC_IN=[430,205];
+const inside=(x,y)=>((x-CXB)/RX)**2+((y-CYB)/RY)**2<=1;
+let sel='a',loc='out',shield='n',rate=12,run=true,tracks=[],dmg=[],N=0,Eacc=0,Hacc=0,acc=0;
+
+function ray(x,y,th,max){const dx=Math.cos(th),dy=Math.sin(th);for(let d=0;d<max;d+=1)if(inside(x+dx*d,y+dy*d))return d;return -1}
+function exitD(x,y,th){const dx=Math.cos(th),dy=Math.sin(th);let d=0;while(d<900&&inside(x+dx*d,y+dy*d))d+=1;return d}
+function emit(t,l,sh){const R=RAD[t],src=l==='out'?SRC_OUT:[SRC_IN[0]+(Math.random()-.5)*26,SRC_IN[1]+(Math.random()-.5)*26];
+const th=Math.random()*6.2832,dx=Math.cos(th),dy=Math.sin(th);let x=src[0],y=src[1];const pts=[[x,y]],dep=[];let E=0;
+if(l==='in'){
+ if(t==='a'){dep.push([x,y,R.E]);pts.push([x+dx*3,y+dy*3]);E=R.E}
+ else if(t==='b'){const L=2+Math.random()*5;for(let i=1;i<=6;i++){dep.push([x+dx*L*i/6,y+dy*L*i/6,R.E/6])}pts.push([x+dx*L,y+dy*L]);E=R.E}
+ else{let e=R.E,ang=th;for(let k=0;k<8&&e>.15*R.E;k++){const s=-168*Math.log(1-Math.random()),ed=exitD(x,y,ang);
+   if(s>=ed){x+=Math.cos(ang)*(ed+300);y+=Math.sin(ang)*(ed+300);pts.push([x,y]);e=0;break}
+   x+=Math.cos(ang)*s;y+=Math.sin(ang)*s;pts.push([x,y]);const d=k>=7||e*.7<.15*R.E?e:e*.3;dep.push([x,y,d]);E+=d;e-=d;ang+=(Math.random()-.5)*2.4}
+   if(e>0&&dep.length&&pts.length<2)pts.push([x,y])}
+}else{
+ const d0=ray(x,y,th,700);
+ if(t==='a'){const rng=48;if(d0<0||d0>rng){pts.push([x+dx*rng,y+dy*rng])}else pts.push([x+dx*d0,y+dy*d0])}
+ else if(t==='b'){if(d0<0){pts.push([x+dx*500,y+dy*500])}else{
+   const stop=sh==='p'||(sh==='c'&&Math.random()<.45);
+   if(stop)pts.push([x+dx*d0,y+dy*d0]);else{const L=2+Math.random()*5,px=x+dx*d0,py=y+dy*d0;pts.push([px,py]);for(let i=1;i<=6;i++)dep.push([px+dx*L*i/6,py+dy*L*i/6,R.E/6]);pts.push([px+dx*L,py+dy*L]);E=R.E}}}
+ else{if(d0<0){pts.push([x+dx*500,y+dy*500])}else if(sh==='p'&&Math.random()<.03){pts.push([x+dx*d0,y+dy*d0])}else{
+   x+=dx*d0;y+=dy*d0;pts.push([x,y]);let e=R.E,ang=th;
+   for(let k=0;k<8;k++){const s=-168*Math.log(1-Math.random()),ed=exitD(x,y,ang);
+    if(s>=ed){x+=Math.cos(ang)*(ed+300);y+=Math.sin(ang)*(ed+300);pts.push([x,y]);break}
+    x+=Math.cos(ang)*s;y+=Math.sin(ang)*s;pts.push([x,y]);const last=k>=7||e*.7<.15*R.E,d=last?e:e*.3;dep.push([x,y,d]);E+=d;e-=d;if(last)break;ang+=(Math.random()-.5)*2.4}}}
+}
+return{pts,dep,E,H:E*R.w}}
+
+function spawn(){const r=emit(sel,loc,shield);N++;Eacc+=r.E;Hacc+=r.H;
+let len=0;const cum=[0];for(let i=1;i<r.pts.length;i++){len+=Math.hypot(r.pts[i][0]-r.pts[i-1][0],r.pts[i][1]-r.pts[i-1][1]);cum.push(len)}
+tracks.push({t:sel,pts:r.pts,cum,len,dep:r.dep,age:0,done:false,w:RAD[sel].w});
+if(tracks.length>90)tracks.shift()}
+function posAt(tr,d){const p=tr.pts,c=tr.cum;if(d>=tr.len)return p[p.length-1];for(let i=1;i<p.length;i++)if(d<=c[i]){const f=(d-c[i-1])/((c[i]-c[i-1])||1);return[p[i-1][0]+(p[i][0]-p[i-1][0])*f,p[i-1][1]+(p[i][1]-p[i-1][1])*f]}return p[p.length-1]}
+function step(dt){acc+=dt*rate;while(acc>=1){acc--;spawn()}
+for(const tr of tracks){tr.age+=dt;const hd=tr.age*RAD[tr.t].sp;if(!tr.done&&hd>=tr.len){tr.done=true;for(const d of tr.dep){dmg.push({x:d[0],y:d[1],w:Math.min(3,d[2]*tr.w/5)});}if(dmg.length>2500)dmg.splice(0,dmg.length-2500)}}
+tracks=tracks.filter(t=>t.age*RAD[t.t].sp<t.len+RAD[t.t].sp*.8)}
+
+function draw(){const d=dark();g.clearRect(0,0,W,H);
+// Körper
+g.fillStyle=d?'#5a4038':'#f0cdbd';g.strokeStyle=d?'#c89a8a':'#c98f78';g.lineWidth=2;g.beginPath();g.ellipse(CXB,CYB,RX,RY,0,0,7);g.fill();g.stroke();
+g.strokeStyle=d?'#8a6258':'#b87a64';g.lineWidth=7;g.beginPath();g.ellipse(CXB,CYB,RX-3,RY-3,0,0,7);g.stroke();
+g.strokeStyle=C.mut;g.lineWidth=1;g.setLineDash([3,3]);g.beginPath();g.ellipse(CXB,CYB,RX+2,RY+2,0,0,7);g.stroke();g.setLineDash([]);
+g.fillStyle=d?'#44525f':'#c9d8e6';g.strokeStyle=d?'#7f93a6':'#8fa7bf';g.lineWidth=1.5;
+[[435,200],[565,200]].forEach(([x,y])=>{g.beginPath();g.ellipse(x,y,60,82,0,0,7);g.fill();g.stroke()});
+g.fillStyle=d?'#7a3b3b':'#d77a7a';g.beginPath();g.ellipse(CXB,238,34,40,.3,0,7);g.fill();
+g.fillStyle=d?'#cfc9b8':'#efe7cf';g.strokeStyle=d?'#999':'#bcb08a';g.beginPath();g.ellipse(CXB,335,26,22,0,0,7);g.fill();g.stroke();
+g.fillStyle=C.ink;g.font='13px system-ui,sans-serif';g.textAlign='center';g.fillText('Lunge',435,138);g.fillText('Lunge',565,138);g.fillText('Herz',CXB,290);g.textAlign='left';g.fillText('Wirbelsäule',CXB+34,340);g.textAlign='center';
+g.fillText('Haut (außen abgestorbene Hornschicht)',CXB,CYB-RY-10);
+// Schutz
+if(loc==='out'&&shield!=='n'){g.strokeStyle=shield==='p'?'#556270':'#8e7bb8';g.lineWidth=shield==='p'?7:4;g.beginPath();g.ellipse(CXB,CYB,RX+8,RY+8,0,Math.PI*.72,Math.PI*1.28);g.stroke();g.fillStyle=C.ink;g.fillText(shield==='p'?'Bleischürze':'Kleidung',CXB-RX-52,CYB-RY*.78)}
+// Schäden
+for(const q of dmg){g.fillStyle='rgba(224,60,40,.5)';g.beginPath();g.arc(q.x,q.y,1.6+q.w*1.6,0,7);g.fill()}
+// Quelle
+const s=loc==='out'?SRC_OUT:SRC_IN;g.fillStyle='#f5c518';g.strokeStyle='#222';g.lineWidth=1.5;g.beginPath();g.arc(s[0],s[1],loc==='out'?9:7,0,7);g.fill();g.stroke();
+g.fillStyle=C.ink;g.textAlign='center';g.fillText('Quelle',s[0],s[1]+(loc==='out'?28:-14));
+// Teilchen
+for(const tr of tracks){const R=RAD[tr.t],hd=Math.min(tr.len,tr.age*R.sp),fade=tr.age*R.sp>tr.len?Math.max(0,1-(tr.age*R.sp-tr.len)/(R.sp*.8)):1;
+g.globalAlpha=.85*fade;g.strokeStyle=R.col;g.lineWidth=tr.t==='a'?3.5:2;if(tr.t==='g')g.setLineDash([6,5]);
+g.beginPath();g.moveTo(tr.pts[0][0],tr.pts[0][1]);for(let i=1;i<tr.pts.length;i++){if(tr.cum[i]<=hd)g.lineTo(tr.pts[i][0],tr.pts[i][1]);else{const p=posAt(tr,hd);g.lineTo(p[0],p[1]);break}}g.stroke();g.setLineDash([]);
+if(hd<tr.len){const p=posAt(tr,hd);g.fillStyle=R.col;g.beginPath();g.arc(p[0],p[1],tr.t==='a'?5:3.2,0,7);g.fill()}g.globalAlpha=1}
+// Maßstab
+g.fillStyle=C.mut;g.textAlign='left';g.font='12px system-ui,sans-serif';g.strokeStyle=C.mut;g.lineWidth=2;g.beginPath();g.moveTo(24,H-24);g.lineTo(24+S1*5,H-24);g.stroke();g.fillText('5 cm',24,H-30);
+g.fillText('Alpha-Reichweite in Luft: ca. 4 cm, im Gewebe: unter 0,1 mm. Beta im Gewebe: einige mm. Gamma: Halbwertsdicke im Gewebe ca. 10 cm.',24,18)}
+
+function stat(){$('rn').textContent=N;$('re').textContent=N?(Eacc/N).toFixed(2).replace('.',',')+' MeV':'–';$('rh').textContent=N?(Hacc/N).toFixed(2).replace('.',',')+' MeV':'–'}
+function msgs(){const m={
+'a-out':'Alpha von außen: Die Teilchen kommen nur wenige Zentimeter weit durch die Luft und werden von Kleidung oder der obersten toten Hautschicht gestoppt. Es gelangt keine Energie in lebendes Gewebe.',
+'b-out':'Beta von außen: Die Elektronen dringen einige Millimeter ein und schädigen vor allem die Haut. Kleidung hält einen Teil zurück, eine Bleischürze alle.',
+'g-out':'Gamma von außen: Die Strahlung durchdringt den ganzen Körper. Das meiste fliegt hindurch. Die Bleischürze (0,5 mm) bringt bei dieser Gammaenergie so gut wie nichts. Sie schützt gegen Röntgenstrahlung.',
+'a-in':'Alpha im Körper: Das Teilchen gibt seine gesamte Energie auf winzigem Raum ab. Viele Ionisationen dicht beieinander, Zellen werden stark geschädigt. Wegen der hohen Ionisationsdichte wird die Dosis mit dem Faktor 20 bewertet. Deshalb ist eingeatmetes oder verschlucktes Alpha-Material so gefährlich.',
+'b-in':'Beta im Körper: Die Energie bleibt im Gewebe in der Nähe der Quelle, einige Millimeter weit. Gefährlich, aber weniger dicht ionisierend als Alpha.',
+'g-in':'Gamma im Körper: Der größte Teil der Strahlung verlässt den Körper wieder. Pro Zerfall bleibt deshalb nur ein Teil der Energie im Gewebe.'};
+$('msg').textContent=m[sel+'-'+loc];
+$('info').innerHTML='<h2>Was bedeuten die Messgrößen?</h2><p><b>Energiedosis</b> in Gray (Gy): aufgenommene Energie je Kilogramm Gewebe. Dieselbe Energiedosis kann unterschiedlich schädlich sein.</p><p><b>Äquivalentdosis</b> in Sievert (Sv): Energiedosis mal Strahlungs-Wichtungsfaktor. Alpha hat den Faktor 20, Beta und Gamma haben den Faktor 1. Das Modell zeigt das als „bewertete Dosis“.</p><p><b>Strahlenschäden:</b> Ionisierende Strahlung kann die DNA in Zellen beschädigen. Meist repariert die Zelle den Schaden. Selten entstehen bleibende Schäden, die Jahre später zu Krebs führen können (stochastische Wirkung). Bei sehr hohen Dosen in kurzer Zeit sterben viele Zellen gleichzeitig, es kommt zur Strahlenkrankheit (deterministische Wirkung).</p>'}
+function pressed(b,k,v){b.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset[k]===v)))}
+function clearRun(){tracks=[];dmg=[];N=0;Eacc=0;Hacc=0;stat()}
+$('rad').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;sel=b.dataset.r;pressed($('rad'),'r',sel);clearRun();msgs()});
+$('loc').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;loc=b.dataset.l;pressed($('loc'),'l',loc);$('shg').style.opacity=loc==='out'?1:.45;clearRun();msgs()});
+$('sh').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;shield=b.dataset.s;pressed($('sh'),'s',shield);clearRun()});
+$('sr').addEventListener('input',e=>{rate=+e.target.value;$('or').textContent=rate});
+$('pz').addEventListener('click',e=>{run=!run;e.target.textContent=run?'Anhalten':'Fortsetzen';e.target.setAttribute('aria-pressed',String(!run))});
+$('rs').addEventListener('click',clearRun);
+$('cmp').addEventListener('click',()=>{const n=4000,rows=[];let best=0;const res={};
+for(const t of'abg')for(const l of['out','in']){let E=0,H=0;for(let i=0;i<n;i++){const r=emit(t,l,shield);E+=r.E;H+=r.H}res[t+l]=[E/n,H/n];best=Math.max(best,H/n)}
+const f=v=>v.toFixed(2).replace('.',',');
+for(const t of'abg'){const o=res[t+'out'],i=res[t+'in'];rows.push('<tr><td class="ph">'+RAD[t].n+'</td><td>'+f(o[0])+'</td><td class="'+(o[1]===best?'hi':'')+'">'+f(o[1])+'</td><td>'+f(i[0])+'</td><td class="'+(i[1]===best?'hi':'')+'">'+f(i[1])+'</td></tr>')}
+$('tb').innerHTML=rows.join('')});
+$('or').textContent=rate;stat();msgs();
+let last=performance.now(),sa=0;function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(run)step(dt);draw();sa+=dt;if(sa>.2){sa=0;stat()}requestAnimationFrame(frame)}requestAnimationFrame(frame);
+</script>
+</body>
+</html>

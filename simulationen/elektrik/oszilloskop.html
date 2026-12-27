@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Analoges Oszilloskop</title>
+<meta name="kategorie" content="Elektrizitätslehre">
+<meta name="klasse" content="10">
+<meta name="beschreibung" content="Wie funktioniert ein analoges Oszilloskop? Jeder Knopf wird erklärt: Helligkeit, Schärfe, Volt pro Kästchen, Zeit pro Kästchen, Trigger. Mit Fehlersuche und Messaufgaben.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef1f4;--panel:#fff;--ink:#1b2530;--mut:#5b6773;--line:#d3dae1;--acc:#1f5fbf;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#141a21;--panel:#1c242d;--ink:#e6ebf0;--mut:#9aa7b4;--line:#33404c;--acc:#6aa4ff;color-scheme:dark}}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;line-height:1.2;margin:4px 0 6px}
+h2{font-size:1.05rem;margin:0 0 6px}
+.lead{color:var(--mut);margin:0 0 12px;max-width:64ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+@media(max-width:760px){.stage{grid-template-columns:1fr}}
+canvas{display:block;width:100%;height:auto}
+.note{color:var(--mut);font-size:.85rem;margin:6px 0 0}
+.ctrl{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:760px){.ctrl{grid-template-columns:repeat(3,1fr)}}
+.grp>b{display:block;margin-bottom:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+/* Bedienelemente: Schaltflächen wirken wie Tasten, Auswahllisten wie Eingabefelder mit Pfeil */
+:root{--btn:#7d8a98;--accT:#fff}
+@media (prefers-color-scheme:dark){:root{--btn:#71808f;--accT:#0d1620}}
+button,select{font:inherit;color:var(--ink);min-height:44px;cursor:pointer}
+button{background:var(--panel);border:1px solid var(--btn);border-bottom-width:3px;border-radius:10px;padding:6px 16px;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.15);transition:transform .06s,background .15s}
+button:hover:not(:disabled):not([aria-pressed="true"]):not(.pri){background:var(--bg)}
+button:active:not(:disabled){transform:translateY(2px);border-bottom-width:1px;box-shadow:none}
+button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink);border-bottom-width:1px;transform:translateY(2px);box-shadow:inset 0 2px 5px rgba(0,0,0,.45)}
+button.pri,button.pri[aria-pressed="true"]{background:var(--acc,#1f5fbf);color:var(--accT);border-color:var(--acc,#1f5fbf);border-bottom-color:rgba(0,0,0,.4);font-weight:700}
+button.pri:hover:not(:disabled){filter:brightness(1.1);background:var(--acc,#1f5fbf)}
+button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+select{-webkit-appearance:none;appearance:none;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%23586573' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 13px center;border:1px solid var(--btn);border-radius:6px;padding:6px 40px 6px 12px;box-shadow:inset 0 1px 3px rgba(0,0,0,.15);max-width:100%}
+@media (prefers-color-scheme:dark){select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%239aa7b4' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:block;font-size:.95rem;margin-top:8px}
+label output{color:var(--mut);margin-left:6px}
+input[type=range]{width:100%;min-height:32px;accent-color:var(--acc)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem;min-width:420px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:700}
+.info p{margin:0 0 6px;max-width:72ch}
+.big{font-size:1.6rem;font-weight:800;line-height:1.2}
+
+:root{--gY:#2a6fd6;--gX:#2f9e44;--gT:#d97b1a;--gS:#6b7785;--gG:#8e44ad;--ok:#2f9e44;--bad:#d9482b}
+@media (prefers-color-scheme:dark){:root{--gY:#6aa4ff;--gX:#58c46f;--gT:#f0a04b;--gS:#a3afbb;--gG:#c08be0;--ok:#58c46f;--bad:#ff7a5c}}
+.scr{background:#0b1410;border:10px solid #3a424b;border-radius:18px;box-shadow:inset 0 0 14px #000;padding:0;line-height:0}
+.scr canvas{border-radius:6px}
+.exp{border:2px solid var(--gc,var(--line));border-radius:12px;padding:12px 14px;background:var(--bg)}
+.exp h2{margin:0 0 2px;font-size:1.15rem;color:var(--gc,var(--ink))}
+.exp .gr{display:inline-block;border-radius:999px;background:var(--gc,var(--mut));color:#fff;font-size:.78rem;font-weight:700;padding:1px 10px;margin-bottom:6px}
+.exp dl{margin:6px 0 0}
+.exp dt{font-weight:700;margin-top:8px;font-size:.92rem;color:var(--mut)}
+.exp dd{margin:0}
+.exp .mk{margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--panel);border:1px dashed var(--gc,var(--line));font-weight:700}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:12px}
+.gcn{display:flex;flex-wrap:wrap;justify-content:space-around;gap:0 8px}
+.gcn>.kn,.gcn>.sw{flex:0 1 210px}
+.gb{border:2px solid var(--gc);border-radius:14px;padding:10px 10px 12px;background:var(--bg)}
+.gb h3{margin:0;font-size:1.05rem;color:var(--gc)}
+.gb small{display:block;color:var(--mut);margin-bottom:8px}
+.kn{display:flex;flex-direction:column;align-items:center;margin:8px 0 12px}
+.kn .kl{text-align:center;line-height:1.2;margin-bottom:2px}
+.kn .kl small{margin:0;font-size:.74rem}
+.kc{display:flex;align-items:center;gap:8px}
+.kc button{min-width:44px;padding:4px 0;font-size:1.3rem;line-height:1}
+.kc svg{width:104px;height:104px;touch-action:none;cursor:grab;border-radius:50%}
+.kc svg:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.kv{font-weight:800;margin-top:2px;min-height:1.5em;text-align:center}
+.kn.sel .kl b{background:var(--gc);color:#fff;border-radius:6px;padding:0 6px}
+.sw{display:flex;flex-direction:column;align-items:center;margin:8px 0 12px}
+.sw .kl{text-align:center;line-height:1.2;margin-bottom:4px}
+.sw .kl small{margin:0;font-size:.74rem}
+.sw.sel .kl b{background:var(--gc);color:#fff;border-radius:6px;padding:0 6px}
+.sw .row{justify-content:center}
+.lock{opacity:.5;pointer-events:none}
+.chk{list-style:none;margin:0;padding:0}
+.chk li{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.chk .i{flex:0 0 26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff}
+.chk .y .i{background:var(--ok)}.chk .n .i{background:var(--bad)}
+.chk button{min-height:34px;padding:2px 10px;font-size:.85rem}
+.sc{display:flex;flex-wrap:wrap;gap:8px}
+.sc button{text-align:left;min-height:44px}
+#ms{font-weight:700;min-height:2.6em;margin:8px 0}
+#ms.good{color:var(--ok)}
+.fm{background:var(--bg);border-radius:10px;padding:8px 12px;margin:8px 0}
+.fm div{margin:2px 0}
+input[type=text],input[type=number]{font:inherit;min-height:44px;width:7.5em;padding:4px 10px;border:1px solid var(--btn);border-radius:6px;background:var(--panel);color:var(--ink);box-shadow:inset 0 1px 3px rgba(0,0,0,.15)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+.tb td:first-child,.tb th:first-child{white-space:nowrap}
+.cg{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.ans{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:8px 0}
+.ans label{margin:0}
+#fb{font-weight:700;min-height:1.5em}
+</style>
+</head>
+<body>
+<main>
+<h1>Analoges Oszilloskop</h1>
+<p class="lead">Ein Oszilloskop zeigt, wie sich eine Spannung mit der Zeit ändert. Tippe auf einen Knopf oder drehe daran: Im Kasten neben dem Bildschirm steht, wofür der Knopf da ist und was auf dem Bildschirm passiert.</p>
+
+<div class="card stage" id="top">
+<div>
+<div class="scr"><canvas id="sc" role="img" aria-label="Bildschirm des Oszilloskops mit Kästchen und der grünen Messkurve"></canvas></div>
+<div class="row" style="margin-top:10px"><button id="slow" aria-pressed="false">Zeitlupe: Strahl wandert</button><button id="meas" aria-pressed="false">Kästchen zählen</button></div>
+<p class="note" id="rd"></p>
+</div>
+<div class="exp" id="exp"></div>
+</div>
+
+<div class="card"><h2>Die Knöpfe des Oszilloskops</h2>
+<p class="note" style="margin:0 0 10px">Drehen: Knopf mit dem Finger oder der Maus ziehen, oder die Tasten − und + benutzen. Jede Farbe gehört zu einem Bereich. Tippst du auf einen Knopf, erscheint seine Erklärung oben.</p>
+<div class="groups" id="groups"></div></div>
+
+<div class="card"><h2>Bild-Check: Ist das Bild gut eingestellt?</h2>
+<p class="note" style="margin:0 0 6px">Ein gutes Bild erfüllt alle sieben Punkte. Bei einem roten Punkt zeigt dir der Knopf daneben, was du einstellen musst.</p>
+<ul class="chk" id="chk"></ul></div>
+
+<div class="card"><h2>Fehlersuche: Das Bild ist schlecht. Welcher Knopf hilft?</h2>
+<p class="note" style="margin:0 0 8px">Wähle ein Fehlerbild. Das Oszilloskop wird absichtlich verstellt. Finde den richtigen Knopf, bis alle Punkte im Bild-Check grün sind.</p>
+<div class="sc" id="sc2"></div>
+<p id="ms" aria-live="polite"></p>
+<div class="row"><button id="tip">Tipp anzeigen</button><button id="home">Alles zurücksetzen</button></div></div>
+
+<div class="card"><h2>Messen: Spannung und Frequenz bestimmen</h2>
+<div class="two"><div>
+<p style="margin:0 0 6px">Die Signalquelle erzeugt ein unbekanntes Signal. Stelle das Oszilloskop so ein, dass du gut ablesen kannst, und zähle die Kästchen (der Knopf „Kästchen zählen“ hilft dabei).</p>
+<div class="row"><button id="newm" class="pri">Unbekanntes Signal erzeugen</button><button id="endm">Messaufgabe beenden</button></div>
+<div class="ans"><label for="aU">Spitze-Spitze-Spannung U<sub>ss</sub> in V<br><input id="aU" type="text" inputmode="decimal" autocomplete="off"></label>
+<label for="aF">Frequenz f in Hz<br><input id="aF" type="text" inputmode="decimal" autocomplete="off"></label>
+<button id="chkm">Prüfen</button><button id="sol">Lösung zeigen</button></div>
+<div id="fb" aria-live="polite"></div></div>
+<div class="fm"><b>So rechnest du</b>
+<div><b>Spannung:</b> U<sub>ss</sub> = Kästchen (senkrecht) × VOLT/DIV</div>
+<div><b>Periodendauer:</b> T = Kästchen (waagerecht) × ZEIT/DIV</div>
+<div><b>Frequenz:</b> f = 1 / T</div>
+<div id="calc" style="margin-top:6px;color:var(--mut)"></div></div></div></div>
+
+<details class="card" open><summary style="cursor:pointer;font-weight:700;font-size:1.05rem">So entsteht das Bild: Blick in die Röhre</summary>
+<p class="note">Im Oszilloskop sitzt eine Braunsche Röhre. Elektronen fliegen auf den Leuchtschirm und lassen ihn aufleuchten. Zwei Plattenpaare lenken den Strahl ab: Die Y-Platten nach oben und unten (Messspannung), die X-Platten nach links und rechts (gleichmäßig in der Zeit). Alles ist stark verlangsamt dargestellt.</p>
+<canvas id="tb" role="img" aria-label="Schema der Braunschen Röhre mit Kathode, Platten und Schirm"></canvas></details>
+
+<div class="card tw"><h2>Alle Knöpfe auf einen Blick</h2>
+<table class="tb"><thead><tr><th>Knopf</th><th>Wofür?</th><th>Merksatz</th></tr></thead><tbody id="tbl"></tbody></table></div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const nf=(v,d)=>(+v).toLocaleString('de-DE',{maximumFractionDigits:d==null?2:d});
+// ---------- Zustand ----------
+const BASE={int:60,foc:55,vdiv:1,ypos:0,cpl:'DC',tdiv:.5,xpos:0,trg:true,lvl:0,slope:'+',form:'sin',freq:500,amp:2,off:0};
+const S=Object.assign({},BASE);
+let sel='vdiv',unk=null,mission=null,solved=false,slowOn=false,measOn=false;
+const FOPT=55;
+// ---------- Knöpfe ----------
+const rng=(a,b,s)=>{const r=[];for(let v=a;v<=b+1e-9;v+=s)r.push(Math.round(v*100)/100);return r};
+const volt=v=>v<1?nf(v*1000,0)+' mV':nf(v)+' V';
+const KN={
+int:{g:'S',l:'HELLIGKEIT',e:'INTENSITY',vals:rng(0,100,10),f:v=>v+' %'},
+foc:{g:'S',l:'SCHÄRFE',e:'FOCUS',vals:rng(0,100,5),f:v=>v+' %'},
+vdiv:{g:'Y',l:'VOLT/DIV',e:'Spannung pro Kästchen',vals:[.05,.1,.2,.5,1,2,5],f:v=>volt(v)+'/DIV'},
+ypos:{g:'Y',l:'Y-POS',e:'Bild hoch / runter',vals:rng(-4,4,.5),f:v=>(v>0?'+':'')+nf(v)+' Kästchen'},
+tdiv:{g:'X',l:'ZEIT/DIV',e:'Zeit pro Kästchen',vals:[.05,.1,.2,.5,1,2,5,10,20],f:v=>v<1?nf(v*1000,0)+' µs/DIV':nf(v)+' ms/DIV'},
+xpos:{g:'X',l:'X-POS',e:'Bild links / rechts',vals:rng(-3,3,.5),f:v=>(v>0?'+':'')+nf(v)+' Kästchen'},
+lvl:{g:'T',l:'PEGEL',e:'LEVEL',vals:rng(-4,4,.5),f:v=>{const x=v*S.vdiv;return x===0?'0 V':(x>0?'+':'−')+(Math.abs(x)<1?nf(Math.abs(x)*1000,0)+' mV':nf(Math.abs(x))+' V')}},
+freq:{g:'G',l:'FREQUENZ',e:'f',vals:[50,100,200,250,400,500,800,1000,1250,2000,4000,8000],f:v=>v>=1000?nf(v/1000)+' kHz':v+' Hz'},
+amp:{g:'G',l:'AMPLITUDE',e:'Û (Spitzenwert)',vals:[.2,.5,1,1.5,2,2.5,3,4,5],f:v=>nf(v)+' V'},
+off:{g:'G',l:'OFFSET',e:'Gleichspannung',vals:[-2,-1,0,1,2],f:v=>(v>0?'+':'')+nf(v)+' V'}
+};
+const SW={
+cpl:{g:'Y',l:'KOPPLUNG',e:'Eingang',opts:[['DC','DC'],['AC','AC'],['GND','GND']]},
+trg:{g:'T',l:'TRIGGER',e:'Bild festhalten',opts:[[true,'Ein'],[false,'Aus']]},
+slope:{g:'T',l:'FLANKE',e:'SLOPE',opts:[['+','steigend ↗'],['-','fallend ↘']]},
+form:{g:'G',l:'KURVENFORM',e:'Signalart',opts:[['sin','Sinus'],['sq','Rechteck'],['tri','Dreieck']]}
+};
+const GRP=[
+{id:'S',n:'Strahl',s:'Aussehen der Linie',c:['int','foc']},
+{id:'Y',n:'Y: senkrecht',s:'Hier geht es um die Spannung',c:['vdiv','ypos','cpl']},
+{id:'X',n:'X: waagerecht',s:'Hier geht es um die Zeit',c:['tdiv','xpos']},
+{id:'T',n:'Trigger',s:'Hält das Bild fest',c:['trg','lvl','slope']},
+{id:'G',n:'Signalquelle',s:'Funktionsgenerator (liefert das Signal)',c:['form','freq','amp','off']}];
+const GCOL={S:'var(--gS)',Y:'var(--gY)',X:'var(--gX)',T:'var(--gT)',G:'var(--gG)'};
+const NAME={};for(const k in KN)NAME[k]=KN[k].l;for(const k in SW)NAME[k]=SW[k].l;
+NAME.int='HELLIGKEIT';NAME.lvl='TRIGGER-PEGEL';NAME.trg='TRIGGER Ein/Aus';
+const EXP={
+int:{k:'Stellt ein, wie hell die Linie leuchtet. Wie ein Dimmer.',w:'In der Röhre heizt eine Glühkathode Elektronen heraus. Ein Gitter (Wehnelt-Zylinder) lässt mehr oder weniger davon durch. Mehr Elektronen auf dem Schirm bedeuten eine hellere Linie.',p:'Drehe ganz nach links: Die Linie verschwindet. Drehe stark nach rechts: Die Linie wird dick und verwaschen.',m:'Nichts zu sehen? Zuerst die Helligkeit prüfen.'},
+foc:{k:'Macht die Linie dünn und scharf.',w:'Geladene Ringe in der Röhre bündeln die Elektronen wie eine Linse. Ist die Bündelung falsch, trifft ein breiter Fleck den Schirm.',p:'Drehe zu beiden Seiten und sieh zu, wie die Linie verschwimmt. Stelle sie dann so dünn wie möglich ein.',m:'Linie verschwommen? Schärfe nachstellen.'},
+vdiv:{k:'Sagt, wie viel Spannung ein Kästchen in senkrechter Richtung bedeutet.',w:'Das Signal wird verstärkt oder abgeschwächt, bevor es die Y-Platten erreicht. Kleiner Wert: Wenige Volt reichen für ein Kästchen, das Bild wird höher. Großer Wert: Das Bild wird flacher.',p:'Stelle 5 V/DIV ein: Das Signal wird flach. Stelle 0,1 V/DIV ein: Es ragt aus dem Bildschirm. Das Signal selbst ändert sich dabei nicht, nur der Maßstab.',m:'Spannung = Kästchen × V/DIV. Kleiner Wert = größeres Bild. Bild zu klein? V/DIV verkleinern.'},
+ypos:{k:'Schiebt das ganze Bild nach oben oder unten.',w:'Eine kleine zusätzliche Spannung verschiebt den Strahl. Das Signal bleibt gleich, nur die Lage ändert sich. Der kleine Pfeil „0 V“ am linken Rand zeigt, wo die Nulllinie liegt.',p:'Schiebe das Bild nach oben, bis ein Teil nicht mehr zu sehen ist. Folge dem Pfeil „0 V“.',m:'Y-POS verschiebt nur. Die Größe bleibt gleich.'},
+cpl:{k:'Legt fest, was vom Signal ins Oszilloskop gelangt.',w:'DC: das ganze Signal, auch die Gleichspannung (Offset). AC: nur der schwankende Teil, die Gleichspannung wird herausgefiltert. GND: Der Eingang ist mit Erde verbunden, du siehst nur die Nulllinie (0 V).',p:'Stelle beim Generator einen Offset von +2 V ein. In DC sitzt das Signal höher, in AC liegt es wieder mittig. Mit GND findest du die Nulllinie.',m:'GND = Nulllinie anschauen. AC = Gleichspannung ausblenden.'},
+tdiv:{k:'Sagt, wie viel Zeit ein Kästchen in waagerechter Richtung bedeutet.',w:'Eine Sägezahnspannung an den X-Platten zieht den Strahl gleichmäßig von links nach rechts. Mit diesem Knopf stellst du ein, wie schnell das geht. Schnell (kleiner Wert): Du siehst nur ein kurzes Stück des Signals, es wird breit gezogen. Langsam (großer Wert): Du siehst viele Wellen, sie rücken eng zusammen.',p:'Stelle 0,05 ms/DIV ein, dann 20 ms/DIV. Zähle jeweils, wie viele Wellen auf den Bildschirm passen.',m:'Zeit = Kästchen × ZEIT/DIV. Zu viele Wellen: Wert verkleinern. Zu wenige: vergrößern.'},
+xpos:{k:'Schiebt das Bild nach links oder rechts.',w:'Wie Y-POS, nur waagerecht. Das Signal ändert sich nicht.',p:'Schiebe das Bild nach rechts und wieder zurück.',m:'X-POS verschiebt nur. Der Maßstab bleibt gleich.'},
+trg:{k:'Lässt jede Linie an derselben Stelle des Signals beginnen. Dann steht das Bild still.',w:'Ohne Trigger startet der Strahl bei jedem Durchlauf an einer anderen Stelle des Signals. Die Linien liegen versetzt übereinander, das Bild wandert und wirkt verwaschen. Mit Trigger wartet das Gerät, bis das Signal einen bestimmten Wert (Pegel) erreicht, und startet erst dann.',p:'Schalte den Trigger aus und wieder ein. Achte darauf, ob das Bild wandert.',m:'Bild wandert? Trigger einschalten.'},
+lvl:{k:'Die Spannung, bei der das Gerät den Strahl starten lässt. Auf dem Bildschirm ist sie als orangefarbener Pfeil „T“ zu sehen.',w:'Der Strahl startet erst, wenn das Signal diese Spannung erreicht. Liegt der Pegel außerhalb des Signals (höher als der höchste oder tiefer als der tiefste Wert), gibt es keinen Startpunkt und das Bild wandert wieder.',p:'Schiebe den Pegel über den höchsten Punkt des Signals und sieh, was passiert. Stelle ihn dann in die Mitte des Signals.',m:'Der Pegel muss zwischen dem tiefsten und höchsten Wert des Signals liegen.'},
+slope:{k:'Legt fest, ob der Strahl beim Ansteigen oder beim Abfallen des Signals startet.',w:'Steigend: Start, wenn das Signal den Pegel nach oben überschreitet. Fallend: Start, wenn es ihn nach unten durchläuft. Dadurch beginnt das Bild an einer anderen Stelle der Kurve.',p:'Wechsle die Flanke und sieh, wo die Kurve am linken Rand beginnt.',m:'Steigend ↗ = Start beim Anstieg. Fallend ↘ = Start beim Abfall.'},
+form:{k:'Wählt, welche Form das Signal der Signalquelle hat.',w:'Sinus ist eine gleichmäßige Welle, Rechteck springt zwischen zwei Werten, Dreieck steigt und fällt geradlinig.',p:'Wechsle die Form. Welche Form erkennst du von Netzspannung?',m:'Die Signalquelle ist nicht Teil des Oszilloskops. Sie liefert das, was gemessen wird.'},
+freq:{k:'Wie oft sich das Signal in einer Sekunde wiederholt (Einheit Hertz).',w:'Hohe Frequenz bedeutet: kurze Periodendauer T. Es gilt f = 1 / T.',p:'Verdopple die Frequenz. Wie ändert sich die Breite einer Welle auf dem Bildschirm?',m:'f = 1 / T. Doppelte Frequenz = halbe Periodendauer.'},
+amp:{k:'Wie weit das Signal nach oben und unten ausschlägt (Spitzenwert Û).',w:'Die Spitze-Spitze-Spannung ist doppelt so groß: U<sub>ss</sub> = 2 · Û.',p:'Verdopple die Amplitude. Wie ändert sich die Höhe des Bildes?',m:'Uss = 2 · Û.'},
+off:{k:'Eine Gleichspannung, die zum Signal addiert wird. Das ganze Signal sitzt höher oder tiefer.',w:'Bei DC-Kopplung siehst du den Offset als Verschiebung. Bei AC-Kopplung wird er herausgefiltert.',p:'Stelle +2 V ein und wechsle zwischen DC und AC.',m:'DC zeigt alles, AC blendet den Offset aus.'}
+};
+// ---------- Bauteile aufbauen ----------
+const knobEls={},swEls={};
+const ang=(i,n)=>-135+270*(n>1?i/(n-1):0);
+function knobSvg(id){const K=KN[id],n=K.vals.length;let t='';
+for(let i=0;i<n;i++){const a=(ang(i,n)-90)*Math.PI/180;t+='<line x1="'+(50+41*Math.cos(a)).toFixed(1)+'" y1="'+(50+41*Math.sin(a)).toFixed(1)+'" x2="'+(50+47*Math.cos(a)).toFixed(1)+'" y2="'+(50+47*Math.sin(a)).toFixed(1)+'" stroke="var(--mut)" stroke-width="2" stroke-linecap="round"/>'}
+return '<svg viewBox="0 0 100 100" tabindex="0" role="slider" aria-label="'+K.l+'">'+t+'<circle class="bd" cx="50" cy="50" r="34" fill="var(--panel)" stroke="var(--btn)" stroke-width="3"/><circle cx="50" cy="50" r="27" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><g class="pt"><line x1="50" y1="50" x2="50" y2="20" stroke="'+GCOL[K.g]+'" stroke-width="6" stroke-linecap="round"/></g><circle cx="50" cy="50" r="5" fill="var(--btn)"/></svg>'}
+function build(){
+$('groups').innerHTML=GRP.map(g=>'<div class="gb" style="--gc:'+GCOL[g.id]+'"><h3>'+g.n+'</h3><small>'+g.s+'</small><div class="gcn" id="gc_'+g.id+'"></div></div>').join('');
+for(const g of GRP){const box=$('gc_'+g.id);
+ for(const id of g.c){
+  if(KN[id]){const K=KN[id],d=document.createElement('div');d.className='kn';d.dataset.id=id;d.style.setProperty('--gc',GCOL[K.g]);
+   d.innerHTML='<div class="kl"><b>'+K.l+'</b><br><small>'+K.e+'</small></div><div class="kc"><button class="km" aria-label="'+K.l+' kleiner">−</button>'+knobSvg(id)+'<button class="kp" aria-label="'+K.l+' größer">+</button></div><output class="kv"></output>';
+   box.appendChild(d);knobEls[id]=d;
+   const svg=d.querySelector('svg');let acc=0,drag=false,lx=0,ly=0;
+   d.querySelector('.km').addEventListener('click',()=>{select(id);step(id,-1)});d.querySelector('.kp').addEventListener('click',()=>{select(id);step(id,1)});
+   svg.addEventListener('pointerdown',e=>{drag=true;acc=0;lx=e.clientX;ly=e.clientY;svg.setPointerCapture(e.pointerId);select(id)});
+   svg.addEventListener('pointermove',e=>{if(!drag)return;acc+=(e.clientX-lx)-(e.clientY-ly);lx=e.clientX;ly=e.clientY;while(acc>=16){acc-=16;step(id,1)}while(acc<=-16){acc+=16;step(id,-1)}});
+   for(const ev of['pointerup','pointercancel'])svg.addEventListener(ev,()=>{drag=false});
+   svg.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowUp'){step(id,1);e.preventDefault()}if(e.key==='ArrowLeft'||e.key==='ArrowDown'){step(id,-1);e.preventDefault()}});
+  }else{const W=SW[id],d=document.createElement('div');d.className='sw';d.dataset.id=id;d.style.setProperty('--gc',GCOL[W.g]);
+   d.innerHTML='<div class="kl"><b>'+W.l+'</b><br><small>'+W.e+'</small></div><div class="row">'+W.opts.map(o=>'<button data-v="'+o[0]+'" aria-pressed="false">'+o[1]+'</button>').join('')+'</div>';
+   box.appendChild(d);swEls[id]=d;
+   d.addEventListener('click',e=>{const b=e.target.closest('[data-v]');select(id);if(!b)return;const v=b.dataset.v;S[id]=(id==='trg')?v==='true':v;refresh()});
+  }}}
+}
+function step(id,dir){const K=KN[id];let i=K.vals.indexOf(S[id]);if(i<0)i=0;i=Math.max(0,Math.min(K.vals.length-1,i+dir));if(K.vals[i]!==S[id]){S[id]=K.vals[i];refresh()}}
+function select(id){sel=id;renderExp();for(const k in knobEls)knobEls[k].classList.toggle('sel',k===id);for(const k in swEls)swEls[k].classList.toggle('sel',k===id)}
+function lockedGen(){return !!(unk||mission)}
+function refresh(){
+for(const id in KN){const K=KN[id],d=knobEls[id],i=Math.max(0,K.vals.indexOf(S[id]));d.querySelector('.pt').setAttribute('transform','rotate('+ang(i,K.vals.length)+' 50 50)');
+ const hid=K.g==='G'&&unk;d.querySelector('output').textContent=hid?'?':K.f(S[id]);d.querySelector('svg').setAttribute('aria-valuetext',hid?'verdeckt':K.f(S[id]));d.classList.toggle('lock',K.g==='G'&&lockedGen());}
+for(const id in SW){const d=swEls[id];d.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(String(S[id])===b.dataset.v)));if(SW[id].g==='G')d.classList.toggle('lock',lockedGen())}
+$('rd').innerHTML='<span class="cg" style="background:var(--gY)"></span>1 Kästchen senkrecht = <b>'+volt(S.vdiv)+'</b> &nbsp; <span class="cg" style="background:var(--gX)"></span>1 Kästchen waagerecht = <b>'+(S.tdiv<1?nf(S.tdiv*1000,0)+' µs':nf(S.tdiv)+' ms')+'</b>';
+doChecks();calc()}
+function renderExp(){const E=EXP[sel],g=(KN[sel]||SW[sel]).g,gn=GRP.find(x=>x.id===g).n,box=$('exp');
+box.style.setProperty('--gc',GCOL[g]);
+box.innerHTML='<span class="gr">'+gn+'</span><h2>'+NAME[sel]+'</h2><p style="margin:0;font-weight:600">'+E.k+'</p><dl><dt>Was passiert?</dt><dd>'+E.w+'</dd><dt>Probiere aus</dt><dd>'+E.p+'</dd></dl><div class="mk">Merke: '+E.m+'</div>'}
+function fillTable(){$('tbl').innerHTML=Object.keys(EXP).map(id=>{const g=(KN[id]||SW[id]).g;return '<tr><td><span class="cg" style="background:'+GCOL[g]+'"></span><b>'+NAME[id]+'</b></td><td>'+EXP[id].k+'</td><td>'+EXP[id].m+'</td></tr>'}).join('')}
+
+// ---------- Signal ----------
+const sigU=(t)=>{if(S.cpl==='GND')return 0;const ph=((t*S.freq)%1+1)%1;let u;
+if(S.form==='sin')u=Math.sin(6.283185307*ph);else if(S.form==='sq')u=ph<.5?1:-1;else u=ph<.25?4*ph:ph<.75?2-4*ph:4*ph-4;
+return S.amp*u+(S.cpl==='AC'?0:S.off)};
+function findTrig(){if(!S.trg||S.cpl==='GND')return null;const P=1/S.freq,N=720,L=S.lvl*S.vdiv;let prev=sigU(0);
+for(let k=1;k<=N;k++){const t=k*P/N,v=sigU(t);
+ if(S.slope==='+'?(prev<L&&v>=L):(prev>L&&v<=L)){const f=(v-prev)?(L-prev)/(v-prev):0;return t-P/N*(1-f)}
+ prev=v}
+return null}
+const ext=()=>{if(S.cpl==='GND')return[0,0];const o=S.cpl==='AC'?0:S.off;return[o-S.amp,o+S.amp]};
+// ---------- Schirm ----------
+const sc=$('sc'),g=sc.getContext('2d'),U=64,W=640,H=512;
+function setup(c,w,h){const r=Math.min(2,window.devicePixelRatio||1);c.width=w*r;c.height=h*r;c.getContext('2d').setTransform(r,0,0,r,0,0)}
+setup(sc,W,H);
+const yPx=d=>H/2-d*U;
+function grid(){g.fillStyle='#0b1410';g.fillRect(0,0,W,H);g.strokeStyle='rgba(120,200,150,.28)';g.lineWidth=1;g.beginPath();
+for(let i=0;i<=10;i++){g.moveTo(i*U+.5,0);g.lineTo(i*U+.5,H)}for(let j=0;j<=8;j++){g.moveTo(0,j*U+.5);g.lineTo(W,j*U+.5)}g.stroke();
+g.strokeStyle='rgba(150,230,180,.55)';g.beginPath();g.moveTo(W/2+.5,0);g.lineTo(W/2+.5,H);g.moveTo(0,H/2+.5);g.lineTo(W,H/2+.5);
+for(let i=0;i<=50;i++){const x=i*U/5,y=H/2;g.moveTo(x,y-4);g.lineTo(x,y+4)}for(let j=0;j<=40;j++){const y=j*U/5,x=W/2;g.moveTo(x-4,y);g.lineTo(x+4,y)}g.stroke()}
+let t0s=0,drift=0,sw=0,slowT0=0,lastStable=false,bandMode=false;
+function trace(t0,alpha,upTo){const blur=Math.abs(S.foc-FOPT)/4,I=S.int/100;if(S.int<5)return;
+const a=alpha*Math.pow(I,.8)*(1/(1+blur/5));const per=10*S.tdiv*1e-3*S.freq;
+g.save();g.beginPath();g.rect(0,0,upTo==null?W:upTo,H);g.clip();
+const col='93,255,160';
+const draw=(lw,al)=>{g.strokeStyle='rgba('+col+','+al+')';g.lineWidth=lw;g.lineJoin='round';g.lineCap='round';g.beginPath();
+ if(per>30){const[mn,mx]=ext(),y1=yPx(S.ypos+mx/S.vdiv),y2=yPx(S.ypos+mn/S.vdiv);g.moveTo(0,y1);g.lineTo(W,y1);g.moveTo(0,y2);g.lineTo(W,y2);g.stroke();
+  g.fillStyle='rgba('+col+','+al*.45+')';g.fillRect(0,Math.min(y1,y2),W,Math.abs(y2-y1)||lw)}
+ else{const N=2560;for(let i=0;i<=N;i++){const xd=i/N*10,u=sigU(t0+xd*S.tdiv*1e-3),x=(xd+S.xpos)*U,y=yPx(S.ypos+u/S.vdiv);i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}};
+g.shadowColor='rgba('+col+',.9)';g.shadowBlur=6+blur*1.5+(S.int>85?(S.int-85)*1.2:0);
+draw(2.6+blur*1.1+(S.int>85?(S.int-85)/6:0),Math.min(1,a*.3));g.shadowBlur=0;draw(1.7+blur*.3,Math.min(1,a));g.restore()}
+function drawScreen(dt){grid();
+const tr=findTrig(),stable=tr!=null;lastStable=stable;const P=1/S.freq;
+drift+=dt*P*.9;
+if(slowOn){const pos=Math.min(1,sw);if(sw<=dt*1.2)slowT0=stable?tr:drift;const t0=stable?tr:slowT0;
+ trace(t0,1,pos*W);
+ if(S.int>=5&&pos>0&&pos<1){const xd=pos*10,u=sigU(t0+xd*S.tdiv*1e-3),x=(xd+S.xpos)*U,y=yPx(S.ypos+u/S.vdiv);const r=g.createRadialGradient(x,y,0,x,y,16);r.addColorStop(0,'rgba(230,255,240,.95)');r.addColorStop(.3,'rgba(93,255,160,.7)');r.addColorStop(1,'rgba(93,255,160,0)');g.fillStyle=r;g.fillRect(x-16,y-16,32,32)}}
+else if(stable)trace(tr,1);
+else{const K=[1,.5,.28,.14];K.slice().reverse().forEach((a,i)=>{const k=K.length-1-i;trace(drift-k*P*.05,a*.9)})}
+overlay(tr)}
+function arrow(x1,y1,x2,y2,col,w){g.strokeStyle=g.fillStyle=col;g.lineWidth=w||3;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();const a=Math.atan2(y2-y1,x2-x1);g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-11*Math.cos(a-.4),y2-11*Math.sin(a-.4));g.lineTo(x2-11*Math.cos(a+.4),y2-11*Math.sin(a+.4));g.closePath();g.fill()}
+function tx(t,x,y,col,al,sz){g.font='bold '+(sz||15)+'px system-ui,sans-serif';g.textAlign=al||'center';const w=g.measureText(t).width;g.fillStyle='rgba(8,20,14,.85)';const bx=al==='left'?x-4:al==='right'?x-w-4:x-w/2-4;g.fillRect(bx,y-16,w+8,22);g.fillStyle=col;g.fillText(t,x,y)}
+const CG={Y:'#6aa4ff',X:'#58c46f',T:'#f0a04b',S:'#c3ccd6',G:'#c08be0'};
+function overlay(tr){
+// Nulllinie
+const y0=yPx(S.ypos);g.fillStyle='#4de1ff';g.beginPath();g.moveTo(2,y0-8);g.lineTo(18,y0);g.lineTo(2,y0+8);g.closePath();g.fill();
+if(S.cpl==='GND'||sel==='ypos'||sel==='cpl'){tx('0 V',24,Math.max(18,Math.min(H-8,y0+5)),'#4de1ff','left',13)}
+// Trigger
+const gt=S.trg||sel==='lvl'||sel==='trg'||sel==='slope';
+if(gt){const y=yPx(S.ypos+S.lvl);g.fillStyle=CG.T;g.beginPath();g.moveTo(W-2,y-9);g.lineTo(W-20,y);g.lineTo(W-2,y+9);g.closePath();g.fill();tx('T',W-30,Math.max(18,Math.min(H-6,y+5)),CG.T,'right',13);
+ if(sel==='lvl'||sel==='trg'||sel==='slope'){g.save();g.setLineDash([6,6]);g.strokeStyle=CG.T;g.lineWidth=1.5;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();g.restore();
+  if(sel==='slope'||sel==='trg')tx(S.slope==='+'?'Start beim Anstieg ↗':'Start beim Abfall ↘',W/2,Math.max(24,Math.min(H-10,y-10)),CG.T,'center',14);
+  else tx('Trigger-Pegel',W/2,Math.max(24,Math.min(H-10,y-10)),CG.T,'center',14)}}
+// Erklär-Pfeile
+if(sel==='vdiv'){const x=W-34-U*0,yc=H/2;arrow(x,yc,x,yc-U,CG.Y,4);arrow(x,yc-U,x,yc,CG.Y,4);tx('1 Kästchen = '+volt(S.vdiv),x-12,yc-U/2+5,CG.Y,'right',15)}
+if(sel==='tdiv'){const y=H-34,x=W/2-U*2;arrow(x,y,x+U,y,CG.X,4);arrow(x+U,y,x,y,CG.X,4);tx('1 Kästchen = '+(S.tdiv<1?nf(S.tdiv*1000,0)+' µs':nf(S.tdiv)+' ms'),x+U+12,y+5,CG.X,'left',15)}
+if(sel==='ypos'){arrow(60,H/2-12,60,H/2-80,CG.Y,4);arrow(60,H/2+12,60,H/2+80,CG.Y,4);tx('rauf / runter',70,H/2+100,CG.Y,'left',14)}
+if(sel==='xpos'){arrow(W/2-12,H-70,W/2-90,H-70,CG.X,4);arrow(W/2+12,H-70,W/2+90,H-70,CG.X,4);tx('links / rechts',W/2,H-90,CG.X,'center',14)}
+if(sel==='int'||sel==='foc'){tx(sel==='int'?'Helligkeit: '+S.int+' %':'Schärfe: so dünn wie möglich einstellen',W/2,28,CG.S,'center',14)}
+if(S.int<5)tx('Strahl ist ganz abgedunkelt',W/2,H/2-30,CG.S,'center',17);
+if(!lastStable&&(S.trg||S.cpl==='GND')&&S.int>=5&&S.cpl!=='GND')tx('Kein Startpunkt: Pegel liegt außerhalb des Signals',W/2,H-16,CG.T,'center',14);
+else if(!S.trg&&S.int>=5&&S.cpl!=='GND')tx('Trigger aus: Bild wandert',W/2,H-16,CG.T,'center',14);
+// Messhilfe
+if(measOn&&S.cpl!=='GND'&&S.int>=5){const[mn,mx]=ext(),ud=(mx-mn)/S.vdiv,Td=1/S.freq/(S.tdiv*1e-3);
+ if(ud>0){const x=W-60,ya=yPx(S.ypos+mx/S.vdiv),yb=yPx(S.ypos+mn/S.vdiv);g.save();g.beginPath();g.rect(0,0,W,H);g.clip();arrow(x,(ya+yb)/2,x,ya,'#ffe066',2.5);arrow(x,(ya+yb)/2,x,yb,'#ffe066',2.5);
+  tx(nf(ud,1)+' Kästchen',x-8,(ya+yb)/2+5,'#ffe066','right',15);g.restore()}
+ if(Td<=10&&lastStable){const x1=S.xpos*U,x2=x1+Td*U,ym=Math.max(26,Math.min(H-40,yPx(S.ypos+(ext()[1])/S.vdiv)-26));
+  g.save();g.setLineDash([4,4]);g.strokeStyle='#ffe066';g.lineWidth=1;g.beginPath();g.moveTo(x1,ym);g.lineTo(x1,H/2);g.moveTo(x2,ym);g.lineTo(x2,H/2);g.stroke();g.restore();
+  arrow((x1+x2)/2,ym,x1,ym,'#ffe066',2.5);arrow((x1+x2)/2,ym,x2,ym,'#ffe066',2.5);tx(nf(Td,1)+' Kästchen = 1 Periode',Math.max(95,Math.min(W-95,(x1+x2)/2)),ym-6,'#ffe066','center',14)}}}
+// ---------- Röhre ----------
+const tb=$('tb'),h=tb.getContext('2d'),TW=720,TH=525;setup(tb,TW,TH);
+function ink(){return getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#222'}
+function mut(){return getComputedStyle(document.documentElement).getPropertyValue('--mut').trim()||'#666'}
+function tl(t,x,y,c,al,sz){h.font=(sz||13)+'px system-ui,sans-serif';h.textAlign=al||'center';h.fillStyle=c;h.fillText(t,x,y)}
+function drawTube(tm){const I=ink(),M=mut(),line=getComputedStyle(document.documentElement).getPropertyValue('--line').trim();
+h.clearRect(0,0,TW,TH);
+const t0=lastStable?findTrig():(slowT0||drift),tdv=S.tdiv*1e-3,u=sigU(t0+sw*10*tdv),yd=Math.max(-5,Math.min(5,S.ypos+u/S.vdiv)),cy=145,yS=cy-yd*22;
+// Glaskolben
+h.lineWidth=2;h.strokeStyle=M;h.fillStyle='rgba(120,160,190,.10)';h.beginPath();h.moveTo(30,cy-26);h.lineTo(330,cy-26);h.lineTo(630,cy-125);h.lineTo(630,cy+125);h.lineTo(330,cy+26);h.lineTo(30,cy+26);h.closePath();h.fill();h.stroke();
+h.fillStyle='rgba(93,255,160,.16)';h.fillRect(626,cy-125,8,250);
+// Kathode, Wehnelt, Fokus, Anode (nummeriert, Legende links unten)
+h.strokeStyle=I;h.lineWidth=2.5;h.beginPath();h.moveTo(52,cy-9);h.lineTo(62,cy+9);h.lineTo(72,cy-9);h.stroke();
+h.strokeStyle=GCOL_JS('S');h.lineWidth=3;h.beginPath();h.moveTo(92,cy-16);h.lineTo(92,cy-5);h.moveTo(92,cy+5);h.lineTo(92,cy+16);h.stroke();
+for(const x of[140,172]){h.beginPath();h.moveTo(x,cy-18);h.lineTo(x,cy-8);h.moveTo(x,cy+8);h.lineTo(x,cy+18);h.stroke()}
+h.strokeStyle=M;h.beginPath();h.moveTo(214,cy-20);h.lineTo(214,cy-8);h.moveTo(214,cy+8);h.lineTo(214,cy+20);h.stroke();
+[[62,'1'],[92,'2'],[156,'3'],[214,'4']].forEach(([x,n])=>{h.fillStyle=I;h.beginPath();h.arc(x,cy-44,10,0,7);h.fill();tl(n,x,cy-39,getComputedStyle(document.documentElement).getPropertyValue('--panel').trim()||'#fff','center',13)});
+[['1  Glühkathode: sendet Elektronen aus',I],['2  Wehnelt-Zylinder = HELLIGKEIT',GCOL_JS('S')],['3  Fokus-Ringe = SCHÄRFE',GCOL_JS('S')],['4  Anode: beschleunigt die Elektronen',I]].forEach(([t,c],i)=>tl(t,24,cy+54+i*17,c,'left',12));
+// Y-Platten
+const sp=u>0.02?1:u<-.02?-1:0,cTop=sp>0?'#d9482b':sp<0?'#2a6fd6':M,cBot=sp>0?'#2a6fd6':sp<0?'#d9482b':M;
+h.lineWidth=6;h.lineCap='round';h.strokeStyle=cTop;h.beginPath();h.moveTo(270,cy-22);h.lineTo(340,cy-22);h.stroke();h.strokeStyle=cBot;h.beginPath();h.moveTo(270,cy+22);h.lineTo(340,cy+22);h.stroke();
+tl(sp>0?'+':sp<0?'−':'',305,cy-30,cTop,'center',16);tl(sp>0?'−':sp<0?'+':'',305,cy+42,cBot,'center',16);
+tl('Y-Platten',346,cy-62,GCOL_JS('Y'),'right',13);tl('lenken nach oben/unten',346,cy-48,GCOL_JS('Y'),'right',11);
+// X-Platten (von der Seite gezeigt als gestrichelt)
+h.setLineDash([4,4]);h.strokeStyle=GCOL_JS('X');h.lineWidth=2;h.strokeRect(372,cy-18,60,36);h.setLineDash([]);tl('X-Platten',366,cy-62,GCOL_JS('X'),'left',13);tl('lenken nach links/rechts',366,cy-48,GCOL_JS('X'),'left',11);tl('(zeigen aus dem Bild heraus)',402,cy+38,GCOL_JS('X'),'center',11);
+// Strahl
+const m=(yS-cy)/(640-305),pos=x=>x<=270?cy:x<=340?cy+m*35*Math.pow((x-270)/70,2)*1:(cy+m*35)+m*(x-340);
+const vis=S.int>=5,Ia=Math.pow(S.int/100,.8);
+if(vis){h.strokeStyle='rgba(93,255,160,'+(.55*Ia)+')';h.lineWidth=2.5;h.beginPath();h.moveTo(72,cy);for(let x=72;x<=630;x+=6)h.lineTo(x,pos(x));h.lineTo(630,pos(630));h.stroke();
+ const n=26;h.fillStyle='rgba(180,255,210,'+(.9*Ia)+')';for(let i=0;i<n;i++){const s=((i/n+tm*.5)%1),x=72+s*558;h.beginPath();h.arc(x,pos(x),2.6,0,7);h.fill()}
+ const r=h.createRadialGradient(630,yS,0,630,yS,16);r.addColorStop(0,'rgba(230,255,240,'+Ia+')');r.addColorStop(1,'rgba(93,255,160,0)');h.fillStyle=r;h.fillRect(614,yS-16,32,32)}
+tl('Leuchtschirm',628,14,I,'right',12);tl('Elektronen sind negativ: Sie werden zur positiven Platte gezogen.',24,cy+128,M,'left',12);
+// Mini-Plots
+const py=300,ph=160,pw=210,xs=[20,255,490];
+const names=['Y-Spannung (Messsignal)','X-Spannung (Sägezahn)','So entsteht das Bild'],cols=[GCOL_JS('Y'),GCOL_JS('X'),I];
+for(let k=0;k<3;k++){const x0=xs[k];h.strokeStyle=line;h.lineWidth=1.5;h.strokeRect(x0,py,pw,ph);tl(names[k],x0+pw/2,py-8,cols[k],'center',13);
+ h.strokeStyle=line;h.lineWidth=1;h.beginPath();h.moveTo(x0,py+ph/2);h.lineTo(x0+pw,py+ph/2);h.stroke()}
+// Y(t)
+h.lineWidth=2;h.strokeStyle=GCOL_JS('Y');h.beginPath();for(let i=0;i<=200;i++){const xd=i/200,v=Math.max(-4,Math.min(4,S.ypos+sigU(t0+xd*10*tdv)/S.vdiv));const x=xs[0]+xd*pw,y=py+ph/2-v*ph/8.4;i?h.lineTo(x,y):h.moveTo(x,y)}h.stroke();
+// X(t)
+h.strokeStyle=GCOL_JS('X');h.beginPath();h.moveTo(xs[1],py+ph-10);h.lineTo(xs[1]+pw,py+10);h.lineTo(xs[1]+pw,py+ph-10);h.stroke();
+tl('Strahl wandert',xs[1]+pw/2-34,py+ph-16,M,'center',11);tl('schnell zurück',xs[1]+pw-30,py+ph-16,M,'center',11);
+// Bild
+h.lineWidth=2;h.strokeStyle='#2fae6a';h.beginPath();const lim=Math.min(1,sw);for(let i=0;i<=200*lim;i++){const xd=i/200,v=Math.max(-4,Math.min(4,S.ypos+sigU(t0+xd*10*tdv)/S.vdiv));const x=xs[2]+Math.max(0,Math.min(1,(xd*10+S.xpos)/10))*pw,y=py+ph/2-v*ph/8.4;i?h.lineTo(x,y):h.moveTo(x,y)}h.stroke();
+// Zeitmarke
+const cx1=xs[0]+Math.min(1,sw)*pw,cx2=xs[1]+Math.min(1,sw)*pw;h.setLineDash([4,4]);h.strokeStyle=M;h.lineWidth=1;for(const[cx,k]of[[cx1,0],[cx2,1]]){h.beginPath();h.moveTo(cx,py);h.lineTo(cx,py+ph);h.stroke()}h.setLineDash([]);
+const my=py+ph/2-Math.max(-4,Math.min(4,yd))*ph/8.4;h.fillStyle=GCOL_JS('Y');h.beginPath();h.arc(cx1,my,5,0,7);h.fill();
+h.fillStyle=GCOL_JS('X');h.beginPath();h.arc(cx2,py+ph-10-Math.min(1,sw)*(ph-20),5,0,7);h.fill();
+const bx=xs[2]+Math.max(0,Math.min(1,(Math.min(1,sw)*10+S.xpos)/10))*pw;h.fillStyle=I;h.beginPath();h.arc(bx,my,5,0,7);h.fill();
+tl('Y-Wert × X-Wert = Punkt auf dem Schirm',360,py+ph+34,M,'center',13)}
+function GCOL_JS(k){return getComputedStyle(document.documentElement).getPropertyValue({S:'--gS',Y:'--gY',X:'--gX',T:'--gT',G:'--gG'}[k]).trim()}
+// ---------- Bild-Check ----------
+let CK=[];
+function doChecks(){const[mn,mx]=ext(),ymax=S.ypos+mx/S.vdiv,ymin=S.ypos+mn/S.vdiv,uss=(mx-mn)/S.vdiv,per=10*S.tdiv*1e-3*S.freq,stable=findTrig()!=null;
+CK=[{ok:S.int>=20,t:'Der Strahl ist hell genug',k:'int'},
+{ok:Math.abs(S.foc-FOPT)<=10,t:'Die Linie ist dünn und scharf',k:'foc'},
+{ok:S.cpl!=='GND'&&uss>=2,t:'Das Signal ist mindestens 2 Kästchen hoch',k:S.cpl==='GND'?'cpl':'vdiv'},
+{ok:ymax<=3.9&&ymin>=-3.9,t:'Das Signal passt ganz auf den Bildschirm',k:uss>7.5?'vdiv':'ypos'},
+{ok:per>=1.5&&per<=6,t:'Es sind etwa 2 bis 5 Wellen zu sehen (jetzt: '+(per>=30?'über 30':nf(per,1))+')',k:'tdiv'},
+{ok:stable,t:'Das Bild steht still',k:S.trg?'lvl':'trg'},
+{ok:Math.abs(S.xpos)<=1.5,t:'Das Bild ist nicht zur Seite verschoben',k:'xpos'}];
+$('chk').innerHTML=CK.map((c,i)=>'<li class="'+(c.ok?'y':'n')+'"><span class="i" aria-hidden="true">'+(c.ok?'✓':'✗')+'</span><span style="flex:1 1 220px">'+c.t+'</span>'+(c.ok?'':'<button data-k="'+c.k+'">Knopf: '+NAME[c.k]+'</button>')+'</li>').join('');
+if(mission&&!solved&&CK.every(c=>c.ok)){solved=true;$('ms').className='good';$('ms').textContent='Geschafft! Das richtige Werkzeug war: '+NAME[mission.fix]+'. '+mission.after}}
+$('chk').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){select(b.dataset.k);$('top').scrollIntoView({behavior:'smooth',block:'start'})}});
+// ---------- Fehlersuche ----------
+const SCEN=[
+{t:'Ich sehe gar nichts.',set:{int:0},fix:'int',after:'Die Helligkeit war ganz heruntergedreht.'},
+{t:'Die Linie ist breit und verschwommen.',set:{foc:5},fix:'foc',after:'Mit der Schärfe wird die Linie dünn.'},
+{t:'Nur eine fast flache Linie.',set:{vdiv:5,amp:.5},fix:'vdiv',after:'Ein kleinerer Wert bei VOLT/DIV vergrößert das Bild.'},
+{t:'Das Bild ist oben und unten abgeschnitten.',set:{vdiv:.1},fix:'vdiv',after:'Ein größerer Wert bei VOLT/DIV verkleinert das Bild.'},
+{t:'Das Bild sitzt zu weit oben.',set:{ypos:3.5},fix:'ypos',after:'Y-POS schiebt das Bild nach unten.'},
+{t:'Die Wellen sind eng zusammengequetscht.',set:{tdiv:10},fix:'tdiv',after:'Ein kleinerer Wert bei ZEIT/DIV zieht das Bild auseinander.'},
+{t:'Man sieht nur ein kleines Stück einer Welle.',set:{tdiv:.05},fix:'tdiv',after:'Ein größerer Wert bei ZEIT/DIV zeigt mehr vom Signal.'},
+{t:'Das Bild wandert und wackelt.',set:{trg:false},fix:'trg',after:'Mit Trigger startet jede Linie an derselben Stelle.'},
+{t:'Der Trigger ist an, aber das Bild wandert trotzdem.',set:{lvl:3.5},fix:'lvl',after:'Der Pegel muss innerhalb des Signals liegen.'},
+{t:'Nur eine gerade Linie in der Mitte.',set:{cpl:'GND'},fix:'cpl',after:'GND zeigt nur die Nulllinie, DC zeigt das Signal.'},
+{t:'Das Bild ist nach rechts verschoben.',set:{xpos:3},fix:'xpos',after:'X-POS schiebt das Bild zurück.'}];
+$('sc2').innerHTML=SCEN.map((s,i)=>'<button data-i="'+i+'">'+s.t+'</button>').join('');
+$('sc2').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const s=SCEN[+b.dataset.i];endUnk(true);Object.assign(S,BASE,s.set);mission=s;solved=false;$('ms').className='';$('ms').textContent='Fehlerbild: „'+s.t+'“ Welcher Knopf hilft? Schau in den Bild-Check.';refresh();$('top').scrollIntoView({behavior:'smooth',block:'start'})});
+$('tip').addEventListener('click',()=>{if(!mission){$('ms').textContent='Wähle zuerst ein Fehlerbild.';return}const g=GRP.find(x=>x.id===(KN[mission.fix]||SW[mission.fix]).g);select(mission.fix);$('ms').className='';$('ms').textContent='Tipp: Schau im Bereich „'+g.n+'“. Der Knopf heißt '+NAME[mission.fix]+'.'});
+$('home').addEventListener('click',()=>{endUnk(true);mission=null;solved=false;Object.assign(S,BASE);$('ms').className='';$('ms').textContent='';refresh()});
+// ---------- Messaufgabe ----------
+function pick(a){return a[Math.random()*a.length|0]}
+function endUnk(keepScope){if(unk){unk=null;$('fb').textContent='';$('aU').value=$('aF').value=''}refresh()}
+$('newm').addEventListener('click',()=>{mission=null;solved=false;$('ms').textContent='';$('ms').className='';const f=pick([100,200,250,400,500,800,1000,1250,2000,4000]),A=pick([.5,1,1.5,2.5,3,4]),form=pick(['sin','sq','tri']);
+Object.assign(S,BASE,{freq:f,amp:A,form,off:0});unk={f,uss:2*A};$('aU').value=$('aF').value='';$('fb').className='';$('fb').textContent='Stelle das Oszilloskop so ein, dass du gut ablesen kannst. Dann trage deine Werte ein.';refresh()});
+$('endm').addEventListener('click',()=>{endUnk();$('fb').textContent=''});
+const num=s=>parseFloat(String(s).replace(',','.'));
+$('chkm').addEventListener('click',()=>{if(!unk){$('fb').textContent='Erzeuge zuerst ein unbekanntes Signal.';return}const u=num($('aU').value),f=num($('aF').value);if(isNaN(u)||isNaN(f)){$('fb').textContent='Trage beide Werte als Zahl ein.';return}
+const okU=Math.abs(u-unk.uss)<=.1*unk.uss+.01,okF=Math.abs(f-unk.f)<=.08*unk.f;
+$('fb').style.color=okU&&okF?'var(--ok)':'var(--bad)';
+$('fb').textContent=okU&&okF?'Richtig! Beide Werte stimmen.':(okU?'Die Spannung stimmt. Die Frequenz noch nicht: Lies die Periodendauer T ab und rechne f = 1 / T.':okF?'Die Frequenz stimmt. Die Spannung noch nicht: Zähle die Kästchen von der tiefsten bis zur höchsten Stelle und multipliziere mit VOLT/DIV.':'Noch nicht ganz. Zähle die Kästchen genau und multipliziere mit dem eingestellten Wert.')});
+$('sol').addEventListener('click',()=>{if(!unk)return;$('fb').style.color='var(--mut)';$('fb').textContent='Lösung: Uss = '+nf(unk.uss)+' V, f = '+nf(unk.f)+' Hz (T = '+nf(1000/unk.f)+' ms).'});
+function calc(){const[mn,mx]=ext(),ud=(mx-mn)/S.vdiv,Td=1/S.freq/(S.tdiv*1e-3);
+if(unk||S.cpl==='GND'){$('calc').textContent=unk?'Rechne selbst: Zähle die Kästchen und setze in die Formeln ein.':'';return}
+$('calc').innerHTML='Aktuelles Bild: U<sub>ss</sub> = '+nf(ud,1)+' Kästchen × '+volt(S.vdiv)+' = <b>'+nf(2*S.amp)+' V</b><br>T = '+nf(Td,1)+' Kästchen × '+(S.tdiv<1?nf(S.tdiv*1000,0)+' µs':nf(S.tdiv)+' ms')+' = <b>'+nf(1000/S.freq)+' ms</b>, f = 1 / T = <b>'+nf(S.freq)+' Hz</b>'}
+// ---------- Schalter ----------
+$('slow').addEventListener('click',e=>{slowOn=!slowOn;e.currentTarget.setAttribute('aria-pressed',String(slowOn));sw=0});
+$('meas').addEventListener('click',e=>{measOn=!measOn;e.currentTarget.setAttribute('aria-pressed',String(measOn))});
+// ---------- Schleife ----------
+let last=performance.now(),ck=0,tm=0;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tm+=dt;sw+=dt/3.6;if(sw>1.2)sw=0;
+drawScreen(dt);drawTube(tm);ck+=dt;if(ck>.3){ck=0;doChecks()}requestAnimationFrame(frame)}
+build();fillTable();select('vdiv');refresh();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
