@@ -70,7 +70,9 @@ input[type=url],input[type=password],input[type=text]{font:inherit;min-height:44
 <div id="kmsg" class="msg" hidden></div>
 <div class="kf"><label>Adresse der YOURLS-API<input id="kapi" type="url" inputmode="url" placeholder="https://kurz.example.de/yourls-api.php" autocomplete="off"></label>
 <label>Signatur (geheim, nur dieses Gerät)<input id="ksig" type="password" autocomplete="off"></label>
-<label>Vorsilbe der Kürzel<input id="kpre" type="text" placeholder="pd-" autocomplete="off"></label></div>
+<label>Vorsilbe der Kürzel<input id="kpre" type="text" placeholder="pd-" autocomplete="off"></label>
+<label>Gültig für … Tage (leer = unbefristet)<input id="kdays" type="number" min="1" max="3650" inputmode="numeric" placeholder="unbefristet"></label></div>
+<p class="sub">Ein Ablauf braucht das YOURLS-Plugin „Expiry“. Nach Ablauf leitet der Kurzlink automatisch auf den normalen Link um, funktioniert also weiter, nur nicht mehr verkürzt. Die Frist gilt für die Kurzlinks, die du danach anlegst oder mit „Neu prüfen“ erneuerst.</p>
 <div class="row" style="margin:8px 0"><button id="ktest">Verbindung testen</button><button class="pri" id="kall">Alle fehlenden Kurzlinks anlegen</button><button id="kclr">Zugangsdaten von diesem Gerät löschen</button></div>
 <p class="sub">Der Server muss Anfragen von dieser Seite zulassen. Das Anlegen läuft über eine Skriptanfrage (JSONP) und braucht kein CORS. Die Seite muss über HTTPS erreichbar sein, wenn auch dein YOURLS über HTTPS läuft.</p>
 <div id="klist"></div>
@@ -104,11 +106,13 @@ let kc=PD.kurzCfg();kc.links=kc.links||{};
 const kHave=t=>PD.kurz(t.key);
 function kSaveCfg(){PD.saveKurzCfg(kc)}
 function kNote(t,ok){const m=$('kmsg');m.textContent=t;m.className='msg'+(ok?' ok':'');m.hidden=!t}
-function kCfg(){kc.api=$('kapi').value.trim();kc.sig=$('ksig').value.trim();kc.prefix=$('kpre').value.trim()||'pd-';kSaveCfg();return {api:kc.api,sig:kc.sig,prefix:kc.prefix}}
+function kCfg(){kc.api=$('kapi').value.trim();kc.sig=$('ksig').value.trim();kc.prefix=$('kpre').value.trim()||'pd-';kc.tage=Math.max(0,Math.min(3650,parseInt($('kdays').value,10)||0));kSaveCfg();return {api:kc.api,sig:kc.sig,prefix:kc.prefix}}
 function kRender(){
- $('kapi').value=kc.api||'';$('ksig').value=kc.sig||'';$('kpre').value=kc.prefix||'pd-';
- $('klist').innerHTML=KT.map(t=>{const u=kHave(t);return '<div class="kl"><b>'+esc(t.titel)+'</b>'+(u?'<code>'+esc(u)+'</code>':'<span class="mut">noch kein Kurzlink</span>')+'<button data-k="'+esc(t.key)+'">'+(u?'Neu prüfen':'Anlegen')+'</button>'+(kc.links[t.key]?'<button data-x="'+esc(t.key)+'" aria-label="Kurzlink von diesem Gerät entfernen">×</button>':'')+'</div>'}).join('')}
-async function kMake(t,cfg){const u=await PD.kurzErzeugen(cfg,t.key,kUrl(t),PD.kw(cfg,t.key),t.titel);kc.links[t.key]=u;kSaveCfg();return u}
+ $('kapi').value=kc.api||'';$('ksig').value=kc.sig||'';$('kpre').value=kc.prefix||'pd-';$('kdays').value=kc.tage||'';
+ $('klist').innerHTML=KT.map(t=>{const u=kHave(t);return '<div class="kl"><b>'+esc(t.titel)+'</b>'+(u?'<code>'+esc(u)+'</code>'+(kc.ablauf&&kc.ablauf[t.key]?' <span class="mut">(läuft ab am '+new Date(kc.ablauf[t.key]).toLocaleDateString('de-DE')+')</span>':''):'<span class="mut">noch kein Kurzlink</span>')+'<button data-k="'+esc(t.key)+'">'+(u?'Neu prüfen':'Anlegen')+'</button>'+(kc.links[t.key]?'<button data-x="'+esc(t.key)+'" aria-label="Kurzlink von diesem Gerät entfernen">×</button>':'')+'</div>'}).join('')}
+async function kMake(t,cfg){const kw=PD.kw(cfg,t.key),u=await PD.kurzErzeugen(cfg,t.key,kUrl(t),kw,t.titel);
+ if(kc.tage>0){await PD.kurzAblauf(cfg,kw,kc.tage,kUrl(t));kc.ablauf=kc.ablauf||{};kc.ablauf[t.key]=Date.now()+kc.tage*864e5}
+ kc.links[t.key]=u;kSaveCfg();return u}
 async function kRun(list){const cfg=kCfg();let ok=0,err='';for(const t of list){try{await kMake(t,cfg);ok++;kRender()}catch(e){err=e.message;break}}
  kNote(err?ok+' angelegt. Fehler: '+err:ok+' Kurzlink(s) bereit. Lade jetzt einstellungen.js herunter und lege die Datei auf den Server.',!err);kRender();status()}
 $('ktest').addEventListener('click',async()=>{kNote('Teste …',true);try{const st=await PD.kurzTest(kCfg());kNote('Verbindung steht'+(st&&st.total_links!=null?' ('+st.total_links+' Links auf dem Server).':'.'),true)}catch(e){kNote(e.message,false)}});
@@ -117,7 +121,7 @@ $('klist').addEventListener('click',ev=>{const b=ev.target.closest('button');if(
  if(b.dataset.x){delete kc.links[b.dataset.x];kSaveCfg();kRender();status();return}
  const t=KT.find(x=>x.key===b.dataset.k);if(t)kRun([t])});
 $('kclr').addEventListener('click',()=>{kc.api='';kc.sig='';kSaveCfg();kRender();kNote('Zugangsdaten wurden auf diesem Gerät gelöscht.',true)});
-['kapi','ksig','kpre'].forEach(i=>$(i).addEventListener('change',kCfg));
+['kapi','ksig','kpre','kdays'].forEach(i=>$(i).addEventListener('change',kCfg));
 const aE=E.filter(e=>(e.aufgaben||[]).length);
 const aStd=()=>typeof locA.standard==='boolean'?locA.standard:PD.aufStandardFile();
 const aBase=e=>{const f=PD.aufFile(e);return f===null?aStd():f};

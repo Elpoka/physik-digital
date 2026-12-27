@@ -24,7 +24,7 @@ Auf der Startseite unten auf „Einstellungen“ klicken, Klassenstufen antippen
 
 ### Kurzlinks (YOURLS, optional)
 
-Unter „Einstellungen“ → „Kurzlinks (YOURLS)“ die Adresse der `yourls-api.php` und die Signatur eintragen und „Alle fehlenden Kurzlinks anlegen“ wählen. Die Signatur bleibt nur im Browser dieses Geräts, die fertigen Kurzlinks stehen nach dem Herunterladen in `einstellungen.js` (Abschnitt `kurzlinks`, ohne Signatur). Im QR-Dialog lässt sich dann zwischen normalem Link und Kurzlink umschalten.
+Unter „Einstellungen“ → „Kurzlinks (YOURLS)“ die Adresse der `yourls-api.php` und die Signatur eintragen und „Alle fehlenden Kurzlinks anlegen“ wählen. Die Signatur bleibt nur im Browser dieses Geräts, die fertigen Kurzlinks stehen nach dem Herunterladen in `einstellungen.js` (Abschnitt `kurzlinks`, ohne Signatur). Im QR-Dialog lässt sich dann zwischen normalem Link und Kurzlink umschalten. Optional lassen sich Kurzlinks befristen („Gültig für … Tage“, braucht das YOURLS-Plugin Expiry); nach Ablauf leitet der Kurzlink auf den normalen Link um.
 
 ## Hinweis zum Hosting
 
