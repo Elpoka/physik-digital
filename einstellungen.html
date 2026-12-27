@@ -37,7 +37,7 @@ th{width:9em;white-space:nowrap}
 <div class="wrap">
 <p><a class="btn" href="index.html">← Zur Übersicht</a></p>
 <h1>Einstellungen</h1>
-<p class="sub">Hier legst du fest, für welche Klassenstufen jede Simulation angezeigt wird. Eine Simulation kann mehreren Klassen zugeordnet sein.</p>
+<p class="sub">Hier legst du fest, für welche Klassenstufen jede Simulation angezeigt wird und ob die Arbeitsaufträge beim Öffnen sichtbar sind.</p>
 
 <div class="card">
 <h2>1. Klassenzuordnung</h2>
@@ -51,7 +51,15 @@ th{width:9em;white-space:nowrap}
 </div>
 
 <div class="card">
-<h2>2. Übersicht nach Klassen</h2>
+<h2>2. Arbeitsaufträge</h2>
+<p class="sub">Lege fest, ob die Arbeitsaufträge beim Öffnen einer Simulation sofort angezeigt werden. Die Schüler können sie jederzeit mit dem Knopf „Arbeitsauftrag“ ein- und ausblenden. Das Herunterladen der Datei <b>einstellungen.js</b> (oben) enthält auch diese Einstellungen.</p>
+<div class="row" style="margin:8px 0" role="group" aria-label="Standard für alle Simulationen"><b>Standard für alle:</b>
+<button id="as1" aria-pressed="true">Eingeblendet</button><button id="as0" aria-pressed="false">Ausgeblendet</button></div>
+<div id="alist"></div>
+</div>
+
+<div class="card">
+<h2>3. Übersicht nach Klassen</h2>
 <p class="sub">So sieht die Zuordnung aktuell aus.</p>
 <table id="ov"></table>
 </div>
@@ -64,21 +72,32 @@ th{width:9em;white-space:nowrap}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const E=(window.KATALOG&&window.KATALOG.eintraege)||[];
+let locA=PD.localAuf()||{};
 const STUFEN=['5','6','7','8','9','10','11','12','13'];
 let loc=PD.localMap()||{};
 const eff=e=>Object.prototype.hasOwnProperty.call(loc,e.id)?loc[e.id].map(String):PD.fromFile(e);
 const same=(a,b)=>JSON.stringify(a.slice().sort())===JSON.stringify(b.slice().sort());
+const aE=E.filter(e=>(e.aufgaben||[]).length);
+const aStd=()=>typeof locA.standard==='boolean'?locA.standard:PD.aufStandardFile();
+const aBase=e=>{const f=PD.aufFile(e);return f===null?aStd():f};
+const aEff=e=>{const z=locA.einzeln;return z&&Object.prototype.hasOwnProperty.call(z,e.id)?z[e.id]:aBase(e)};
+function saveA(){const o={};if(locA.einzeln)aE.forEach(e=>{if(Object.prototype.hasOwnProperty.call(locA.einzeln,e.id)&&locA.einzeln[e.id]===aBase(e))delete locA.einzeln[e.id]});if(typeof locA.standard==='boolean'&&locA.standard!==PD.aufStandardFile())o.standard=locA.standard;
+ if(locA.einzeln&&Object.keys(locA.einzeln).length)o.einzeln=locA.einzeln;locA=o;if(!PD.saveAuf(o))note('Die Änderung konnte in diesem Browser nicht gespeichert werden (privater Modus?). Lade die Datei trotzdem herunter.',false)}
 function save(){if(!PD.saveLocal(loc))note('Die Änderung konnte in diesem Browser nicht gespeichert werden (privater Modus?). Lade die Datei trotzdem herunter.',false)}
 function note(t,ok){const m=$('msg');m.textContent=t;m.className='msg'+(ok?' ok':'');m.hidden=!t}
 function status(){
  const d=E.filter(e=>Object.prototype.hasOwnProperty.call(loc,e.id)&&!same(loc[e.id],PD.fromFile(e)));
- note(d.length?d.length+' Änderung(en) gelten bisher nur auf diesem Gerät. Lade einstellungen.js herunter und lege die Datei auf den Server, damit sie für alle gelten.':'',false);
+ const na=Object.keys(locA.einzeln||{}).length+(typeof locA.standard==='boolean'?1:0);
+ note(d.length+na?(d.length+na)+' Änderung(en) gelten bisher nur auf diesem Gerät. Lade einstellungen.js herunter und lege die Datei auf den Server, damit sie für alle gelten.':'',false);
 }
 function render(){
  $('list').innerHTML=E.map(e=>{const k=eff(e);return '<div class="sim"><h3>'+esc(e.titel)+'</h3><p class="m">'+esc(e.kategorie)+'</p><div class="row" role="group" aria-label="Klassenstufen für '+esc(e.titel)+'">'+
   STUFEN.map(s=>'<button class="ch" data-id="'+esc(e.id)+'" data-k="'+s+'" aria-pressed="'+k.includes(s)+'">'+s+'</button>').join('')+'</div></div>'}).join('');
  const rows=STUFEN.map(s=>{const l=E.filter(e=>eff(e).includes(s));return l.length?'<tr><th>Klasse '+s+'</th><td>'+l.map(e=>esc(e.titel)).join('<br>')+'</td></tr>':''}).join('');
  const none=E.filter(e=>!eff(e).length);
+ $('as1').setAttribute('aria-pressed',aStd());$('as0').setAttribute('aria-pressed',!aStd());
+ $('alist').innerHTML=aE.map(e=>{const v=aEff(e);return '<div class="sim"><h3>'+esc(e.titel)+'</h3><div class="row" role="group" aria-label="Arbeitsauftrag für '+esc(e.titel)+'">'+
+  [['an','Eingeblendet'],['aus','Ausgeblendet']].map(x=>'<button data-a="'+esc(e.id)+'" data-m="'+x[0]+'" aria-pressed="'+((x[0]==='an')===v)+'">'+x[1]+'</button>').join('')+'</div></div>'}).join('');
  $('ov').innerHTML=rows+(none.length?'<tr><th>ohne Klasse</th><td class="mut">'+none.map(e=>esc(e.titel)).join('<br>')+'</td></tr>':'');
  status();
 }
@@ -86,10 +105,14 @@ $('list').addEventListener('click',ev=>{const b=ev.target.closest('[data-id]');i
  const n=k.includes(s)?k.filter(x=>x!==s):k.concat(s);loc[e.id]=n.sort((a,c)=>a.localeCompare(c,'de',{numeric:true}));
  if(same(loc[e.id],PD.fromFile(e)))delete loc[e.id];
  save();render()});
-$('rs').addEventListener('click',()=>{loc={};PD.saveLocal(null);render();note('Alle Änderungen auf diesem Gerät wurden verworfen.',true)});
+$('as1').addEventListener('click',()=>{locA.standard=true;saveA();render()});
+$('as0').addEventListener('click',()=>{locA.standard=false;saveA();render()});
+$('alist').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const z=Object.assign({},locA.einzeln||{});z[b.dataset.a]=b.dataset.m==='an';locA.einzeln=z;saveA();render()});
+$('rs').addEventListener('click',()=>{loc={};PD.saveLocal(null);locA={};PD.saveAuf(null);render();note('Alle Änderungen auf diesem Gerät wurden verworfen.',true)});
 $('dl').addEventListener('click',()=>{
  const o={};E.forEach(e=>{o[e.id]=eff(e).slice().sort((a,c)=>a.localeCompare(c,'de',{numeric:true}))});
- const txt='// Klassenzuordnung der Simulationen. Diese Datei wird mit der Seite "Einstellungen" erzeugt\n// und ersetzt die Datei auf dem Server. aktualisieren.py überschreibt sie nie.\nwindow.EINSTELLUNGEN = '+JSON.stringify({klassen:o},null,2)+';\n';
+ const au={standard:aStd(),einzeln:{}};aE.forEach(e=>{const v=aEff(e);if(v!==aStd())au.einzeln[e.id]=v});
+ const txt='// Klassenzuordnung der Simulationen. Diese Datei wird mit der Seite "Einstellungen" erzeugt\n// und ersetzt die Datei auf dem Server. aktualisieren.py überschreibt sie nie.\nwindow.EINSTELLUNGEN = '+JSON.stringify({klassen:o,aufgaben:au},null,2)+';\n';
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/javascript'}));a.download='einstellungen.js';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
  note('Datei heruntergeladen. Ersetze damit einstellungen.js im Ordner der Plattform. Danach gilt die Zuordnung für alle. Du kannst dann die Änderungen auf diesem Gerät verwerfen.',true)});
 render();

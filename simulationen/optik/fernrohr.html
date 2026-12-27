@@ -83,7 +83,7 @@ td.c,th.c{text-align:center}
 <p class="lead">Ein Fernrohr besteht aus einem Objektiv und einem Okular. Das Objektiv erzeugt von einem weit entfernten Gegenstand ein Bild, das Okular wirkt wie eine Lupe. Halte die Glasscheibe in den Lichtweg und finde das Zwischenbild. Stelle danach das Okular so ein, dass du das Zwischenbild entspannt betrachtest.</p>
 
 <div class="card"><h2>1. Der Lichtweg</h2>
-<div class="dark"><canvas id="c" width="900" height="640" role="img" aria-label="Strahlengang durch Objektiv und Okular eines Fernrohrs mit verschiebbarer Glasscheibe"></canvas></div>
+<div class="dark"><canvas id="c" width="900" height="650" role="img" aria-label="Strahlengang im Gehäuse durch Objektiv und Okular eines Fernrohrs mit verschiebbarer Glasscheibe"></canvas></div>
 <p class="note"><span class="sw" style="background:#ffd54a"></span>Licht von der Spitze des Gegenstands (kommt unter dem Winkel w von oben) &nbsp; <span class="sw" style="background:#7dd3fc"></span>Licht vom Fuß des Gegenstands (läuft parallel zur Achse). Den Gegenstand denkst du dir sehr weit links. Du kannst die Glasscheibe und das Okular mit dem Finger verschieben. Das Okular steht am Anfang absichtlich falsch.</p>
 <div class="seg"><b>Gegenstand</b><button id="ob1" aria-pressed="true">Kerze</button><button id="ob2" aria-pressed="false">Buchstabe F</button><button id="ob3" aria-pressed="false">Pfeil</button></div>
 <div class="seg"><b>Bauart</b><button id="t1" aria-pressed="true">Kepler-Fernrohr (zwei Sammellinsen)</button><button id="t2" aria-pressed="false">Galilei-Fernrohr (Sammel- und Zerstreuungslinse)</button></div>
@@ -172,7 +172,7 @@ function drawObjT(c,type,x,y,h,flip,blur){
 }
 
 function mkc(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
-const cv=$('c'),q=cv.getContext('2d'),pcv=mkc(330,190),pq=pcv.getContext('2d'),evc=mkc(560,190),W=900,H=640,Y0=290,EYE=838,PH=85,U=22,X1=3.2;
+const cv=$('c'),q=cv.getContext('2d'),pcv=mkc(330,190),pq=pcv.getContext('2d'),evc=mkc(560,190),W=900,H=650,Y0=300,EYE=838,PH=85,U=22,X1=3.2;
 const S={obj:'kerze',typ:1,f1:16,f2:4,w:4,pane:true,px:12.2,d:21.2};const OMIN=1.5,OMAX=30;
 const RAD=Math.PI/180;
 function T(t,x,y,col,al,sz,bg){q.save();q.font='700 '+(sz||15)+'px system-ui,sans-serif';q.textAlign=al||'center';q.textBaseline='middle';
@@ -192,10 +192,16 @@ function lensShape(x,f,hh){q.save();q.fillStyle='rgba(120,190,255,.22)';q.stroke
  q.closePath();q.fill();q.stroke();q.restore()}
 function sharpness(B,xp){// liefert je Bündel Mitte und Streuung bei x=xp
  return B.out.map(b=>{const ys=b.rays.map(r=>yAt(r,xp)),mn=Math.min(...ys),mx=Math.max(...ys);return{col:b.col,name:b.name,c:(mn+mx)/2,r:(mx-mn)/2}})}
+function tube(x0,x1,hh,solid){if(x1<=x0)return;const g=q.createLinearGradient(0,Y0-hh,0,Y0+hh);
+ if(solid){g.addColorStop(0,'#55626f');g.addColorStop(.5,'#2d3844');g.addColorStop(1,'#55626f')}
+ else{g.addColorStop(0,'rgba(125,145,165,.50)');g.addColorStop(.18,'rgba(160,180,200,.16)');g.addColorStop(.82,'rgba(160,180,200,.16)');g.addColorStop(1,'rgba(125,145,165,.50)')}
+ q.fillStyle=g;q.fillRect(x0,Y0-hh,x1-x0,2*hh);q.strokeStyle=solid?'#8fa3b8':'#8aa0b6';q.lineWidth=2.5;q.strokeRect(x0,Y0-hh,x1-x0,2*hh)}
 function draw(){
  const G=geom(),B=bundles(G);
  q.clearRect(0,0,W,H);q.fillStyle='#0e1621';q.fillRect(0,0,W,H);
  q.strokeStyle='#5b6b7d';q.lineWidth=1.5;q.setLineDash([8,6]);q.beginPath();q.moveTo(0,Y0);q.lineTo(W,Y0);q.stroke();q.setLineDash([]);
+ // Gehäuse
+ {const xa=sx(X1)-12,xe=Math.max(xa+40,sx(G.x2)-70),x2=sx(G.x2);tube(xa,xe,98);tube(Math.max(xa+20,xe-50),x2+26,66);tube(x2+18,x2+30,74,true);tube(xa-6,xa+4,104,true)}
  // Brennpunkte
  const mk=(x,l)=>{if(sx(x)>EYE-30||sx(x)<0)return;q.strokeStyle='#9fb6cc';q.lineWidth=2;q.beginPath();q.moveTo(sx(x),Y0-7);q.lineTo(sx(x),Y0+7);q.stroke();T(l,sx(x),Y0+24,'#9fb6cc','center',14)};
  mk(X1+G.f1,"F₁'");mk(X1-G.f1,'F₁');
@@ -204,7 +210,7 @@ function draw(){
  B.out.forEach(b=>{b.rays.forEach(r=>{q.strokeStyle=b.col;q.globalAlpha=.9;q.lineWidth=2;q.beginPath();q.moveTo(sx(r[0].x),sy(r[0].y));for(let i=1;i<r.length;i++)q.lineTo(sx(r[i].x),sy(r[i].y));const L=r[r.length-1];q.lineTo(EYE,sy(L.y+L.m*(EYE/U-L.x)));q.stroke();q.globalAlpha=1})});
  // Linsen
  lensShape(X1,G.f1,90);lensShape(G.x2,G.f2,56);
- T('Objektiv',sx(X1),Y0+108,'#9ecbff','center',16);T('Okular',sx(G.x2),Y0-72,'#9ecbff','center',16);T('◀  ▶',sx(G.x2),Y0+72,'#ffe27a','center',17,'rgba(14,22,33,.8)');
+ T('Objektiv',sx(X1),Y0+120,'#9ecbff','center',16);T('◀ Okular ▶',sx(G.x2),Y0+128,'#9ecbff','center',16,'rgba(14,22,33,.8)');
  // Scheibe
  if(S.pane){const px=S.px,xx=sx(px),sp=sharpness(B,px);
   q.fillStyle='rgba(190,230,255,.16)';q.fillRect(xx-6,Y0-PH,12,2*PH);q.strokeStyle='rgba(210,240,255,.85)';q.lineWidth=2;q.strokeRect(xx-6,Y0-PH,12,2*PH);

@@ -20,7 +20,7 @@ Details stehen in `ANLEITUNG.txt`.
 
 ## Klassenzuordnung ändern
 
-Auf der Startseite unten auf „Einstellungen“ klicken, Klassenstufen antippen, `einstellungen.js` herunterladen und im Repository ersetzen.
+Auf der Startseite unten auf „Einstellungen“ klicken, Klassenstufen antippen, Arbeitsaufträge ein- oder ausblenden, `einstellungen.js` herunterladen und im Repository ersetzen.
 
 ## Hinweis zum Hosting
 

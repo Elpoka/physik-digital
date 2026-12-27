@@ -1,6 +1,61 @@
 // Klassenzuordnung der Simulationen. Diese Datei wird mit der Seite "Einstellungen" erzeugt
-// (Knopf "einstellungen.js herunterladen") und ersetzt die Datei auf dem Server.
-// aktualisieren.py überschreibt sie nie.
+// und ersetzt die Datei auf dem Server. aktualisieren.py überschreibt sie nie.
 window.EINSTELLUNGEN = {
-  "klassen": {}
+  "klassen": {
+    "altersbestimmung-c14": [
+      "11"
+    ],
+    "kernzerfall": [
+      "11"
+    ],
+    "kettenreaktion": [
+      "11"
+    ],
+    "strahlung-magnetfeld": [
+      "11"
+    ],
+    "zerfall": [
+      "11"
+    ],
+    "oszilloskop": [
+      "10"
+    ],
+    "brille": [
+      "12"
+    ],
+    "fernrohr": [
+      "12"
+    ],
+    "brechung": [
+      "12"
+    ],
+    "linse": [
+      "12"
+    ],
+    "mikroskop": [
+      "12"
+    ],
+    "regenbogen": [
+      "12"
+    ],
+    "spiegel": [
+      "12"
+    ],
+    "alltag-dosis": [
+      "11"
+    ],
+    "koerper": [
+      "11"
+    ],
+    "nahrungskette-wald": [
+      "11"
+    ],
+    "kuehlkreislauf": [
+      "9"
+    ]
+  },
+  "aufgaben": {
+    "standard": true,
+    "einzeln": {}
+  }
 };

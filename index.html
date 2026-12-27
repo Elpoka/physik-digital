@@ -114,7 +114,7 @@ function openViewer(e){cur=e;$('home').hidden=true;$('viewer').hidden=false;docu
 if($('frame').dataset.id!==e.id){$('frame').src=e.datei;$('frame').dataset.id=e.id}
 $('vt').textContent=e.titel;const a=e.aufgaben||[];
 $('tasks').innerHTML=a.length?'<h2>Arbeitsauftrag</h2><ol>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':'';
-$('tasks').hidden=!a.length;$('vtasks').hidden=!a.length}
+$('tasks').hidden=!a.length||!PD.aufAn(e);$('vtasks').hidden=!a.length}
 function closeViewer(){cur=null;$('viewer').hidden=true;$('home').hidden=false;$('frame').removeAttribute('src');delete $('frame').dataset.id;document.title=K.titel||'Physik digital'}
 function route(){const h=location.hash.slice(1),id=decodeURIComponent(h),e=E.find(x=>x.id===id);
 if(e){openViewer(e);return}

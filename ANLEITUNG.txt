@@ -72,5 +72,8 @@ KLASSENZUORDNUNG ÜBER "EINSTELLUNGEN"
 3. Damit die Zuordnung auch bei den Schülern gilt: Klicke auf
    "einstellungen.js herunterladen" und ersetze die Datei einstellungen.js
    im Ordner der Plattform (bei GitHub: Datei ersetzen und committen).
+   Auf derselben Seite legst du unter "Arbeitsaufträge" fest, ob die Arbeitsaufträge
+   beim Öffnen einer Simulation sofort angezeigt werden (Standard für alle und
+   Ausnahmen je Simulation). Auch das steckt in einstellungen.js.
 4. aktualisieren.py überschreibt einstellungen.js nie. Neue Simulationen
    erhalten zunächst die Klasse aus ihrer Meta-Angabe (<meta name="klasse">).
