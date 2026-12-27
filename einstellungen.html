@@ -109,7 +109,7 @@ function kNote(t,ok){const m=$('kmsg');m.textContent=t;m.className='msg'+(ok?' o
 function kCfg(){kc.api=$('kapi').value.trim();kc.sig=$('ksig').value.trim();kc.prefix=$('kpre').value.trim()||'pd-';kc.tage=Math.max(0,Math.min(3650,parseInt($('kdays').value,10)||0));kSaveCfg();return {api:kc.api,sig:kc.sig,prefix:kc.prefix}}
 function kRender(){
  $('kapi').value=kc.api||'';$('ksig').value=kc.sig||'';$('kpre').value=kc.prefix||'pd-';$('kdays').value=kc.tage||'';
- $('klist').innerHTML=KT.map(t=>{const u=kHave(t);return '<div class="kl"><b>'+esc(t.titel)+'</b>'+(u?'<code>'+esc(u)+'</code>'+(kc.ablauf&&kc.ablauf[t.key]?' <span class="mut">(läuft ab am '+new Date(kc.ablauf[t.key]).toLocaleDateString('de-DE')+')</span>':''):'<span class="mut">noch kein Kurzlink</span>')+'<button data-k="'+esc(t.key)+'">'+(u?'Neu prüfen':'Anlegen')+'</button>'+(kc.links[t.key]?'<button data-x="'+esc(t.key)+'" aria-label="Kurzlink von diesem Gerät entfernen">×</button>':'')+'</div>'}).join('')}
+ $('klist').innerHTML=KT.map(t=>{const u=kHave(t);return '<div class="kl"><b>'+esc(t.titel)+'</b>'+(u?'<code>'+esc(u)+'</code>'+(kc.ablauf&&kc.ablauf[t.key]?' <span class="mut">(läuft ab am '+new Date(kc.ablauf[t.key]).toLocaleDateString('de-DE')+')</span>':''):'<span class="mut">noch kein Kurzlink</span>')+(u?'<button data-c="'+esc(t.key)+'">Kopieren</button>':'')+'<button data-k="'+esc(t.key)+'">'+(u?'Neu prüfen':'Anlegen')+'</button>'+(kc.links[t.key]?'<button data-x="'+esc(t.key)+'" aria-label="Kurzlink von diesem Gerät entfernen">×</button>':'')+'</div>'}).join('')}
 async function kMake(t,cfg){const kw=PD.kw(cfg,t.key),u=await PD.kurzErzeugen(cfg,t.key,kUrl(t),kw,t.titel);
  if(kc.tage>0){await PD.kurzAblauf(cfg,kw,kc.tage,kUrl(t));kc.ablauf=kc.ablauf||{};kc.ablauf[t.key]=Date.now()+kc.tage*864e5}
  kc.links[t.key]=u;kSaveCfg();return u}
@@ -117,7 +117,10 @@ async function kRun(list){const cfg=kCfg();let ok=0,err='';for(const t of list){
  kNote(err?ok+' angelegt. Fehler: '+err:ok+' Kurzlink(s) bereit. Lade jetzt einstellungen.js herunter und lege die Datei auf den Server.',!err);kRender();status()}
 $('ktest').addEventListener('click',async()=>{kNote('Teste …',true);try{const st=await PD.kurzTest(kCfg());kNote('Verbindung steht'+(st&&st.total_links!=null?' ('+st.total_links+' Links auf dem Server).':'.'),true)}catch(e){kNote(e.message,false)}});
 $('kall').addEventListener('click',()=>kRun(KT.filter(t=>!kHave(t))));
-$('klist').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+async function kCopy(txt){try{await navigator.clipboard.writeText(txt);return true}catch(e){}
+ try{const a=document.createElement('textarea');a.value=txt;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(e){return false}}
+$('klist').addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b)return;
+ if(b.dataset.c){const t=KT.find(x=>x.key===b.dataset.c),u=t&&kHave(t);if(!u)return;const ok=await kCopy(u);kNote(ok?'Kopiert: '+u:'Kopieren nicht möglich. Markiere den Link und kopiere ihn von Hand: '+u,ok);const o=b.textContent;if(ok){b.textContent='Kopiert ✓';setTimeout(()=>{b.textContent=o},1500)}return}
  if(b.dataset.x){delete kc.links[b.dataset.x];kSaveCfg();kRender();status();return}
  const t=KT.find(x=>x.key===b.dataset.k);if(t)kRun([t])});
 $('kclr').addEventListener('click',()=>{kc.api='';kc.sig='';kSaveCfg();kRender();kNote('Zugangsdaten wurden auf diesem Gerät gelöscht.',true)});
