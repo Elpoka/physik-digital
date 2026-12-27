@@ -80,15 +80,15 @@ td.c,th.c{text-align:center}
 <body>
 <main>
 <h1>Mikroskop</h1>
-<p class="lead">Im Mikroskop vergrößert das Objektiv einen winzigen Gegenstand zu einem reellen Zwischenbild. Das Okular wirkt wie eine Lupe auf dieses Zwischenbild. Halte die Glasscheibe in den Lichtweg und mache das Zwischenbild sichtbar.</p>
+<p class="lead">Im Mikroskop vergrößert das Objektiv einen winzigen Gegenstand zu einem reellen Zwischenbild. Das Okular wirkt wie eine Lupe auf dieses Zwischenbild. Halte die Glasscheibe in den Lichtweg und mache das Zwischenbild sichtbar. Schiebe danach das Okular an die passende Stelle.</p>
 
 <div class="card"><h2>1. Der Lichtweg</h2>
 <div class="dark"><canvas id="c" width="900" height="660" role="img" aria-label="Strahlengang durch Objektiv und Okular eines Mikroskops mit verschiebbarer Glasscheibe"></canvas></div>
-<p class="note"><span class="sw" style="background:#ffd54a"></span>Licht von der Spitze des Gegenstands &nbsp; <span class="sw" style="background:#7dd3fc"></span>Licht vom Fuß des Gegenstands. Du kannst die Glasscheibe mit dem Finger verschieben. Die Zeichnung ist nicht maßstäblich (Gegenstand und Brennweiten sind vergrößert dargestellt).</p>
+<p class="note"><span class="sw" style="background:#ffd54a"></span>Licht von der Spitze des Gegenstands &nbsp; <span class="sw" style="background:#7dd3fc"></span>Licht vom Fuß des Gegenstands. Du kannst die Glasscheibe und das Okular mit dem Finger verschieben. Das Okular steht am Anfang absichtlich falsch. Die Zeichnung ist nicht maßstäblich (Gegenstand und Brennweiten sind vergrößert dargestellt).</p>
 <div class="seg"><b>Gegenstand</b><button id="ob1" aria-pressed="true">Kerze</button><button id="ob2" aria-pressed="false">Buchstabe F</button><button id="ob3" aria-pressed="false">Pfeil</button></div>
 <div class="rg"><label for="s1">Brennweite des Objektivs</label><input type="range" id="s1" min="1.4" max="3" step="0.1" value="2"><output id="o1"></output></div>
 <div class="rg"><label for="s2">Brennweite des Okulars</label><input type="range" id="s2" min="3" max="6" step="0.5" value="4"><output id="o2"></output></div>
-<div class="rg"><label for="sd">Abstand Objektiv – Okular (Tubuslänge)</label><input type="range" id="sd" min="12" max="16.5" step="0.1" value="15.5"><output id="od"></output></div>
+<div class="rg"><label for="sd">Okular verschieben (Tubuslänge)</label><input type="range" id="sd" min="12" max="16.5" step="0.1" value="15"><output id="od"></output></div>
 <div class="rg"><label for="sg">Abstand des Gegenstands vom Objektiv</label><input type="range" id="sg" min="2.1" max="4.5" step="0.01" value="2.4"><output id="og"></output></div>
 <div class="seg"><button class="pri" id="sc">Scharfstellen (entspanntes Auge)</button></div>
 <div class="seg"><b>Glasscheibe (halbtransparent)</b><button id="pb" aria-pressed="true">Glasscheibe im Lichtweg</button><button class="pri" id="pz">Scheibe ins Zwischenbild legen</button></div>
@@ -173,7 +173,7 @@ function drawObjT(c,type,x,y,h,flip,blur){
 
 function mkc(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
 const cv=$('c'),q=cv.getContext('2d'),pcv=mkc(330,190),pq=pcv.getContext('2d'),evc=mkc(560,190),W=900,H=660,Y0=312,EYE=838,PH=105,U=38,X1=4.0,H0=0.5;
-const S={obj:'kerze',f1:2,f2:4,d:15.5,g:2.4,pane:true,px:11};
+const S={obj:'kerze',f1:2,f2:4,d:15,g:2.4,pane:true,px:11};const OMIN=12,OMAX=16.5;
 function T(t,x,y,col,al,sz,bg){q.save();q.font='700 '+(sz||15)+'px system-ui,sans-serif';q.textAlign=al||'center';q.textBaseline='middle';
  if(bg){const w=q.measureText(t).width;const x0=al==='left'?x:al==='right'?x-w:x-w/2;q.fillStyle=bg;q.fillRect(x0-4,y-(sz||15)/2-2,w+8,(sz||15)+4)}
  q.fillStyle=col;q.fillText(t,x,y);q.restore()}
@@ -194,14 +194,14 @@ function draw(){
  mk(X1+S.f1,"F₁'");mk(X1-S.f1,'F₁');mk(G.x2-S.f2,'F₂');mk(G.x2+S.f2,"F₂'");
  B.out.forEach(b=>{b.rays.forEach(r=>{q.strokeStyle=b.col;q.globalAlpha=.9;q.lineWidth=2;q.beginPath();q.moveTo(sx(r[0].x),sy(r[0].y));for(let i=1;i<r.length;i++)q.lineTo(sx(r[i].x),sy(r[i].y));const L=r[r.length-1];q.lineTo(EYE,sy(L.y+L.m*(EYE/U-L.x)));q.stroke();q.globalAlpha=1})});
  lensShape(X1,S.f1,70);lensShape(G.x2,S.f2,56);
- T('Objektiv',sx(X1),Y0+92,'#9ecbff','center',16);T('Okular',sx(G.x2),Y0-72,'#9ecbff','center',16);
+ T('Objektiv',sx(X1),Y0+92,'#9ecbff','center',16);T('Okular',sx(G.x2),Y0-72,'#9ecbff','center',16);T('◀  ▶',sx(G.x2),Y0+72,'#ffe27a','center',17,'rgba(14,22,33,.8)');
  // Gegenstand
  const xo=sx(X1-G.g);drawObjT(q,S.obj,xo,Y0,H0*U,false,0);
  T('Gegenstand',6,Y0+52,'#ffe27a','left',14);
  if(S.pane){const px=S.px,xx=sx(px),sp=sharpness(B,px);
   q.fillStyle='rgba(190,230,255,.16)';q.fillRect(xx-6,Y0-PH,12,2*PH);q.strokeStyle='rgba(210,240,255,.85)';q.lineWidth=2;q.strokeRect(xx-6,Y0-PH,12,2*PH);
   sp.forEach(s=>{const r=Math.max(3,s.r*U),a=Math.min(1,.25+(5/r)*.9);blob(q,xx,sy(s.c),Math.min(r,90),s.col==='#ffd54a'?'rgba(255,213,74,A)':'rgba(125,211,252,A)',a);if(s.r<0.04){q.fillStyle=s.col;q.strokeStyle='#0e1621';q.lineWidth=2;q.beginPath();q.arc(xx,sy(s.c),5,0,7);q.fill();q.stroke()}});
-  T('Glasscheibe',xx,Y0+PH+18,'#cfe8ff','center',15,'rgba(14,22,33,.8)')}
+  T('◀ Glasscheibe ▶',xx,Y0+PH+18,'#cfe8ff','center',15,'rgba(14,22,33,.8)')}
 
  // Auge
  {const ex=EYE;q.save();q.beginPath();q.ellipse(ex+26,Y0,30,36,0,0,7);q.fillStyle='rgba(220,235,250,.08)';q.fill();q.strokeStyle='#8fb3d9';q.lineWidth=3;q.stroke();
@@ -252,7 +252,7 @@ function eye(){
 function upd(){
  const G=geom();
  $('s1').value=S.f1;$('sg').min=(S.f1+0.1).toFixed(2);if(S.g<S.f1+0.1)S.g=S.f1+0.1;
- $('o1').textContent=nf(S.f1,1)+' cm';$('o2').textContent=nf(S.f2,1)+' cm';$('od').textContent=nf(S.d,1)+' cm';$('og').textContent=nf(S.g,2)+' cm';$('sg').value=S.g;
+ $('o1').textContent=nf(S.f1,1)+' cm';$('o2').textContent=nf(S.f2,1)+' cm';$('od').textContent=nf(S.d,1)+' cm';$('sd').value=S.d;$('og').textContent=nf(S.g,2)+' cm';$('sg').value=S.g;
  $('pb').setAttribute('aria-pressed',S.pane);$('sp').disabled=!S.pane;$('pz').disabled=!S.pane;
  $('sp').value=S.px-X1;$('op').textContent=nf(S.px-X1,1)+' cm';
  $('ro_b').textContent=nf(G.b1,1)+' cm';$('ro_m').textContent=nf(G.beta,1)+'-fach';
@@ -272,12 +272,17 @@ $('sp').oninput=e=>{S.px=X1+(+e.target.value);upd()};
 $('pb').onclick=()=>{S.pane=!S.pane;upd()};
 $('pz').onclick=()=>{const G=geom();if(isFinite(G.b1))S.px=Math.min(W/U-1,X1+G.b1);upd()};
 $('sc').onclick=()=>{const b1=S.d-S.f2;if(b1>S.f1+0.05){S.g=Math.max(S.f1+0.1,Math.min(4.5,b1*S.f1/(b1-S.f1)))}upd()};
-let drag=false;
+let drag=null;
 function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
+function setO(e){const p=pos(e);S.d=Math.max(OMIN,Math.min(OMAX,Math.round((p[0]/U-X1)*10)/10));upd()}
 function setP(e){const p=pos(e);S.px=Math.max(X1+1,Math.min(W/U-0.8,Math.round(p[0]/U*20)/20));upd()}
 cv.style.touchAction='pan-y';
-cv.addEventListener('pointerdown',e=>{if(!S.pane)return;const p=pos(e);if(Math.abs(p[0]-sx(S.px))<28&&p[1]>Y0-PH-10&&p[1]<Y0+PH+30){drag=true;cv.setPointerCapture(e.pointerId);setP(e);e.preventDefault()}});
-cv.addEventListener('pointermove',e=>{if(drag)setP(e)});cv.addEventListener('pointerup',()=>drag=false);cv.addEventListener('pointercancel',()=>drag=false);
+cv.addEventListener('pointerdown',e=>{const p=pos(e),G=geom();
+ const dO=Math.abs(p[0]-sx(G.x2)),okO=dO<30&&p[1]>Y0-90&&p[1]<Y0+90;
+ const dP=S.pane?Math.abs(p[0]-sx(S.px)):1e9,okP=S.pane&&dP<28&&p[1]>Y0-PH-10&&p[1]<Y0+PH+30;
+ if(okO&&(!okP||dO<=dP)){drag='o';cv.setPointerCapture(e.pointerId);setO(e);e.preventDefault()}
+ else if(okP){drag='p';cv.setPointerCapture(e.pointerId);setP(e);e.preventDefault()}});
+cv.addEventListener('pointermove',e=>{if(drag==='o')setO(e);else if(drag==='p')setP(e)});cv.addEventListener('pointerup',()=>drag=null);cv.addEventListener('pointercancel',()=>drag=null);
 upd();
 </script>
 </body>
