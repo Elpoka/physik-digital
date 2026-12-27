@@ -32,13 +32,18 @@ table{border-collapse:collapse;width:100%}
 td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{width:9em;white-space:nowrap}
 .mut{color:var(--mut)}
+.kf{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.kf label{display:flex;flex-direction:column;gap:2px;font-size:.9rem;color:var(--mut)}
+input[type=url],input[type=password],input[type=text]{font:inherit;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.kl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.kl b{flex:1 1 200px}.kl code{word-break:break-all}
 </style>
 </head>
 <body>
 <div class="wrap">
 <p><a class="btn" href="index.html">← Zur Übersicht</a></p>
 <h1>Einstellungen</h1>
-<p class="sub">Hier legst du fest, für welche Klassenstufen jede Simulation angezeigt wird und ob die Arbeitsaufträge beim Öffnen sichtbar sind.</p>
+<p class="sub">Hier legst du fest, für welche Klassenstufen jede Simulation angezeigt wird ob die Arbeitsaufträge beim Öffnen sichtbar sind und ob Kurzlinks (YOURLS) angeboten werden.</p>
 
 <div class="card">
 <h2>1. Klassenzuordnung</h2>
@@ -60,7 +65,19 @@ th{width:9em;white-space:nowrap}
 </div>
 
 <div class="card">
-<h2>3. Übersicht nach Klassen</h2>
+<h2>3. Kurzlinks (YOURLS)</h2>
+<p class="sub">Wenn du einen YOURLS-Server betreibst, kann jede Simulation zusätzlich zum normalen Link einen kurzen Link im QR-Dialog anzeigen. Die Kurzlinks werden hier automatisch angelegt. Die <b>Signatur</b> bleibt nur auf diesem Gerät gespeichert und kommt nie in einstellungen.js. Fertige Kurzlinks (ohne Signatur) landen beim Herunterladen in <b>einstellungen.js</b>.</p>
+<div id="kmsg" class="msg" hidden></div>
+<div class="kf"><label>Adresse der YOURLS-API<input id="kapi" type="url" inputmode="url" placeholder="https://kurz.example.de/yourls-api.php" autocomplete="off"></label>
+<label>Signatur (geheim, nur dieses Gerät)<input id="ksig" type="password" autocomplete="off"></label>
+<label>Vorsilbe der Kürzel<input id="kpre" type="text" placeholder="pd-" autocomplete="off"></label></div>
+<div class="row" style="margin:8px 0"><button id="ktest">Verbindung testen</button><button class="pri" id="kall">Alle fehlenden Kurzlinks anlegen</button><button id="kclr">Zugangsdaten von diesem Gerät löschen</button></div>
+<p class="sub">Der Server muss Anfragen von dieser Seite zulassen. Das Anlegen läuft über eine Skriptanfrage (JSONP) und braucht kein CORS. Die Seite muss über HTTPS erreichbar sein, wenn auch dein YOURLS über HTTPS läuft.</p>
+<div id="klist"></div>
+</div>
+
+<div class="card">
+<h2>4. Übersicht nach Klassen</h2>
 <p class="sub">So sieht die Zuordnung aktuell aus.</p>
 <table id="ov"></table>
 </div>
@@ -78,6 +95,29 @@ const STUFEN=['5','6','7','8','9','10','11','12','13'];
 let loc=PD.localMap()||{};
 const eff=e=>Object.prototype.hasOwnProperty.call(loc,e.id)?loc[e.id].map(String):PD.fromFile(e);
 const same=(a,b)=>JSON.stringify(a.slice().sort())===JSON.stringify(b.slice().sort());
+const KT=[{key:'ansicht:',titel:'Alle Simulationen (Übersicht)',hash:''}]
+ .concat([...new Set(E.flatMap(e=>PD.klassen(e)))].sort((a,c)=>a.localeCompare(c,'de',{numeric:true})).map(k=>({key:'ansicht:?klasse='+k,titel:'Übersicht Klasse '+k,hash:'?klasse='+k})))
+ .concat(E.map(e=>({key:e.id,titel:e.titel,hash:encodeURIComponent(e.id),sim:true})));
+const kBase=()=>new URL('.',location.href).href;
+const kUrl=t=>kBase()+(t.hash?'#'+t.hash:'');
+let kc=PD.kurzCfg();kc.links=kc.links||{};
+const kHave=t=>PD.kurz(t.key);
+function kSaveCfg(){PD.saveKurzCfg(kc)}
+function kNote(t,ok){const m=$('kmsg');m.textContent=t;m.className='msg'+(ok?' ok':'');m.hidden=!t}
+function kCfg(){kc.api=$('kapi').value.trim();kc.sig=$('ksig').value.trim();kc.prefix=$('kpre').value.trim()||'pd-';kSaveCfg();return {api:kc.api,sig:kc.sig,prefix:kc.prefix}}
+function kRender(){
+ $('kapi').value=kc.api||'';$('ksig').value=kc.sig||'';$('kpre').value=kc.prefix||'pd-';
+ $('klist').innerHTML=KT.map(t=>{const u=kHave(t);return '<div class="kl"><b>'+esc(t.titel)+'</b>'+(u?'<code>'+esc(u)+'</code>':'<span class="mut">noch kein Kurzlink</span>')+'<button data-k="'+esc(t.key)+'">'+(u?'Neu prüfen':'Anlegen')+'</button>'+(kc.links[t.key]?'<button data-x="'+esc(t.key)+'" aria-label="Kurzlink von diesem Gerät entfernen">×</button>':'')+'</div>'}).join('')}
+async function kMake(t,cfg){const u=await PD.kurzErzeugen(cfg,t.key,kUrl(t),PD.kw(cfg,t.key),t.titel);kc.links[t.key]=u;kSaveCfg();return u}
+async function kRun(list){const cfg=kCfg();let ok=0,err='';for(const t of list){try{await kMake(t,cfg);ok++;kRender()}catch(e){err=e.message;break}}
+ kNote(err?ok+' angelegt. Fehler: '+err:ok+' Kurzlink(s) bereit. Lade jetzt einstellungen.js herunter und lege die Datei auf den Server.',!err);kRender();status()}
+$('ktest').addEventListener('click',async()=>{kNote('Teste …',true);try{const st=await PD.kurzTest(kCfg());kNote('Verbindung steht'+(st&&st.total_links!=null?' ('+st.total_links+' Links auf dem Server).':'.'),true)}catch(e){kNote(e.message,false)}});
+$('kall').addEventListener('click',()=>kRun(KT.filter(t=>!kHave(t))));
+$('klist').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+ if(b.dataset.x){delete kc.links[b.dataset.x];kSaveCfg();kRender();status();return}
+ const t=KT.find(x=>x.key===b.dataset.k);if(t)kRun([t])});
+$('kclr').addEventListener('click',()=>{kc.api='';kc.sig='';kSaveCfg();kRender();kNote('Zugangsdaten wurden auf diesem Gerät gelöscht.',true)});
+['kapi','ksig','kpre'].forEach(i=>$(i).addEventListener('change',kCfg));
 const aE=E.filter(e=>(e.aufgaben||[]).length);
 const aStd=()=>typeof locA.standard==='boolean'?locA.standard:PD.aufStandardFile();
 const aBase=e=>{const f=PD.aufFile(e);return f===null?aStd():f};
@@ -89,7 +129,8 @@ function note(t,ok){const m=$('msg');m.textContent=t;m.className='msg'+(ok?' ok'
 function status(){
  const d=E.filter(e=>Object.prototype.hasOwnProperty.call(loc,e.id)&&!same(loc[e.id],PD.fromFile(e)));
  const na=Object.keys(locA.einzeln||{}).length+(typeof locA.standard==='boolean'?1:0);
- note(d.length+na?(d.length+na)+' Änderung(en) gelten bisher nur auf diesem Gerät. Lade einstellungen.js herunter und lege die Datei auf den Server, damit sie für alle gelten.':'',false);
+ const nk=Object.keys(kc.links||{}).length;
+ note(d.length+na+nk?(d.length+na+nk)+' Änderung(en) gelten bisher nur auf diesem Gerät. Lade einstellungen.js herunter und lege die Datei auf den Server, damit sie für alle gelten.':'',false);
 }
 function render(){
  $('list').innerHTML=E.map(e=>{const k=eff(e);return '<div class="sim"><h3>'+esc(e.titel)+'</h3><p class="m">'+esc(e.kategorie)+'</p><div class="row" role="group" aria-label="Klassenstufen für '+esc(e.titel)+'">'+
@@ -109,14 +150,14 @@ $('list').addEventListener('click',ev=>{const b=ev.target.closest('[data-id]');i
 $('as1').addEventListener('click',()=>{locA.standard=true;saveA();render()});
 $('as0').addEventListener('click',()=>{locA.standard=false;saveA();render()});
 $('alist').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const z=Object.assign({},locA.einzeln||{});z[b.dataset.a]=b.dataset.m==='an';locA.einzeln=z;saveA();render()});
-$('rs').addEventListener('click',()=>{loc={};PD.saveLocal(null);locA={};PD.saveAuf(null);render();note('Alle Änderungen auf diesem Gerät wurden verworfen.',true)});
+$('rs').addEventListener('click',()=>{loc={};PD.saveLocal(null);locA={};PD.saveAuf(null);kc.links={};kSaveCfg();render();kRender();note('Alle Änderungen auf diesem Gerät wurden verworfen.',true)});
 $('dl').addEventListener('click',()=>{
  const o={};E.forEach(e=>{o[e.id]=eff(e).slice().sort((a,c)=>a.localeCompare(c,'de',{numeric:true}))});
  const au={standard:aStd(),einzeln:{}};aE.forEach(e=>{const v=aEff(e);if(v!==aStd())au.einzeln[e.id]=v});
- const txt='// Klassenzuordnung der Simulationen. Diese Datei wird mit der Seite "Einstellungen" erzeugt\n// und ersetzt die Datei auf dem Server. aktualisieren.py überschreibt sie nie.\nwindow.EINSTELLUNGEN = '+JSON.stringify({klassen:o,aufgaben:au},null,2)+';\n';
+ const txt='// Klassenzuordnung der Simulationen. Diese Datei wird mit der Seite "Einstellungen" erzeugt\n// und ersetzt die Datei auf dem Server. aktualisieren.py überschreibt sie nie.\nwindow.EINSTELLUNGEN = '+JSON.stringify(Object.assign({klassen:o,aufgaben:au},(ku=>Object.keys(ku).length?{kurzlinks:ku}:{})((()=>{const ku={};KT.forEach(t=>{const u=kHave(t);if(u)ku[t.key]=u});return ku})())),null,2)+';\n';
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/javascript'}));a.download='einstellungen.js';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
  note('Datei heruntergeladen. Ersetze damit einstellungen.js im Ordner der Plattform. Danach gilt die Zuordnung für alle. Du kannst dann die Änderungen auf diesem Gerät verwerfen.',true)});
-render();
+render();kRender();
 </script>
 </body>
 </html>

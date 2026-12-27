@@ -75,7 +75,8 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 
 <dialog id="dlg">
 <h2 id="qrt" style="margin:0 0 10px;font-size:1.1rem"></h2>
-<div id="qrimg"></div><div id="qru"></div>
+<div id="qrmode" class="row" hidden role="group" aria-label="Welcher Link im QR-Code?"><button id="qrm0" aria-pressed="true">Normaler Link</button><button id="qrm1" aria-pressed="false">Kurzlink</button></div>
+<div id="qrimg"></div><div id="qru"></div><p id="qrs" hidden></p>
 <p id="qrw" hidden>Hinweis: Die Seite ist gerade lokal geöffnet. Der QR-Code funktioniert erst, wenn die Seite online aufgerufen wird.</p>
 <button id="qrd">Als Bild speichern</button> <button id="qrc">Schließen</button>
 </dialog>
@@ -109,7 +110,10 @@ const viewName=()=>{const a=[];if(kl!=='Alle')a.push('Klasse '+kl);if(cat!=='All
 function qrSvg(t,px){const q=qrcode(0,'M');q.addData(t);q.make();const n=q.getModuleCount(),m=4;let d='';
 for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+='M'+(c+m)+' '+(r+m)+'h1v1h-1z';
 const s=n+2*m;return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+s+' '+s+'" width="'+px+'" height="'+px+'" shape-rendering="crispEdges"><rect width="'+s+'" height="'+s+'" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>'}
-function showQR(e){const u=e?urlOf(e):viewUrl(),t=e?e.titel:viewName();qrCur={u,t};$('qrimg').innerHTML=qrSvg(u,280);$('qrt').textContent=t;$('qru').textContent=u;$('qrw').hidden=location.protocol!=='file:';
+function kurzKey(e){return e?e.id:'ansicht:'+viewHash()}
+function qrShow(short){const c=qrCur,u=short&&c.s?c.s:c.u;$('qrimg').innerHTML=qrSvg(u,280);$('qru').textContent=u;$('qrs').textContent=c.s&&!short?'Kurzlink: '+c.s:'';$('qrs').hidden=!(c.s&&!short);c.short=!!(short&&c.s);
+ $('qrm0').setAttribute('aria-pressed',!c.short);$('qrm1').setAttribute('aria-pressed',c.short)}
+function showQR(e){const u=e?urlOf(e):viewUrl(),t=e?e.titel:viewName(),s=PD.kurz(kurzKey(e));qrCur={u,t,s};$('qrt').textContent=t;$('qrmode').hidden=!s;qrShow(!!s);$('qrw').hidden=location.protocol!=='file:';
 $('dlg').showModal?$('dlg').showModal():$('dlg').setAttribute('open','')}
 function openViewer(e){cur=e;$('home').hidden=true;$('viewer').hidden=false;document.title=e.titel;
 if($('frame').dataset.id!==e.id){$('frame').src=e.datei;$('frame').dataset.id=e.id}
@@ -126,8 +130,9 @@ function setView(){const h=viewHash();if(location.hash.slice(1)===h){render()}el
 $('q').addEventListener('input',e=>{term=e.target.value;render()});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){cat=b.dataset.c;setView()}});
 $('chipsK').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){kl=b.dataset.k;setView()}});
+$('qrm0').addEventListener('click',()=>qrCur&&qrShow(false));$('qrm1').addEventListener('click',()=>qrCur&&qrShow(true));
 $('viewqr').addEventListener('click',()=>showQR(null));
-$('qrd').addEventListener('click',()=>{if(!qrCur)return;const svg=$('qrimg').innerHTML,a=document.createElement('a');a.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));a.download='QR '+qrCur.t.replace(/[^A-Za-z0-9ÄÖÜäöüß ._-]+/g,' ').replace(/\s+/g,' ').trim()+'.svg';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
+$('qrd').addEventListener('click',()=>{if(!qrCur)return;const svg=$('qrimg').innerHTML,a=document.createElement('a');a.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));a.download='QR '+(qrCur.short?'Kurzlink ':'')+qrCur.t.replace(/[^A-Za-z0-9ÄÖÜäöüß ._-]+/g,' ').replace(/\s+/g,' ').trim()+'.svg';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
 $('grid').addEventListener('click',e=>{const b=e.target.closest('[data-qr]');if(b)showQR(E.find(x=>x.id===b.dataset.qr))});
 $('back').addEventListener('click',()=>{location.hash=viewHash()});
 $('vtasks').addEventListener('click',()=>{$('tasks').hidden=!$('tasks').hidden});
@@ -137,7 +142,7 @@ if(!$('frame').requestFullscreen&&!$('frame').webkitRequestFullscreen)$('vfs').h
 $('vfs').addEventListener('click',()=>{const f=$('frame');(f.requestFullscreen||f.webkitRequestFullscreen).call(f)});
 $('print').addEventListener('click',()=>{const L=filtered();
 const head=(kl!=='Alle'||cat!=='Alle')?'<figure>'+qrSvg(viewUrl(),400)+'<figcaption>'+esc(viewName())+'<span>alle Simulationen dieser Auswahl</span></figcaption></figure>':'';
-$('sheet').innerHTML=head+L.map(e=>'<figure>'+qrSvg(urlOf(e),400)+'<figcaption>'+esc(e.titel)+'<span>'+esc(e.kategorie)+'</span></figcaption></figure>').join('');window.print()});
+$('sheet').innerHTML=head+L.map(e=>'<figure>'+qrSvg(PD.kurz(e.id)||urlOf(e),400)+'<figcaption>'+esc(e.titel)+'<span>'+esc(e.kategorie)+'</span></figcaption></figure>').join('');window.print()});
 window.addEventListener('hashchange',route);render();route();
 </script>
 </body>

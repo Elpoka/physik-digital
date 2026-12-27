@@ -22,6 +22,10 @@ Details stehen in `ANLEITUNG.txt`.
 
 Auf der Startseite unten auf „Einstellungen“ klicken, Klassenstufen antippen, Arbeitsaufträge ein- oder ausblenden, `einstellungen.js` herunterladen und im Repository ersetzen.
 
+### Kurzlinks (YOURLS, optional)
+
+Unter „Einstellungen“ → „Kurzlinks (YOURLS)“ die Adresse der `yourls-api.php` und die Signatur eintragen und „Alle fehlenden Kurzlinks anlegen“ wählen. Die Signatur bleibt nur im Browser dieses Geräts, die fertigen Kurzlinks stehen nach dem Herunterladen in `einstellungen.js` (Abschnitt `kurzlinks`, ohne Signatur). Im QR-Dialog lässt sich dann zwischen normalem Link und Kurzlink umschalten.
+
 ## Hinweis zum Hosting
 
 Die Seite muss für Schüler öffentlich erreichbar sein, zum Beispiel über einen Webspace mit eigener Domain oder über GitHub Pages. Für GitHub Pages unter *Settings → Pages* die Option *Deploy from a branch* wählen, dann `main` und `/ (root)` einstellen.

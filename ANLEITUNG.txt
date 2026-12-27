@@ -75,5 +75,10 @@ KLASSENZUORDNUNG ÜBER "EINSTELLUNGEN"
    Auf derselben Seite legst du unter "Arbeitsaufträge" fest, ob die Arbeitsaufträge
    beim Öffnen einer Simulation sofort angezeigt werden (Standard für alle und
    Ausnahmen je Simulation). Auch das steckt in einstellungen.js.
+   Unter "Kurzlinks (YOURLS)" kannst du Kurzlinks automatisch anlegen lassen:
+   Adresse der yourls-api.php und Signatur eintragen, "Alle fehlenden Kurzlinks
+   anlegen" antippen, danach einstellungen.js herunterladen und ersetzen. Die
+   Signatur bleibt nur auf deinem Gerät und steht nie in der Datei. Im QR-Dialog
+   kann man dann zwischen normalem Link und Kurzlink wählen.
 4. aktualisieren.py überschreibt einstellungen.js nie. Neue Simulationen
    erhalten zunächst die Klasse aus ihrer Meta-Angabe (<meta name="klasse">).
