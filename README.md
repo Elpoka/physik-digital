@@ -24,4 +24,12 @@ Auf der Startseite unten auf „Einstellungen“ klicken, Klassenstufen antippen
 
 ## Hinweis zum Hosting
 
-Das Repository ist privat. Die Seite selbst muss für Schüler öffentlich erreichbar sein (zum Beispiel über einen Webspace mit eigener Domain). GitHub Pages ist bei privaten Repositories nur mit einem bezahlten Plan verfügbar.
+Die Seite muss für Schüler öffentlich erreichbar sein, zum Beispiel über einen Webspace mit eigener Domain oder über GitHub Pages. Für GitHub Pages unter *Settings → Pages* die Option *Deploy from a branch* wählen, dann `main` und `/ (root)` einstellen.
+
+## KI-Hinweis
+
+**Dieses Projekt wurde mit KI generiert.**
+
+## Kaffee spendieren
+
+Gefallen dir die Simulationen? Dann freue ich mich über einen Kaffee: **[ko-fi.com/elpoka](https://ko-fi.com/elpoka)**
