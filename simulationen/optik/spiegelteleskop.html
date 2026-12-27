@@ -84,7 +84,7 @@ td.c,th.c{text-align:center}
 
 <div class="card"><h2>1. Der Lichtweg</h2>
 <div class="dark"><canvas id="c" width="900" height="640" role="img" aria-label="Strahlengang eines Spiegelteleskops mit Hauptspiegel, Fangspiegel, Okular und verschiebbarer Glasscheibe"></canvas></div>
-<p class="note"><span class="sw" style="background:#ffd54a"></span>Licht von der Spitze des Gegenstands (kommt unter dem Winkel w von oben) &nbsp; <span class="sw" style="background:#7dd3fc"></span>Licht vom Fuß des Gegenstands (läuft parallel zur Achse). Den Gegenstand denkst du dir sehr weit links. Du kannst die Glasscheibe und das Okular mit dem Finger verschieben. Das Okular steht am Anfang absichtlich falsch. Mit den Knöpfen unter „Anzeige“ blendest du Lichtstrahlen und die Größen und Weiten (G Gegenstandsgröße, B Bildgröße, g Gegenstandsweite, b Bildweite) ein oder aus.</p>
+<p class="note"><span class="sw" style="background:#ffd54a"></span>Licht von der Spitze des Gegenstands (kommt unter dem Winkel w von oben) &nbsp; <span class="sw" style="background:#7dd3fc"></span>Licht vom Fuß des Gegenstands (läuft parallel zur Achse). Den Gegenstand denkst du dir sehr weit links. Du kannst die Glasscheibe und das Okular mit dem Finger verschieben. Die Scheibe darfst du auch vor das Teleskop legen. Das Okular steht am Anfang absichtlich falsch. Mit den Knöpfen unter „Anzeige“ blendest du Lichtstrahlen und die Größen und Weiten (G Gegenstandsgröße, B Bildgröße, g Gegenstandsweite, b Bildweite) ein oder aus.</p>
 <div class="seg"><b>Gegenstand</b><button id="ob1" aria-pressed="true">Kerze</button><button id="ob2" aria-pressed="false">Buchstabe F</button><button id="ob3" aria-pressed="false">Pfeil</button></div>
 <div class="seg"><b>Anzeige</b><button id="br" aria-pressed="true">Lichtstrahlen</button><button id="bd" aria-pressed="true">Größen und Weiten (G, B, g, b)</button></div>
 <div class="seg"><b>Bauart</b><button id="t1" aria-pressed="true">Newton-Teleskop (ebener Fangspiegel)</button><button id="t2" aria-pressed="false">Cassegrain-Teleskop (konvexer Fangspiegel)</button></div>
@@ -92,7 +92,7 @@ td.c,th.c{text-align:center}
 <div class="rg"><label for="s2">Brennweite des Okulars</label><input type="range" id="s2" min="2" max="6" step="0.5" value="4"><output id="o2"></output></div>
 <div class="rg"><label for="sf">Okular verschieben (Lichtweg ab Hauptspiegel)</label><input type="range" id="sf" min="10" max="40" step="0.1" value="21"><output id="of"></output></div>
 <div class="rg"><label for="sw">Winkel w des Gegenstands</label><input type="range" id="sw" min="1" max="3" step="0.5" value="2"><output id="ow"></output></div>
-<div class="seg"><b>Glasscheibe (halbtransparent)</b><button id="pb" aria-pressed="true">Glasscheibe im Lichtweg</button><button class="pri" id="pz">Scheibe ins Zwischenbild legen</button></div>
+<div class="seg"><b>Glasscheibe (halbtransparent)</b><button id="pb" aria-pressed="true">Glasscheibe im Lichtweg</button><button class="pri" id="pz">Scheibe ins Zwischenbild legen</button><button class="pri" id="pv">Scheibe vor das Teleskop legen</button></div>
 <div class="rg"><label for="sp">Scheibe: Lichtweg ab Hauptspiegel</label><input type="range" id="sp" min="8" max="40" step="0.1" value="16"><output id="op"></output></div>
 <div class="ro">
 <div><span>Wirksame Brennweite f</span><b id="ro_f"></b></div>
@@ -184,7 +184,7 @@ function drawObjT(c,type,x,y,h,flip,blur){
 
 function mkc(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
 const cv=$('c'),q=cv.getContext('2d'),pcv=mkc(330,190),pq=pcv.getContext('2d'),evc=mkc(560,190),W=900,H=640,PX=470,YC=500,PH=85,U=22,AP=2.4,RAD=Math.PI/180;
-const S={rays:true,dim:true,obj:'kerze',typ:1,f1:16,f2:4,w:2,pane:true,sp:12,so:21.2};
+const S={rays:true,dim:true,obj:'kerze',typ:1,f1:16,f2:4,w:2,pane:true,front:false,sf:-5,sp:12,so:21.2};
 const BG='rgba(14,22,33,.85)';
 function T(t,x,y,col,al,sz,bg){q.save();q.font='700 '+(sz||15)+'px system-ui,sans-serif';q.textAlign=al||'center';q.textBaseline='middle';
  if(bg){const w=q.measureText(t).width;const x0=al==='left'?x:al==='right'?x-w:x-w/2;q.fillStyle=bg;q.fillRect(x0-4,y-(sz||15)/2-2,w+8,(sz||15)+4)}
@@ -250,7 +250,7 @@ function draw(){
  else{const e0=lx(2*G.D)+16,xe=Math.max(e0+30,x2-70);tubeL(e0,xe,48);tubeL(Math.max(e0+10,xe-50),x2+26,40);tubeL(x2+18,x2+30,46,true)}
  // Zwischenbild-Marke
  lensShape(x2,G.f2,42);
- if(S.pane){const xx=lx(S.sp),sp=sharpness(B,S.sp);
+ if(S.pane&&!S.front){const xx=lx(S.sp),sp=sharpness(B,S.sp);
   q.fillStyle='rgba(190,230,255,.16)';q.fillRect(xx-6,-PH,12,2*PH);q.strokeStyle='rgba(210,240,255,.85)';q.lineWidth=2;q.strokeRect(xx-6,-PH,12,2*PH);
   sp.forEach(s=>{const r=Math.max(3,s.r*U),a=Math.min(1,.25+(5/r)*.9);blob(q,xx,-s.c*U,Math.min(r,90),s.col==='#ffd54a'?'rgba(255,213,74,A)':'rgba(125,211,252,A)',a);if(s.r<0.05){q.fillStyle=s.col;q.strokeStyle='#0e1621';q.lineWidth=2;q.beginPath();q.arc(xx,-s.c*U,5,0,7);q.fill();q.stroke()}})}
  {const ex=lx(G.se);q.save();q.beginPath();q.ellipse(ex+26,0,30,36,0,0,7);q.fillStyle='rgba(220,235,250,.08)';q.fill();q.strokeStyle='#8fb3d9';q.lineWidth=3;q.stroke();
@@ -258,13 +258,17 @@ function draw(){
   q.strokeStyle='#c9a36a';q.lineWidth=7;q.beginPath();q.moveTo(ex-6,-36);q.lineTo(ex-6,-24);q.moveTo(ex-6,24);q.lineTo(ex-6,36);q.stroke();
   q.beginPath();q.ellipse(ex,0,6,24,0,0,7);q.fillStyle='rgba(180,220,255,.35)';q.fill();q.strokeStyle='#bfe0ff';q.lineWidth=2;q.stroke();q.restore()}
  q.restore();
+ if(S.pane&&S.front){const xx=PX+S.sf*U,sp=sharpness(B,S.sf),R=AP*U;
+  [[sp[1],'rgba(125,211,252,A)'],[sp[0],'rgba(255,213,74,A)']].forEach(([s,c])=>blob(q,xx,YC-s.c*U,R*1.1,c,.45));
+  q.fillStyle='rgba(190,230,255,.16)';q.fillRect(xx-6,YC-PH,12,2*PH);q.strokeStyle='rgba(210,240,255,.85)';q.lineWidth=2;q.strokeRect(xx-6,YC-PH,12,2*PH)}
  // Beschriftungen
  drawObjT(q,S.obj,52,YC-290,46,false,0);T('weit entfernter',52,YC-366,'#9fb6cc','center',13);T('Gegenstand',52,YC-350,'#9fb6cc','center',13);T('w = '+nf(S.w,1)+'°',84,YC-312,'#ffd54a','left',14);
  T('Hauptspiegel',PX-10,YC+100,'#9ecbff','center',15);
  T(G.t===1?'ebener Fangspiegel':'konvexer Fangspiegel',xd+(G.t===1?0:-4),YC+(G.t===1?112:100),'#9ecbff','center',15,BG);
  {const po=fp(G,lx(G.so),0),pp=fp(G,lx(S.sp),0);
-  if(G.t===1){T('Okular ↕',po[0]-60,po[1],'#9ecbff','right',16,BG);if(S.pane)T('Glasscheibe ↕',pp[0]-PH-8,pp[1],'#cfe8ff','right',15,BG)}
-  else{T('Okular ↔',po[0],po[1]+70,'#9ecbff','center',16,BG);if(S.pane)T('Glasscheibe ↔',pp[0],pp[1]-PH-16,'#cfe8ff','center',15,BG)}
+  const fx=PX+S.sf*U;if(S.pane&&S.front)T('◀ Glasscheibe ▶',fx,YC+PH+42,'#cfe8ff','center',15,BG);
+  if(G.t===1){T('Okular ↕',po[0]-60,po[1],'#9ecbff','right',16,BG);if(S.pane&&!S.front)T('Glasscheibe ↕',pp[0]-PH-8,pp[1],'#cfe8ff','right',15,BG)}
+  else{T('Okular ↔',po[0],po[1]+70,'#9ecbff','center',16,BG);if(S.pane&&!S.front)T('Glasscheibe ↔',pp[0],pp[1]-PH-16,'#cfe8ff','center',15,BG)}
   const pe=fp(G,lx(G.se),0);T('Auge',G.t===1?pe[0]+46:pe[0]+8,G.t===1?pe[1]+6:pe[1]+60,'#cfe0f1','left',15)}
  if(S.dim){dimLine(q,22,YC-338,22,YC-292,'#ffe27a');T('G',10,YC-315,'#ffe27a','center',16,BG);T('g = ∞',14,YC-268,'#ffe27a','left',15,BG);
   const tipB=B.out[0].rays[2],yt=yAt(tipB,G.simg),p1=fp(G,lx(G.simg)-20,-yt*U),p0=fp(G,lx(G.simg)-20,0);
@@ -272,10 +276,10 @@ function draw(){
   T('B = '+nf(Math.abs(yt),2)+' cm',G.t===1?(p1[0]+p0[0])/2:p0[0]-8,G.t===1?p0[1]+20:(p1[1]+p0[1])/2-26,'#7dd3fc',G.t===1?'center':'right',14,BG);
   const pb=fp(G,lx(G.simg),0);T('b = '+nf(G.feff,1)+' cm',G.t===1?pb[0]+48:pb[0]-4,G.t===1?pb[1]-26:pb[1]+100,'#7dd3fc','left',14,BG);}
  // Ausschnitte
- {const pp=fp(G,lx(S.sp),0),ix=G.t===1?340:Math.max(20,Math.min(440,pp[0]-165)),iy=214;
+ {const hz=G.t===1&&!S.front,pp=S.front?[PX+S.sf*U,YC]:fp(G,lx(S.sp),0),ix=G.t===1?340:Math.max(20,Math.min(440,pp[0]-165)),iy=214;
   q.drawImage(pcv,ix,iy);q.strokeStyle='#3a424b';q.lineWidth=4;q.strokeRect(ix,iy,330,190);
   q.strokeStyle='rgba(210,240,255,.7)';q.setLineDash([5,5]);q.lineWidth=1.5;
-  if(S.pane){q.beginPath();if(G.t===1){q.moveTo(pp[0]+PH,pp[1]);q.lineTo(ix,Math.max(iy+10,Math.min(iy+180,pp[1])))}else{q.moveTo(pp[0],pp[1]-PH);q.lineTo(Math.max(ix+10,Math.min(ix+320,pp[0])),iy+190)}q.stroke()}
+  if(S.pane){q.beginPath();if(hz){q.moveTo(pp[0]+PH,pp[1]);q.lineTo(ix,Math.max(iy+10,Math.min(iy+180,pp[1])))}else{q.moveTo(pp[0],pp[1]-PH);q.lineTo(Math.max(ix+10,Math.min(ix+320,pp[0])),iy+190)}q.stroke()}
   const pe=fp(G,lx(G.se)+26,0),ex=335,ey=8;q.drawImage(evc,ex,ey);q.setLineDash([]);q.strokeStyle='#3a424b';q.lineWidth=4;q.strokeRect(ex,ey,560,190);
   q.strokeStyle='rgba(210,240,255,.7)';q.setLineDash([5,5]);q.lineWidth=1.5;q.beginPath();
   if(G.t===1){q.moveTo(pe[0]+38,pe[1]);q.lineTo(ex,Math.max(ey+10,Math.min(ey+180,pe[1])))}else{q.moveTo(pe[0],pe[1]-40);q.lineTo(Math.max(ex+10,Math.min(ex+550,pe[0])),ey+190)}
@@ -287,6 +291,10 @@ function pane(){
  pq.clearRect(0,0,w,h);const g=pq.createRadialGradient(cx,h/2,10,cx,h/2,200);g.addColorStop(0,'#27415a');g.addColorStop(1,'#14202c');pq.fillStyle=g;pq.fillRect(0,0,w,h);
  pq.strokeStyle='rgba(255,255,255,.18)';pq.lineWidth=1;pq.setLineDash([4,6]);pq.beginPath();pq.moveTo(0,cyA);pq.lineTo(w,cyA);pq.moveTo(cx,0);pq.lineTo(cx,h);pq.stroke();pq.setLineDash([]);
  if(!S.pane){pq.fillStyle='#9fb6cc';pq.font='700 16px system-ui';pq.textAlign='center';pq.fillText('Die Glasscheibe ist nicht im Lichtweg.',cx,h/2);$('pdesc').textContent='Setze die Glasscheibe in den Lichtweg, um das Bild darauf zu sehen.';return}
+ if(S.front){const R=62,sf=sharpness(B,S.sf),off=(sf[1].c-sf[0].c)*R/AP;
+  [[0,'125,211,252'],[off,'255,213,74']].forEach(([o,col])=>{const gg=pq.createRadialGradient(cx,h/2+o,R*.2,cx,h/2+o,R*1.15);gg.addColorStop(0,'rgba('+col+',.55)');gg.addColorStop(.85,'rgba('+col+',.40)');gg.addColorStop(1,'rgba('+col+',0)');pq.fillStyle=gg;pq.beginPath();pq.arc(cx,h/2+o,R*1.15,0,7);pq.fill()});
+  pq.fillStyle='rgba(255,255,255,.55)';pq.font='600 13px system-ui';pq.textAlign='left';pq.fillText('Licht vor dem Teleskop (kein Bild)',10,20);
+  $('pdesc').textContent='Kein Bild: Von einem sehr weit entfernten Gegenstand kommen parallele Lichtbündel. Auf der Scheibe liegt nur ein gleichmäßig heller Fleck, so groß wie die Öffnung des Hauptspiegels. Ein Bild entsteht erst nach dem Hauptspiegel.';return}
  const tip=sp[0],foot=sp[1],sharp=tip.r<0.05&&foot.r<0.05,yt=cyA-tip.c*k,yf=cyA-foot.c*k,hpx=Math.abs(yt-yf),blur=sharp?0:((tip.r+foot.r)/2)*k;
  if(hpx>2||blur>0)drawObjT(pq,S.obj,cx,yf,Math.max(hpx,10),yt>yf,blur);
  pq.fillStyle='rgba(255,255,255,.55)';pq.font='600 13px system-ui';pq.textAlign='left';pq.fillText(sharp?'Bild auf der Glasscheibe (scharf)':'Bild auf der Glasscheibe (unscharf)',10,20);
@@ -316,8 +324,8 @@ function upd(){
  $('t1').setAttribute('aria-pressed',S.typ===1);$('t2').setAttribute('aria-pressed',S.typ===2);
  $('o1').textContent=nf(S.f1,1)+' cm';$('o2').textContent=nf(S.f2,1)+' cm';$('ow').textContent=nf(S.w,1)+'°';
  $('sf').min=L.omin.toFixed(1);$('sf').max=L.omax.toFixed(1);$('sf').value=S.so;$('of').textContent=nf(S.so,1)+' cm';
- $('sp').min=L.pmin.toFixed(1);$('sp').max=L.pmax.toFixed(1);$('sp').value=S.sp;$('op').textContent=nf(S.sp,1)+' cm';
- $('pb').setAttribute('aria-pressed',S.pane);$('sp').disabled=!S.pane;$('pz').disabled=!S.pane;
+ $('sp').min=L.pmin.toFixed(1);$('sp').max=L.pmax.toFixed(1);$('sp').value=S.sp;$('op').textContent=S.front?'vor dem Teleskop':nf(S.sp,1)+' cm';
+ $('pb').setAttribute('aria-pressed',S.pane);$('sp').disabled=!S.pane;$('pz').disabled=!S.pane;$('pv').disabled=!S.pane;
  const V=G.feff/S.f2,g2=G.so-G.simg;
  $('ro_f').textContent=nf(G.feff,1)+' cm';$('ro_v').textContent='−'+nf(V,1)+'-fach';
  $('ro_w').textContent=nf(Math.atan(Math.tan(S.w*RAD)*V)/RAD,1)+'°';
@@ -330,23 +338,25 @@ function upd(){
 function setTyp(t){S.typ=t;S.f1=t===1?16:12;$('s1').value=S.f1;const G=geom();S.so=G.simg+S.f2+1.2;S.sp=G.simg-3.5;upd()}
 $('t1').onclick=()=>setTyp(1);$('t2').onclick=()=>setTyp(2);
 $('s1').oninput=e=>{S.f1=+e.target.value;const G=geom();S.sp=Math.min(S.sp,G.simg+12);upd()};$('s2').oninput=e=>{S.f2=+e.target.value;upd()};$('sf').oninput=e=>{S.so=+e.target.value;upd()};$('sw').oninput=e=>{S.w=+e.target.value;upd()};
-$('sp').oninput=e=>{S.sp=+e.target.value;upd()};
+$('sp').oninput=e=>{S.sp=+e.target.value;S.front=false;upd()};$('pv').onclick=()=>{S.front=true;upd()};
 [1,2,3].forEach(i=>$('ob'+i).onclick=()=>{S.obj=['kerze','f','pfeil'][i-1];[1,2,3].forEach(j=>$('ob'+j).setAttribute('aria-pressed',j===i));upd()});
 $('br').onclick=()=>{S.rays=!S.rays;$('br').setAttribute('aria-pressed',S.rays);upd()};$('bd').onclick=()=>{S.dim=!S.dim;$('bd').setAttribute('aria-pressed',S.dim);upd()};
 $('pb').onclick=()=>{S.pane=!S.pane;upd()};
-$('pz').onclick=()=>{S.sp=geom().simg;upd()};
+$('pz').onclick=()=>{S.sp=geom().simg;S.front=false;upd()};
 let drag=null;
 function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
 function sOf(p,G){return G.t===1?G.D+(YC-p[1])/U:G.D+(p[0]-(PX-G.D*U))/U}
 function perp(p,G){return G.t===1?Math.abs(p[0]-(PX-G.D*U)):Math.abs(p[1]-YC)}
 function setO(e){const G=geom(),L=limits(G);S.so=Math.max(L.omin,Math.min(L.omax,Math.round(sOf(pos(e),G)*10)/10));upd()}
-function setP(e){const G=geom(),L=limits(G);S.sp=Math.max(L.pmin,Math.min(L.pmax,Math.round(sOf(pos(e),G)*20)/20));upd()}
+function setF(e){S.sf=Math.max(-17,Math.min(-1.5,Math.round((pos(e)[0]-PX)/U*20)/20));upd()}
+function setP(e){S.front=false;const G=geom(),L=limits(G);S.sp=Math.max(L.pmin,Math.min(L.pmax,Math.round(sOf(pos(e),G)*20)/20));upd()}
 cv.style.touchAction='pan-y';
 cv.addEventListener('pointerdown',e=>{const p=pos(e),G=geom(),sp=sOf(p,G),pr=perp(p,G);
- const dO=Math.abs(sp-G.so)*U,okO=dO<30&&pr<95,dP=S.pane?Math.abs(sp-S.sp)*U:1e9,okP=S.pane&&dP<26&&pr<PH+25;
+ if(S.pane&&S.front&&Math.abs(p[0]-(PX+S.sf*U))<26&&Math.abs(p[1]-YC)<PH+25){drag='f';cv.setPointerCapture(e.pointerId);setF(e);e.preventDefault();return}
+ const dO=Math.abs(sp-G.so)*U,okO=dO<30&&pr<95,dP=S.pane&&!S.front?Math.abs(sp-S.sp)*U:1e9,okP=S.pane&&!S.front&&dP<26&&pr<PH+25;
  if(okO&&(!okP||dO<=dP)){drag='o';cv.setPointerCapture(e.pointerId);setO(e);e.preventDefault()}
  else if(okP){drag='p';cv.setPointerCapture(e.pointerId);setP(e);e.preventDefault()}});
-cv.addEventListener('pointermove',e=>{if(drag==='o')setO(e);else if(drag==='p')setP(e)});cv.addEventListener('pointerup',()=>drag=null);cv.addEventListener('pointercancel',()=>drag=null);
+cv.addEventListener('pointermove',e=>{if(drag==='o')setO(e);else if(drag==='p')setP(e);else if(drag==='f')setF(e)});cv.addEventListener('pointerup',()=>drag=null);cv.addEventListener('pointercancel',()=>drag=null);
 setTyp(1);
 </script>
 </body>

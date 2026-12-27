@@ -131,6 +131,7 @@ window.KATALOG = {
         "Das Okular steht am Anfang falsch. Finde zuerst mit der Glasscheibe das scharfe Zwischenbild. Verschiebe dann das Okular, bis die Strahlen dahinter parallel verlaufen und das Bild im Auge scharf ist. Welchen Abstand haben die Linsen? Vergleiche mit f₁ + f₂.",
         "Ändere die Brennweiten von Objektiv und Okular. Berechne V = f₁ / f₂ und vergleiche mit der angezeigten Vergrößerung und dem Austrittswinkel.",
         "Blende G, B, g und b ein. Warum ist g unendlich groß? Berechne B = f₁ · tan w und vergleiche mit der Anzeige.",
+        "Schiebe die Glasscheibe vor das Objektiv. Was siehst du auf der Scheibe? Erkläre, warum bei einem sehr weit entfernten Gegenstand dort kein Bild entsteht, beim Mikroskop mit der Scheibe am Gegenstand aber doch.",
         "Wechsle zum Galilei-Fernrohr und halte die Glasscheibe in den Lichtweg. Was siehst du? Erkläre, warum es kein Zwischenbild gibt.",
         "Vergleiche die Länge beider Fernrohre bei gleichen Brennweiten. Welche Bauart ist kürzer, welche liefert ein aufrechtes Bild?",
         "Warum muss das Okular beim Scharfstellen verschoben werden, wenn man einen nahen statt eines fernen Gegenstands betrachtet?"
@@ -236,6 +237,7 @@ window.KATALOG = {
         "Wähle das Newton-Teleskop und halte die Glasscheibe in den Lichtweg. Suche das scharfe Zwischenbild. Wo steht die Scheibe? Vergleiche den Lichtweg ab dem Hauptspiegel mit der Brennweite f₁.",
         "Das Okular steht am Anfang falsch. Verschiebe es, bis die Strahlen hinter dem Okular parallel verlaufen und das Bild im Auge scharf ist. Welchen Abstand hat das Okular dann vom Zwischenbild? Vergleiche mit f₂.",
         "Schalte die Lichtstrahlen aus und wieder ein. Beschreibe den Weg des Lichts: Wo wird es reflektiert, und wie ändert sich jedes Mal die Richtung?",
+        "Lege die Glasscheibe vor das Teleskop. Was siehst du auf der Scheibe, und warum ist dort kein Bild des Gegenstands zu erkennen?",
         "Blende G, B, g und b ein. Welchen Wert hat g, und warum? Berechne B = b · tan w und vergleiche mit der Anzeige.",
         "Wechsle zum Cassegrain-Teleskop. Wie lang ist das Rohr im Vergleich zum Newton-Teleskop, und wie groß ist die wirksame Brennweite f? Berechne V = f / f₂.",
         "Vergleiche das Bild auf der Glasscheibe und den Blick durchs Teleskop mit dem Gegenstand (Buchstabe F). Ist das Endbild aufrecht oder umgekehrt?",

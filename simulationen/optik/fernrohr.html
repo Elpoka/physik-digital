@@ -84,7 +84,7 @@ td.c,th.c{text-align:center}
 
 <div class="card"><h2>1. Der Lichtweg</h2>
 <div class="dark"><canvas id="c" width="900" height="650" role="img" aria-label="Strahlengang im Gehäuse durch Objektiv und Okular eines Fernrohrs mit verschiebbarer Glasscheibe"></canvas></div>
-<p class="note"><span class="sw" style="background:#ffd54a"></span>Licht von der Spitze des Gegenstands (kommt unter dem Winkel w von oben) &nbsp; <span class="sw" style="background:#7dd3fc"></span>Licht vom Fuß des Gegenstands (läuft parallel zur Achse). Den Gegenstand denkst du dir sehr weit links. Du kannst die Glasscheibe und das Okular mit dem Finger verschieben. Das Okular steht am Anfang absichtlich falsch. Mit den Knöpfen unter „Anzeige“ blendest du Lichtstrahlen und die Größen und Weiten (G Gegenstandsgröße, B Bildgröße, g Gegenstandsweite, b Bildweite) ein oder aus.</p>
+<p class="note"><span class="sw" style="background:#ffd54a"></span>Licht von der Spitze des Gegenstands (kommt unter dem Winkel w von oben) &nbsp; <span class="sw" style="background:#7dd3fc"></span>Licht vom Fuß des Gegenstands (läuft parallel zur Achse). Den Gegenstand denkst du dir sehr weit links. Du kannst die Glasscheibe und das Okular mit dem Finger verschieben. Die Scheibe darfst du auch vor das Objektiv schieben. Das Okular steht am Anfang absichtlich falsch. Mit den Knöpfen unter „Anzeige“ blendest du Lichtstrahlen und die Größen und Weiten (G Gegenstandsgröße, B Bildgröße, g Gegenstandsweite, b Bildweite) ein oder aus.</p>
 <div class="seg"><b>Gegenstand</b><button id="ob1" aria-pressed="true">Kerze</button><button id="ob2" aria-pressed="false">Buchstabe F</button><button id="ob3" aria-pressed="false">Pfeil</button></div>
 <div class="seg"><b>Anzeige</b><button id="br" aria-pressed="true">Lichtstrahlen</button><button id="bd" aria-pressed="true">Größen und Weiten (G, B, g, b)</button></div>
 <div class="seg"><b>Bauart</b><button id="t1" aria-pressed="true">Kepler-Fernrohr (zwei Sammellinsen)</button><button id="t2" aria-pressed="false">Galilei-Fernrohr (Sammel- und Zerstreuungslinse)</button></div>
@@ -93,7 +93,7 @@ td.c,th.c{text-align:center}
 <div class="rg"><label for="sf">Okular verschieben (Abstand zum Objektiv)</label><input type="range" id="sf" min="1.5" max="30" step="0.1" value="21.2"><output id="of"></output></div>
 <div class="rg"><label for="sw">Winkel w des Gegenstands</label><input type="range" id="sw" min="1" max="6" step="0.5" value="4"><output id="ow"></output></div>
 <div class="seg"><b>Glasscheibe (halbtransparent)</b><button id="pb" aria-pressed="true">Glasscheibe im Lichtweg</button><button class="pri" id="pz">Scheibe ins Zwischenbild legen</button></div>
-<div class="rg"><label for="sp">Scheibe: Abstand hinter dem Objektiv</label><input type="range" id="sp" min="1" max="36" step="0.1" value="9"><output id="op"></output></div>
+<div class="rg"><label for="sp">Scheibe: Lage auf der Achse (0 = Objektiv, negativ = davor)</label><input type="range" id="sp" min="-2.7" max="36" step="0.1" value="9"><output id="op"></output></div>
 <div class="ro">
 <div><span>Abstand der Linsen</span><b id="ro_d"></b></div>
 <div><span>Vergrößerung V (Winkel)</span><b id="ro_v"></b></div>
@@ -225,12 +225,12 @@ function draw(){
   B.out.forEach(b=>b.hs.forEach(h=>{const r=trace(0,h-b.m*X1,b.m,stops,EYE/U+8/U,wall);q.strokeStyle=b.col;q.globalAlpha=.9;q.lineWidth=2;q.beginPath();r.pts.forEach((p,i)=>i?q.lineTo(sx(p.x),sy(p.y)):q.moveTo(sx(p.x),sy(p.y)));q.stroke();q.globalAlpha=1}))}
  // Linsen
  lensShape(X1,G.f1,90);lensShape(G.x2,G.f2,56);
- T('Objektiv',sx(X1),Y0+120,'#9ecbff','center',16);T('◀ Okular ▶',sx(G.x2),Y0+128,'#9ecbff','center',16,'rgba(14,22,33,.8)');
+ T('Objektiv',sx(X1),Y0+142,'#9ecbff','center',16);T('◀ Okular ▶',sx(G.x2),Y0+128,'#9ecbff','center',16,'rgba(14,22,33,.8)');
  // Scheibe
  if(S.pane){const px=S.px,xx=sx(px),sp=sharpness(B,px);
   q.fillStyle='rgba(190,230,255,.16)';q.fillRect(xx-6,Y0-PH,12,2*PH);q.strokeStyle='rgba(210,240,255,.85)';q.lineWidth=2;q.strokeRect(xx-6,Y0-PH,12,2*PH);
   sp.forEach(s=>{const r=Math.max(3,s.r*U),a=Math.min(1,.25+(5/r)*.9);blob(q,xx,sy(s.c),Math.min(r,90),s.col==='#ffd54a'?'rgba(255,213,74,A)':'rgba(125,211,252,A)',a);if(s.r<0.06){q.fillStyle=s.col;q.strokeStyle='#0e1621';q.lineWidth=2;q.beginPath();q.arc(xx,sy(s.c),5,0,7);q.fill();q.stroke()}});
-  T('◀ Glasscheibe ▶',xx,Y0+PH+18,'#cfe8ff','center',15,'rgba(14,22,33,.8)')}
+  T('◀ Glasscheibe ▶',Math.max(xx,66),Y0+PH+18,'#cfe8ff','center',15,'rgba(14,22,33,.8)')}
  drawObjT(q,S.obj,52,Y0-92,46,false,0);T('weit entfernter',52,Y0-166,'#9fb6cc','center',13);T('Gegenstand',52,Y0-150,'#9fb6cc','center',13);
  T('w = '+nf(S.w,1)+'°',84,Y0-112,'#ffd54a','left',14);
  if(S.dim){const xi=X1+G.f1,yt=yAt(B.out[0].rays[2],xi),ax=sx(xi)-20;
@@ -258,6 +258,10 @@ function pane(){
  pq.clearRect(0,0,w,h);const g=pq.createRadialGradient(cx,h/2,10,cx,h/2,200);g.addColorStop(0,'#27415a');g.addColorStop(1,'#14202c');pq.fillStyle=g;pq.fillRect(0,0,w,h);
  pq.strokeStyle='rgba(255,255,255,.18)';pq.lineWidth=1;pq.setLineDash([4,6]);pq.beginPath();pq.moveTo(0,cyA);pq.lineTo(w,cyA);pq.moveTo(cx,0);pq.lineTo(cx,h);pq.stroke();pq.setLineDash([]);
  if(!S.pane){pq.fillStyle='#9fb6cc';pq.font='700 16px system-ui';pq.textAlign='center';pq.fillText('Die Glasscheibe ist nicht im Lichtweg.',cx,h/2);$('pdesc').textContent='Setze die Glasscheibe in den Lichtweg, um das Bild darauf zu sehen.';return}
+ if(S.px<X1-.001){const R=62,off=(sp[1].c-sp[0].c)*R/3;
+  [[sp[1],0,'125,211,252'],[sp[0],off,'255,213,74']].forEach(([s,o,col])=>{const gg=pq.createRadialGradient(cx,h/2+o,R*.2,cx,h/2+o,R*1.15);gg.addColorStop(0,'rgba('+col+',.55)');gg.addColorStop(.85,'rgba('+col+',.40)');gg.addColorStop(1,'rgba('+col+',0)');pq.fillStyle=gg;pq.beginPath();pq.arc(cx,h/2+o,R*1.15,0,7);pq.fill()});
+  pq.fillStyle='rgba(255,255,255,.55)';pq.font='600 13px system-ui';pq.textAlign='left';pq.fillText('Licht vor dem Objektiv (kein Bild)',10,20);
+  $('pdesc').textContent='Kein Bild: Von einem sehr weit entfernten Gegenstand kommen parallele Lichtbündel. Auf der Scheibe liegt nur ein gleichmäßig heller Fleck, so groß wie die Objektivöffnung. Spitze (gelb) und Fuß (blau) sind kaum gegeneinander verschoben. Ein Bild entsteht erst hinter dem Objektiv.';return}
  const tip=sp[0],foot=sp[1],sharp=tip.r<0.05&&foot.r<0.05,yt=cyA-tip.c*k,yf=cyA-foot.c*k,hpx=Math.abs(yt-yf),blur=sharp?0:((tip.r+foot.r)/2)*k;
  if(hpx>2||blur>0)drawObjT(pq,S.obj,cx,yf,Math.max(hpx,10),yt>yf,blur);
  pq.fillStyle='rgba(255,255,255,.55)';pq.font='600 13px system-ui';pq.textAlign='left';pq.fillText(sharp?'Bild auf der Glasscheibe (scharf)':'Bild auf der Glasscheibe (unscharf)',10,20);
@@ -316,7 +320,7 @@ $('pz').onclick=()=>{S.px=X1+S.f1;upd()};
 let drag=null;
 function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
 function setO(e){const p=pos(e);S.d=Math.max(OMIN,Math.min(OMAX,Math.round((p[0]/U-X1)*10)/10));upd()}
-function setP(e){const p=pos(e);S.px=Math.max(X1+1,Math.min(W/U-1.5,Math.round(p[0]/U*10)/10));upd()}
+function setP(e){const p=pos(e);S.px=Math.max(.5,Math.min(W/U-1.5,Math.round(p[0]/U*10)/10));upd()}
 cv.style.touchAction='pan-y';
 cv.addEventListener('pointerdown',e=>{const p=pos(e),G=geom();
  const dO=Math.abs(p[0]-sx(G.x2)),okO=dO<30&&p[1]>Y0-90&&p[1]<Y0+90;
