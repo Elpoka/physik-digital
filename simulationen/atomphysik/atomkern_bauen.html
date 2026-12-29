@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Atomkern bauen: stabil oder Zerfall?</title>
+<meta name="kategorie" content="Atom- und Kernphysik">
+<meta name="klasse" content="10, 11">
+<meta name="beschreibung" content="Atomkerne aus Protonen und Neutronen selbst zusammensetzen, in der Nuklidkarte sehen, ob der Kern stabil ist, und den Zerfall (Alpha, Beta, Protonen- und Neutronenemission) beobachten.">
+<meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef1f4;--panel:#fff;--ink:#1b2530;--mut:#5b6773;--line:#d3dae1;--acc:#1f5fbf;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#141a21;--panel:#1c242d;--ink:#e6ebf0;--mut:#9aa7b4;--line:#33404c;--acc:#6aa4ff;color-scheme:dark}}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;line-height:1.2;margin:4px 0 6px}
+h2{font-size:1.05rem;margin:0 0 6px}
+.lead{color:var(--mut);margin:0 0 12px;max-width:64ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+@media(max-width:760px){.stage{grid-template-columns:1fr}}
+canvas{display:block;width:100%;height:auto}
+.note{color:var(--mut);font-size:.85rem;margin:6px 0 0}
+.ctrl{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:760px){.ctrl{grid-template-columns:repeat(3,1fr)}}
+.grp>b{display:block;margin-bottom:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+/* Bedienelemente: Schaltflächen wirken wie Tasten, Auswahllisten wie Eingabefelder mit Pfeil */
+:root{--btn:#7d8a98;--accT:#fff}
+@media (prefers-color-scheme:dark){:root{--btn:#71808f;--accT:#0d1620}}
+button,select{font:inherit;color:var(--ink);min-height:44px;cursor:pointer}
+button{background:var(--panel);border:1px solid var(--btn);border-bottom-width:3px;border-radius:10px;padding:6px 16px;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.15);transition:transform .06s,background .15s}
+button:hover:not(:disabled):not([aria-pressed="true"]):not(.pri){background:var(--bg)}
+button:active:not(:disabled){transform:translateY(2px);border-bottom-width:1px;box-shadow:none}
+button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink);border-bottom-width:1px;transform:translateY(2px);box-shadow:inset 0 2px 5px rgba(0,0,0,.45)}
+button.pri,button.pri[aria-pressed="true"]{background:var(--acc,#1f5fbf);color:var(--accT);border-color:var(--acc,#1f5fbf);border-bottom-color:rgba(0,0,0,.4);font-weight:700}
+button.pri:hover:not(:disabled){filter:brightness(1.1);background:var(--acc,#1f5fbf)}
+button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+select{-webkit-appearance:none;appearance:none;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%23586573' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 13px center;border:1px solid var(--btn);border-radius:6px;padding:6px 40px 6px 12px;box-shadow:inset 0 1px 3px rgba(0,0,0,.15);max-width:100%}
+@media (prefers-color-scheme:dark){select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%239aa7b4' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:block;font-size:.95rem;margin-top:8px}
+label output{color:var(--mut);margin-left:6px}
+input[type=range]{width:100%;min-height:32px;accent-color:var(--acc)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem;min-width:420px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:700}
+.info p{margin:0 0 6px;max-width:72ch}
+.big{font-size:1.6rem;font-weight:800;line-height:1.2}
+
+.nm{font-size:1.5rem;font-weight:800;line-height:1.2}
+.nm sup,.nm sub,.big sup,.big sub{font-size:.6em;line-height:0}
+.res{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.res div{flex:1 1 130px;background:var(--bg);border-radius:10px;padding:6px 10px}
+.res small{display:block;color:var(--mut);font-size:.8rem}
+.tag{display:inline-block;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;color:#fff;margin-right:6px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar .g{display:flex;gap:6px;align-items:center;background:var(--bg);border-radius:12px;padding:6px 10px}
+.bar .g b{min-width:5.5em}
+.bar button{min-width:48px}
+.chain{margin:6px 0 0;padding-left:20px}
+.chain li{margin:2px 0}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.88rem;color:var(--mut);margin-top:6px}
+.leg span{white-space:nowrap}
+#msg{min-height:1.5em;font-weight:700;margin:6px 0 0}
+.src{font-size:.8rem;color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<h1>Atomkern bauen: stabil oder Zerfall?</h1>
+<p class="lead">Setze einen Atomkern aus Protonen und Neutronen zusammen. Ziehe Teilchen aus den Vorratskästen in den Kernbereich, oder nutze die Knöpfe. Die Nuklidkarte zeigt dir sofort, ob dein Kern stabil ist. Ist er es nicht, kannst du den Zerfall auslösen und beobachten.</p>
+
+<div class="card">
+<div class="bar" role="group" aria-label="Teilchen hinzufügen oder entfernen">
+<div class="g"><b><span class="dot" style="background:#d9482b"></span>Protonen</b><button id="pm" aria-label="Ein Proton entfernen">−</button><output id="zp" style="min-width:1.5em;text-align:center;font-weight:800">0</output><button id="pp" aria-label="Ein Proton hinzufügen">+</button></div>
+<div class="g"><b><span class="dot" style="background:#7b8794"></span>Neutronen</b><button id="nm" aria-label="Ein Neutron entfernen">−</button><output id="nn" style="min-width:1.5em;text-align:center;font-weight:800">0</output><button id="np" aria-label="Ein Neutron hinzufügen">+</button></div>
+<button id="go" class="pri">Zerfall auslösen</button>
+<button id="rs">Leeren</button>
+</div>
+<div id="msg" aria-live="polite"></div>
+</div>
+
+<div class="card stage">
+<div><canvas id="nc" role="img" aria-label="Kernbereich mit Protonen (rot) und Neutronen (grau). Teilchen lassen sich hineinziehen und herausnehmen."></canvas>
+<p class="note">Ziehe Protonen und Neutronen aus den Kästen unten in den gestrichelten Kreis. Ein Teilchen im Kern kannst du wieder herausziehen.</p></div>
+<div><canvas id="mc" role="img" aria-label="Nuklidkarte mit Neutronenzahl waagerecht und Protonenzahl senkrecht. Farben zeigen die Zerfallsart."></canvas>
+<div class="leg" id="leg"></div>
+<p class="note">Tippe auf ein Kästchen, um genau diesen Kern zu bauen. Der blaue Rahmen zeigt deinen Kern.</p></div>
+</div>
+
+<div class="card info" aria-live="polite">
+<div class="nm" id="nm1">Noch kein Kern</div>
+<div class="res" id="rr"></div>
+<p id="why" style="margin:6px 0 0;max-width:72ch"></p>
+<div id="chw" hidden><h2 style="margin-top:12px">Zerfallsreihe</h2><ol class="chain" id="ch"></ol></div>
+</div>
+
+<div class="card">
+<h2>Gut zu wissen</h2>
+<div class="info"><p><b>Stabile Kerne</b> liegen bei kleinen Kernen entlang der Diagonale: etwa gleich viele Protonen und Neutronen. Bei schwereren Kernen braucht man mehr Neutronen als Protonen.</p>
+<p><b>Zu viele Neutronen:</b> ein Neutron wandelt sich in ein Proton um (β⁻). <b>Zu viele Protonen:</b> ein Proton wird zum Neutron (β⁺). Sehr instabile Kerne werfen einzelne Protonen oder Neutronen sofort ab.</p>
+<p class="src">Die Idee zu dieser Simulation stammt von „Build a Nucleus“ der PhET Interactive Simulations, University of Colorado Boulder (CC BY-NC 4.0, phet.colorado.edu). Diese Umsetzung ist eigener Code. Halbwertszeiten sind gerundete Literaturwerte, sehr kurze sind nur Größenordnungen.</p></div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const SYM=['n','H','He','Li','Be','B','C','N','O','F','Ne'];
+const NAME=['Neutron','Wasserstoff','Helium','Lithium','Beryllium','Bor','Kohlenstoff','Stickstoff','Sauerstoff','Fluor','Neon'];
+const ZMAX=10,NMAX=14;
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹',SUB='₀₁₂₃₄₅₆₇₈₉';
+const sup=n=>String(n).split('').map(c=>SUP[+c]).join('');
+const MOD={
+ st:{c:'#1b2530',l:'stabil'},
+ bm:{c:'#2a6fd6',l:'β⁻'},
+ bp:{c:'#e8902b',l:'β⁺'},
+ ec:{c:'#e8902b',l:'Elektroneneinfang'},
+ a:{c:'#d9482b',l:'α'},
+ P:{c:'#d4b000',l:'Protonenemission'},
+ '2':{c:'#d4b000',l:'2-Protonen-Emission'},
+ n:{c:'#8a63d2',l:'Neutronenemission'},
+ unk:{c:'#9aa7b4',l:'keine Daten'}
+};
+// Z,N,Art,Halbwertszeit in s
+const RAW=[
+[0,1,'bm',614],
+[1,0,'st'],[1,1,'st'],[1,2,'bm',3.888e8],[1,3,'n',1e-22],[1,4,'n',1e-22],
+[2,0,'P',1e-21],[2,1,'st'],[2,2,'st'],[2,3,'n',7e-22],[2,4,'bm',0.807],[2,5,'n',1e-21],[2,6,'bm',0.119],[2,7,'n',1e-21],[2,8,'n',1e-21],
+[3,0,'P',1e-22],[3,1,'P',1e-22],[3,2,'P',3e-22],[3,3,'st'],[3,4,'st'],[3,5,'bm',0.838],[3,6,'bm',0.178],[3,7,'n',2e-21],[3,8,'bm',8.75e-3],[3,9,'n',1e-21],
+[4,0,'P',1e-21],[4,1,'P',1e-21],[4,2,'2',5e-21],[4,3,'ec',4.6e6],[4,4,'a',8.2e-17],[4,5,'st'],[4,6,'bm',4.4e13],[4,7,'bm',13.76],[4,8,'bm',0.0214],[4,9,'n',1e-21],[4,10,'bm',4.35e-3],
+[5,1,'P',1e-21],[5,2,'P',1e-21],[5,3,'bp',0.77],[5,4,'P',8e-19],[5,5,'st'],[5,6,'st'],[5,7,'bm',0.0202],[5,8,'bm',0.01733],[5,9,'bm',0.0125],[5,10,'bm',0.0102],[5,11,'n',1e-21],
+[6,2,'2',2e-21],[6,3,'bp',0.1265],[6,4,'bp',19.3],[6,5,'bp',1224],[6,6,'st'],[6,7,'st'],[6,8,'bm',1.8e11],[6,9,'bm',2.449],[6,10,'bm',0.747],[6,11,'bm',0.193],[6,12,'bm',0.092],[6,13,'bm',0.046],[6,14,'bm',0.016],
+[7,3,'P',1e-21],[7,4,'P',5.5e-22],[7,5,'bp',0.011],[7,6,'bp',598],[7,7,'st'],[7,8,'st'],[7,9,'bm',7.13],[7,10,'bm',4.173],[7,11,'bm',0.624],[7,12,'bm',0.336],[7,13,'bm',0.136],[7,14,'bm',0.087],
+[8,4,'2',1e-21],[8,5,'bp',0.0086],[8,6,'bp',70.6],[8,7,'bp',122.2],[8,8,'st'],[8,9,'st'],[8,10,'st'],[8,11,'bm',26.9],[8,12,'bm',13.5],[8,13,'bm',3.42],[8,14,'bm',2.25],
+[9,5,'P',1e-21],[9,6,'P',1e-21],[9,7,'P',1e-20],[9,8,'bp',64.5],[9,9,'bp',6586],[9,10,'st'],[9,11,'bm',11.07],[9,12,'bm',4.16],[9,13,'bm',4.23],
+[10,6,'2',1e-20],[10,7,'bp',0.109],[10,8,'bp',1.672],[10,9,'bp',17.26],[10,10,'st'],[10,11,'st'],[10,12,'st']
+];
+const DB={};RAW.forEach(r=>{DB[r[0]+','+r[1]]={Z:r[0],N:r[1],m:r[2],T:r[3]}});
+if(DB['0,1'])DB['0,1'].m='bm';
+function info(Z,N){if(Z+N===0)return null;if(Z===0&&N>=2)return{Z,N,m:'n',T:1e-22};return DB[Z+','+N]||{Z,N,m:'unk'}}
+function daughter(d){switch(d.m){case'bm':return[d.Z+1,d.N-1];case'bp':case'ec':return[d.Z-1,d.N+1];case'a':return[d.Z-2,d.N-2];case'P':return[d.Z-1,d.N];case'2':return[d.Z-2,d.N];case'n':return[d.Z,d.N-1]}return null}
+const dec=(x,n)=>x.toFixed(n).replace('.',',');
+function fmtT(T){if(!T)return'–';
+ const Y=3.156e7;
+ if(T>=1e9*Y)return dec(T/Y/1e9,1)+' Mrd. Jahre';
+ if(T>=1e6*Y)return dec(T/Y/1e6,2)+' Mio. Jahre';
+ if(T>=1e3*Y)return Math.round(T/Y).toLocaleString('de-DE')+' Jahre';
+ if(T>=Y)return dec(T/Y,2)+' Jahre';
+ if(T>=86400)return dec(T/86400,1)+' Tage';
+ if(T>=3600)return dec(T/3600,1)+' Stunden';
+ if(T>=60)return dec(T/60,1)+' Minuten';
+ if(T>=1)return dec(T,2)+' s';
+ if(T>=1e-3)return (T*1e3>=100?Math.round(T*1e3):dec(T*1e3,1))+' ms';
+ if(T>=1e-9)return dec(T*1e9,0)+' ns';
+ const e=Math.floor(Math.log10(T));return'etwa 10'+(e<0?'⁻':'')+String(Math.abs(e)).split('').map(c=>SUP[+c]).join('')+' s'}
+const nuc=(Z,N,full)=>'<sup>'+(Z+N)+'</sup>'+SYM[Z]+(full?'':'');
+const nucT=(Z,N)=>sup(Z+N)+SYM[Z];
+
+/* ---- Zustand ---- */
+const R=19,CX=240,CY=175,ZR=125;
+let parts=[],fly=[],drag=null,busy=false,chain=[],tm=[];
+const cnt=t=>parts.filter(p=>p.t===t).length;
+function slots(n){const a=[];for(let k=0;k<n;k++){const r=R*1.62*Math.sqrt(k+.35),ph=k*2.39996;a.push([CX+r*Math.cos(ph),CY+r*Math.sin(ph)])}return a}
+function layout(){const Z=cnt('p'),A=parts.length,sl=slots(A),tp=[],tn=[];
+ for(let k=0;k<A;k++){const isP=Math.floor((k+1)*Z/A)>Math.floor(k*Z/A);(isP?tp:tn).push(sl[k])}
+ let i=0,j=0;parts.filter(p=>p.t==='p').forEach(p=>{const s=tp[i++];p.tx=s[0];p.ty=s[1]});parts.filter(p=>p.t==='n').forEach(p=>{const s=tn[j++];p.tx=s[0];p.ty=s[1]})}
+function add(t,x,y){parts.push({t,x:x==null?CX:x,y:y==null?CY:y,tx:CX,ty:CY,fl:0});layout()}
+function del(t){for(let i=parts.length-1;i>=0;i--)if(parts[i].t===t){parts.splice(i,1);break}layout()}
+function setNuc(Z,N,quick){parts=[];for(let i=0;i<Z;i++)parts.push({t:'p',x:CX,y:CY,tx:CX,ty:CY,fl:0});for(let i=0;i<N;i++)parts.push({t:'n',x:CX,y:CY,tx:CX,ty:CY,fl:0});layout();if(quick)parts.forEach(p=>{p.x=p.tx;p.y=p.ty})}
+function manual(){chain=[];$('msg').textContent='';refresh()}
+
+/* ---- Anzeige ---- */
+const WHY={
+ st:'Dieser Kern ist stabil. Er bleibt für immer so, wie er ist.',
+ bm:'Der Kern hat zu viele Neutronen. Ein Neutron wandelt sich in ein Proton um (β⁻-Zerfall). Dabei entstehen ein Elektron und ein Antineutrino, die Protonenzahl steigt um 1.',
+ bp:'Der Kern hat zu viele Protonen. Ein Proton wandelt sich in ein Neutron um (β⁺-Zerfall). Dabei entstehen ein Positron und ein Neutrino, die Protonenzahl sinkt um 1.',
+ ec:'Der Kern hat zu viele Protonen. Ein Proton fängt ein Elektron aus der Atomhülle ein und wird zum Neutron (Elektroneneinfang). Dabei entsteht ein Neutrino. Für den Kern wirkt das wie ein β⁺-Zerfall.',
+ a:'Dieser Kern zerfällt, indem er einen Heliumkern abgibt: zwei Protonen und zwei Neutronen fliegen als α-Teilchen weg. Der Heliumkern ist besonders fest gebunden.',
+ P:'Der Kern hat so viele Protonen, dass er nicht zusammenhält. Ein Proton fliegt sofort heraus.',
+ '2':'Der Kern hat so viele Protonen, dass er nicht zusammenhält. Zwei Protonen fliegen heraus.',
+ n:'Der Kern hat so viele Neutronen, dass er nicht zusammenhält. Ein Neutron fliegt sofort heraus.',
+ unk:'Für diesen Kern liegen hier keine Daten vor. Er ist entweder nicht nachgewiesen oder nur extrem kurzlebig.'
+};
+function refresh(){
+ const Z=cnt('p'),N=cnt('n'),d=info(Z,N);
+ $('zp').textContent=Z;$('nn').textContent=N;
+ $('pp').disabled=busy||Z>=ZMAX;$('pm').disabled=busy||Z<=0;$('np').disabled=busy||N>=NMAX;$('nm').disabled=busy||N<=0;
+ $('rs').disabled=busy||!parts.length;
+ const go=$('go');go.disabled=busy||!d||d.m==='st'||d.m==='unk';
+ go.textContent=chain.length&&d&&d.m!=='st'&&d.m!=='unk'?'Nächster Zerfall':'Zerfall auslösen';
+ if(!d){$('nm1').textContent='Noch kein Kern';$('rr').innerHTML='';$('why').textContent='Füge Protonen und Neutronen hinzu.';$('chw').hidden=true;return}
+ let name;
+ if(Z===0)name=N===1?'Freies Neutron':N+' Neutronen (kein Kern)';
+ else name=NAME[Z]+'-'+(Z+N);
+ const m=MOD[d.m];
+ $('nm1').innerHTML=(Z?'<sup>'+(Z+N)+'</sup>'+SYM[Z]+'  ':'')+'<span style="font-weight:600;font-size:1.05rem">'+name+'</span>';
+ $('rr').innerHTML=
+  '<div><small>Protonenzahl Z</small><span class="big">'+Z+'</span></div>'+
+  '<div><small>Neutronenzahl N</small><span class="big">'+N+'</span></div>'+
+  '<div><small>Massenzahl A = Z + N</small><span class="big">'+(Z+N)+'</span></div>'+
+  '<div><small>Ladung des Kerns</small><span class="big">+'+Z+' e</span></div>'+
+  '<div><small>Zustand</small><span class="tag" style="background:'+m.c+'">'+m.l+'</span></div>'+
+  (d.m!=='st'&&d.m!=='unk'?'<div><small>Halbwertszeit</small><span class="big" style="font-size:1.1rem">'+fmtT(d.T)+'</span></div>':'');
+ $('why').textContent=WHY[d.m];
+ const cw=$('chw');cw.hidden=!chain.length;
+ $('ch').innerHTML=chain.map(c=>'<li>'+c+'</li>').join('');
+}
+function pushChain(d,after){const t=MOD[d.m].l;chain.push(nucT(d.Z,d.N)+' ('+t+', '+fmtT(d.T)+')');if(after)chain.push(after)}
+
+/* ---- Zerfall ---- */
+function pick(t,n){const a=parts.filter(p=>p.t===t).slice(-n);return a}
+function spawn(label,col,x,y,vx,vy,life,r){fly.push({label,col,x,y,vx,vy,life:life||1.6,age:0,r:r||9})}
+function dirv(sp){const a=Math.random()*6.283;return[Math.cos(a)*sp,Math.sin(a)*sp]}
+function later(f,ms){const id=setTimeout(f,ms);tm.push(id)}
+function decay(){
+ const Z=cnt('p'),N=cnt('n'),d=info(Z,N);if(!d||d.m==='st'||d.m==='unk'||busy)return;
+ busy=true;refresh();
+ const dn=daughter(d),done=()=>{const nd=info(dn[0],dn[1]);
+  pushChain(d,null);busy=false;
+  const dd=info(cnt('p'),cnt('n'));
+  if(dd&&dd.m==='st'){chain.push(nucT(dd.Z,dd.N)+' (stabil)');$('msg').textContent='Zerfallsreihe beendet: Der Kern ist jetzt stabil.'}
+  else $('msg').textContent='Zerfall abgeschlossen. Der neue Kern ist wieder instabil.';
+  refresh()};
+ $('msg').textContent='Der Kern zerfällt …';
+ const out=(arr,col,lab)=>arr.forEach((p,i)=>{parts.splice(parts.indexOf(p),1);const v=dirv(150+Math.random()*30);spawn('',col,p.x,p.y,v[0],v[1],1.8,R)});
+ if(d.m==='bm'||d.m==='bp'||d.m==='ec'){
+  const from=d.m==='bm'?'n':'p',to=d.m==='bm'?'p':'n',o=pick(from,1)[0];o.fl=1;
+  later(()=>{o.t=to;o.fl=0;
+   if(d.m==='bm'){let v=dirv(170);spawn('e⁻','#2a6fd6',o.x,o.y,v[0],v[1],1.8);v=dirv(200);spawn('ν̄','#8a63d2',o.x,o.y,v[0],v[1],1.8,7)}
+   else if(d.m==='bp'){let v=dirv(170);spawn('e⁺','#e8902b',o.x,o.y,v[0],v[1],1.8);v=dirv(200);spawn('ν','#8a63d2',o.x,o.y,v[0],v[1],1.8,7)}
+   else{spawn('e⁻','#2a6fd6',CX+ZR*1.4,CY-ZR*.2,-110,12,1.2);let v=dirv(200);spawn('ν','#8a63d2',o.x,o.y,v[0],v[1],1.8,7)}
+   layout();later(done,900)},700);
+ }else if(d.m==='a'){
+  const g=pick('p',2).concat(pick('n',2));g.forEach(p=>p.fl=1);const v=dirv(120);
+  later(()=>{g.forEach((p,i)=>{parts.splice(parts.indexOf(p),1);spawn('',p.t==='p'?'#d9482b':'#7b8794',p.x,p.y,v[0]+(i%2?4:-4),v[1]+(i>1?4:-4),2.2,R)});spawn('α','#d9482b',CX,CY,v[0],v[1],2.2,0);layout();later(done,1100)},700);
+ }else{
+  const k=d.m==='2'?2:1,t=d.m==='n'?'n':'p',g=pick(t,k);g.forEach(p=>p.fl=1);
+  later(()=>{g.forEach(p=>{parts.splice(parts.indexOf(p),1);const v=dirv(150+Math.random()*40);spawn('',t==='p'?'#d9482b':'#7b8794',p.x,p.y,v[0],v[1],1.8,R)});layout();later(done,900)},700);
+ }
+}
+
+/* ---- Zeichnen ---- */
+const nc=$('nc'),mc=$('mc'),DPR=Math.min(2,window.devicePixelRatio||1);
+const AW=480,AH=400,BW=480,BH=400;
+[[nc,AW,AH],[mc,BW,BH]].forEach(([c,w,h])=>{c.width=w*DPR;c.height=h*DPR});
+const qa=nc.getContext('2d'),qb=mc.getContext('2d');
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function drawNucleon(q,x,y,t,r,fl){
+ const col=t==='p'?['#ef6a4c','#b9341a']:['#a5b0bc','#657282'];
+ const g=q.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);g.addColorStop(0,col[0]);g.addColorStop(1,col[1]);
+ q.beginPath();q.arc(x,y,r,0,7);q.fillStyle=g;q.fill();q.lineWidth=1.2;q.strokeStyle='rgba(0,0,0,.45)';q.stroke();
+ q.fillStyle='rgba(255,255,255,.92)';q.font='700 '+Math.round(r*.9)+'px system-ui,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(t==='p'?'+':'',x,y+1);
+ if(fl){q.beginPath();q.arc(x,y,r+4+3*Math.sin(performance.now()/60),0,7);q.lineWidth=3;q.strokeStyle='#ffd23f';q.stroke()}}
+const STK={p:[70,345],n:[410,345]};
+function drawA(){const q=qa,ink=css('--ink'),mut=css('--mut'),line=css('--line'),pan=css('--panel');
+ q.setTransform(DPR,0,0,DPR,0,0);q.clearRect(0,0,AW,AH);q.fillStyle=pan;q.fillRect(0,0,AW,AH);
+ q.setLineDash([7,6]);q.lineWidth=2;q.strokeStyle=mut;q.beginPath();q.arc(CX,CY,ZR,0,7);q.stroke();q.setLineDash([]);
+ q.fillStyle=mut;q.font='600 13px system-ui,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText('Kernbereich',CX,CY-ZR-12);
+ // Vorratskästen
+ [['p','Protonen (+)'],['n','Neutronen']].forEach(([t,l])=>{const [x,y]=STK[t];q.fillStyle=css('--bg');q.strokeStyle=line;q.lineWidth=1.5;
+  q.beginPath();q.roundRect(x-62,y-38,124,92,12);q.fill();q.stroke();drawNucleon(q,x,y-2,t,R+3);
+  q.fillStyle=ink;q.font='600 13px system-ui,sans-serif';q.textAlign='center';q.fillText(l,x,y+40)});
+ // Teilchen
+ parts.forEach(p=>{p.x+=(p.tx-p.x)*.18;p.y+=(p.ty-p.y)*.18});
+ parts.forEach(p=>{if(!drag||drag.p!==p)drawNucleon(q,p.x,p.y,p.t,R,p.fl)});
+ // fliegende Teilchen
+ const now=performance.now(),dt=Math.min(.05,(now-(drawA.t||now))/1000);drawA.t=now;
+ for(let i=fly.length-1;i>=0;i--){const f=fly[i];f.age+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.age>f.life){fly.splice(i,1);continue}
+  q.globalAlpha=Math.max(0,1-f.age/f.life);
+  if(f.r>=R)drawNucleon(q,f.x,f.y,f.col==='#d9482b'?'p':'n',f.r);
+  else if(f.label==='α'){q.beginPath();q.arc(f.x,f.y,R*1.9,0,7);q.lineWidth=3;q.setLineDash([5,4]);q.strokeStyle='#d9482b';q.stroke();q.setLineDash([]);q.fillStyle='#d9482b';q.font='800 20px system-ui,sans-serif';q.textAlign='center';q.fillText('α',f.x,f.y-R*2.4)}
+  else{q.beginPath();q.arc(f.x,f.y,f.r,0,7);q.fillStyle=f.col;q.fill();q.fillStyle='#fff';q.font='700 '+(f.r>8?12:10)+'px system-ui,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(f.label,f.x,f.y+1)}
+  q.globalAlpha=1}
+ if(drag)drawNucleon(q,drag.x,drag.y,drag.t,R+2);
+ // Kopfzeile
+ const Z=cnt('p'),N=cnt('n');q.fillStyle=ink;q.font='700 15px system-ui,sans-serif';q.textAlign='left';q.fillText('Z = '+Z+'   N = '+N+'   A = '+(Z+N),12,20)}
+const CS=28,ML=40,MB=34,MT=14;
+function drawB(){const q=qb,ink=css('--ink'),mut=css('--mut'),line=css('--line'),pan=css('--panel'),acc=css('--acc');
+ q.setTransform(DPR,0,0,DPR,0,0);q.clearRect(0,0,BW,BH);q.fillStyle=pan;q.fillRect(0,0,BW,BH);
+ const x0=ML,yB=BH-MB;
+ const cx=N=>x0+N*CS,cy=Z=>yB-(Z+1)*CS;
+ for(let Z=0;Z<=ZMAX;Z++)for(let N=0;N<=NMAX;N++){const d=info(Z,N)||{m:'unk'};
+  const x=cx(N),y=cy(Z);
+  if(Z+N===0){q.strokeStyle=line;q.lineWidth=1;q.strokeRect(x+.5,y+.5,CS-1,CS-1);continue}
+  if(d.m==='unk'){q.strokeStyle=line;q.lineWidth=1;q.strokeRect(x+.5,y+.5,CS-1,CS-1);continue}
+  q.fillStyle=d.m==='st'?ink:MOD[d.m].c;q.globalAlpha=d.m==='st'?1:.88;q.fillRect(x+1,y+1,CS-2,CS-2);q.globalAlpha=1;
+  q.fillStyle=d.m==='st'?pan:'#fff';q.font='700 10px system-ui,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(Z===0?'n':SYM[Z],x+CS/2,y+CS/2+1)}
+ // Achsen
+ q.fillStyle=mut;q.font='600 11px system-ui,sans-serif';q.textAlign='center';q.textBaseline='top';
+ for(let N=0;N<=NMAX;N+=2)q.fillText(N,cx(N)+CS/2,yB+4);
+ q.textAlign='right';q.textBaseline='middle';for(let Z=0;Z<=ZMAX;Z+=2)q.fillText(Z,x0-6,cy(Z)+CS/2);
+ q.fillStyle=ink;q.font='700 13px system-ui,sans-serif';q.textAlign='center';q.textBaseline='bottom';q.fillText('Neutronenzahl N',x0+(NMAX+1)*CS/2,BH-2);
+ q.save();q.translate(12,yB-(ZMAX+1)*CS/2);q.rotate(-Math.PI/2);q.textBaseline='top';q.fillText('Protonenzahl Z',0,-2);q.restore();
+ // aktueller Kern
+ const Z=cnt('p'),N=cnt('n');if(Z+N>0){const x=cx(N),y=cy(Z),p=1+.06*Math.sin(performance.now()/180);q.lineWidth=3.5;q.strokeStyle=acc;q.strokeRect(x-1*p,y-1*p,CS+2*p-0,CS+2*p-0);
+  q.lineWidth=1.5;q.strokeStyle='#fff';q.strokeRect(x+2,y+2,CS-4,CS-4)}
+ mc._geo={cx,cy}}
+function loop(){drawA();drawB();requestAnimationFrame(loop)}
+/* ---- Eingabe ---- */
+function pos(c,e,w,h){const r=c.getBoundingClientRect();return[(e.clientX-r.left)*w/r.width,(e.clientY-r.top)*h/r.height]}
+nc.style.touchAction='none';
+nc.addEventListener('pointerdown',e=>{if(busy)return;const [x,y]=pos(nc,e,AW,AH);
+ let hit=null;
+ for(let i=parts.length-1;i>=0;i--){const p=parts[i];if(Math.hypot(p.x-x,p.y-y)<=R+4){hit=p;break}}
+ if(hit){parts.splice(parts.indexOf(hit),1);layout();drag={t:hit.t,x,y,p:hit,from:'nuc'}}
+ else for(const t of['p','n']){const [sx,sy]=STK[t];if(x>sx-62&&x<sx+62&&y>sy-38&&y<sy+54){drag={t,x,y,from:'stock'};break}}
+ if(drag){nc.setPointerCapture(e.pointerId);e.preventDefault()}});
+nc.addEventListener('pointermove',e=>{if(!drag)return;const [x,y]=pos(nc,e,AW,AH);drag.x=x;drag.y=y});
+function drop(e){if(!drag)return;const d=drag;drag=null;
+ const inside=Math.hypot(d.x-CX,d.y-CY)<=ZR+R;
+ const Z=cnt('p'),N=cnt('n');
+ if(inside&&!(d.t==='p'&&Z>=ZMAX)&&!(d.t==='n'&&N>=NMAX))add(d.t,d.x,d.y);
+ manual()}
+nc.addEventListener('pointerup',drop);nc.addEventListener('pointercancel',()=>{drag=null;manual()});
+mc.addEventListener('click',e=>{if(busy)return;const [x,y]=pos(mc,e,BW,BH),g=mc._geo;
+ const N=Math.floor((x-ML)/CS),Z=Math.floor((BH-MB-y)/CS);
+ if(N<0||N>NMAX||Z<0||Z>ZMAX||Z+N===0)return;setNuc(Z,N,false);manual()});
+$('pp').onclick=()=>{if(cnt('p')<ZMAX)add('p');manual()};
+$('np').onclick=()=>{if(cnt('n')<NMAX)add('n');manual()};
+$('pm').onclick=()=>{del('p');manual()};
+$('nm').onclick=()=>{del('n');manual()};
+$('rs').onclick=()=>{parts=[];fly=[];manual()};
+$('go').onclick=decay;
+$('leg').innerHTML=['st','bm','bp','a','P','n'].map(k=>'<span><span class="dot" style="background:'+(k==='st'?'var(--ink)':MOD[k].c)+'"></span>'+(k==='P'?'Protonen-/2-Protonen-Emission':k==='bp'?'β⁺ / Elektroneneinfang':MOD[k].l)+'</span>').join('');
+setNuc(2,2,true);refresh();loop();
+</script>
+</body>
+</html>

@@ -19,6 +19,22 @@ window.KATALOG = {
       ]
     },
     {
+      "id": "atomkern-bauen",
+      "titel": "Atomkern bauen: stabil oder Zerfall?",
+      "kategorie": "Atom- und Kernphysik",
+      "klasse": "10, 11",
+      "beschreibung": "Atomkerne aus Protonen und Neutronen selbst zusammensetzen, in der Nuklidkarte sehen, ob der Kern stabil ist, und den Zerfall (Alpha, Beta, Protonen- und Neutronenemission) beobachten.",
+      "datei": "simulationen/atomphysik/atomkern_bauen.html",
+      "aufgaben": [
+        "Baue Helium-4 (2 Protonen, 2 Neutronen). Ist der Kern stabil? Suche ihn danach in der Nuklidkarte.",
+        "Halte die Protonenzahl bei 6 (Kohlenstoff) und ändere nur die Neutronenzahl von 2 bis 14. Bei welchen Neutronenzahlen ist der Kern stabil? Was passiert bei zu wenig und bei zu viel Neutronen?",
+        "Baue Kohlenstoff-14 (6 Protonen, 8 Neutronen) und löse den Zerfall aus. Beschreibe, was mit dem Kern und den Teilchen passiert. Welcher Kern entsteht?",
+        "Baue Beryllium-8 und löse den Zerfall aus. Welche Strahlung entsteht und was bleibt übrig?",
+        "Starte mit Helium-8 und löse so lange Zerfälle aus, bis der Kern stabil ist. Notiere die Zerfallsreihe und die Zerfallsarten.",
+        "Welche Regel erkennst du für die Lage der stabilen Kerne in der Nuklidkarte? Was ändert sich bei größeren Protonenzahlen?"
+]
+    },
+    {
       "id": "kernzerfall",
       "titel": "Kernzerfall: Strahlung und Energie",
       "kategorie": "Atom- und Kernphysik",

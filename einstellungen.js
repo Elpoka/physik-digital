@@ -5,6 +5,10 @@ window.EINSTELLUNGEN = {
     "altersbestimmung-c14": [
       "11"
     ],
+    "atomkern-bauen": [
+      "10",
+      "11"
+    ],
     "kernzerfall": [
       "11"
     ],
@@ -27,6 +31,7 @@ window.EINSTELLUNGEN = {
       "12"
     ],
     "brechung": [
+      "10",
       "12"
     ],
     "linse": [
@@ -36,7 +41,7 @@ window.EINSTELLUNGEN = {
       "12"
     ],
     "regenbogen": [
-      "12"
+      "10"
     ],
     "spiegel": [
       "12"

@@ -48,3 +48,7 @@ Ausgenommen ist der QR-Code-Generator `lib/qrcode.js` von Kazuhiko Arase. Er ste
 ## Kaffee spendieren
 
 Gefallen dir die Simulationen? Dann freue ich mich über einen Kaffee: **[ko-fi.com/elpoka](https://ko-fi.com/elpoka)**
+
+## Quellenhinweis
+
+Die Simulation „Atomkern bauen“ ist von der Idee „Build a Nucleus“ der PhET Interactive Simulations (University of Colorado Boulder, https://phet.colorado.edu, CC BY-NC 4.0) angeregt. Der Code ist eigenständig geschrieben und enthält keinen PhET-Code.
